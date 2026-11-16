@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CMS — Premium page</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cms.css" />
+</head>
+<body class="cms-body">
+  <div id="cmsShell">
+    <h1>Premium page</h1>
+    <p class="sub">
+      Insights spotlight copy and “Everything in Premium” feature cards shown on
+      <a href="../premium.html" target="_blank" rel="noopener">premium.html</a>.
+    </p>
+
+    <form class="cms-form cms-card" id="spotlightForm" style="margin-bottom:1rem">
+      <h3 style="margin-top:0">Insights spotlight</h3>
+      <label>Title (EN)</label>
+      <input id="premiumSpotlightTitleEn" />
+      <label>Title (繁)</label>
+      <input id="premiumSpotlightTitleZh" />
+      <label>Body (EN)</label>
+      <textarea id="premiumSpotlightBodyEn" rows="3"></textarea>
+      <label>Body (繁)</label>
+      <textarea id="premiumSpotlightBodyZh" rows="3"></textarea>
+      <div class="cms-toolbar" style="margin-top:0.75rem">
+        <button type="submit" class="cms-btn cms-btn-primary">Save spotlight</button>
+        <a class="cms-btn cms-btn-secondary" href="../premium.html" target="_blank" rel="noopener">View website</a>
+      </div>
+    </form>
+
+    <div class="cms-row">
+      <div class="cms-card" style="flex:1;min-width:280px">
+        <h3 style="margin-top:0" id="cardFormTitle">Add feature card</h3>
+        <form class="cms-form" id="cardForm">
+          <input type="hidden" id="cardId" />
+          <label>Title (EN)</label>
+          <input id="cardTitle" required />
+          <label>Title (繁)</label>
+          <input id="cardTitleZh" />
+          <label>Body (EN)</label>
+          <textarea id="cardBody" rows="3" required></textarea>
+          <label>Body (繁)</label>
+          <textarea id="cardBodyZh" rows="2"></textarea>
+          <label>Image URL</label>
+          <input id="cardImage" placeholder="assets/brand/… or https://…" />
+          <label>Icon key</label>
+          <select id="cardIcon">
+            <option value="insights">insights</option>
+            <option value="download">download</option>
+            <option value="hikes">hikes</option>
+            <option value="groupHikes">groupHikes</option>
+            <option value="live">live</option>
+            <option value="badges">badges</option>
+            <option value="speaker">speaker</option>
+          </select>
+          <label>Order</label>
+          <input id="cardOrder" type="number" min="0" value="0" />
+          <label class="cms-checks"><input type="checkbox" id="cardPublished" checked /> Published on Premium page</label>
+          <div class="cms-toolbar" style="margin-top:0.75rem">
+            <button type="submit" class="cms-btn cms-btn-primary">Save card</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnNewCard">New</button>
+          </div>
+        </form>
+      </div>
+      <div class="cms-card" style="flex:1.3;min-width:280px">
+        <h3 style="margin-top:0">Everything in Premium — cards</h3>
+        <table class="cms-table">
+          <thead><tr><th>Order</th><th>Card</th><th>Status</th><th></th></tr></thead>
+          <tbody id="cardList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script src="../js/data.js"></script>
+  <script src="../js/live-routes.js"></script>
+  <script src="../js/cms-store.js"></script>
+  <script src="js/cms-ui.js"></script>
+  <script>
+    cmsInitShell("premium");
+
+    function features() {
+      const c = CMS.getStore().content || {};
+      return (c.premiumFeatures || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    }
+
+    function ensureFeatures() {
+      const store = CMS.getStore();
+      store.content = store.content || {};
+      if (!Array.isArray(store.content.premiumFeatures) || !store.content.premiumFeatures.length) {
+        store.content.premiumFeatures = CMS.seedPremiumFeatures();
+        CMS.setStore(store);
+      }
+    }
+
+    function loadSpotlight() {
+      const spot = (CMS.getStore().content || {}).premiumSpotlight || {};
+      document.getElementById("premiumSpotlightTitleEn").value = spot.titleEn || "";
+      document.getElementById("premiumSpotlightTitleZh").value = spot.titleZh || "";
+      document.getElementById("premiumSpotlightBodyEn").value = spot.bodyEn || "";
+      document.getElementById("premiumSpotlightBodyZh").value = spot.bodyZh || "";
+    }
+
+    function resetCardForm() {
+      document.getElementById("cardForm").reset();
+      document.getElementById("cardId").value = "";
+      document.getElementById("cardFormTitle").textContent = "Add feature card";
+      document.getElementById("cardPublished").checked = true;
+      document.getElementById("cardOrder").value = String(features().length);
+      document.getElementById("cardIcon").value = "insights";
+    }
+
+    function fillCard(f) {
+      document.getElementById("cardFormTitle").textContent = "Edit feature card";
+      document.getElementById("cardId").value = f.id;
+      document.getElementById("cardTitle").value = f.title || "";
+      document.getElementById("cardTitleZh").value = f.titleZh || "";
+      document.getElementById("cardBody").value = f.body || "";
+      document.getElementById("cardBodyZh").value = f.bodyZh || "";
+      document.getElementById("cardImage").value = f.image || "";
+      document.getElementById("cardIcon").value = f.icon || "insights";
+      document.getElementById("cardOrder").value = f.order != null ? f.order : 0;
+      document.getElementById("cardPublished").checked = f.published !== false;
+    }
+
+    function renderCards() {
+      document.getElementById("cardList").innerHTML =
+        features()
+          .map(
+            (f) => `<tr>
+          <td>${f.order != null ? f.order : "—"}</td>
+          <td><strong>${cmsEsc(f.title || "")}</strong><br/><span class="cms-muted">${cmsEsc((f.body || "").slice(0, 70))}</span></td>
+          <td>${f.published !== false ? '<span class="cms-badge pub">Live</span>' : '<span class="cms-badge draft">Hidden</span>'}</td>
+          <td style="white-space:nowrap">
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(f.id)}">Edit</button>
+            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-del="${cmsEsc(f.id)}">Delete</button>
+          </td>
+        </tr>`
+          )
+          .join("") || '<tr><td colspan="4">No cards yet</td></tr>';
+      document.querySelectorAll("[data-edit]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const f = features().find((x) => x.id === b.dataset.edit);
+          if (f) fillCard(f);
+        })
+      );
+      document.querySelectorAll("[data-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          if (!confirm("Delete this card?")) return;
+          const store = CMS.getStore();
+          store.content = store.content || {};
+          store.content.premiumFeatures = (store.content.premiumFeatures || []).filter((x) => x.id !== b.dataset.del);
+          CMS.setStore(store);
+          renderCards();
+          cmsToast("Card deleted");
+        })
+      );
+    }
+
+    document.getElementById("spotlightForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const store = CMS.getStore();
+      store.content = Object.assign({}, store.content || {}, {
+        premiumSpotlight: {
+          titleEn: document.getElementById("premiumSpotlightTitleEn").value.trim(),
+          titleZh: document.getElementById("premiumSpotlightTitleZh").value.trim(),
+          bodyEn: document.getElementById("premiumSpotlightBodyEn").value.trim(),
+          bodyZh: document.getElementById("premiumSpotlightBodyZh").value.trim(),
+        },
+      });
+      CMS.setStore(store);
+      cmsToast("Spotlight saved");
+    });
+
+    document.getElementById("btnNewCard").addEventListener("click", resetCardForm);
+    document.getElementById("cardForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const store = CMS.getStore();
+      store.content = store.content || {};
+      const id = document.getElementById("cardId").value || uid("pf");
+      const entry = {
+        id,
+        title: document.getElementById("cardTitle").value.trim(),
+        titleZh: document.getElementById("cardTitleZh").value.trim(),
+        body: document.getElementById("cardBody").value.trim(),
+        bodyZh: document.getElementById("cardBodyZh").value.trim(),
+        image: document.getElementById("cardImage").value.trim() || "assets/brand/homepage-hero.jpeg",
+        icon: document.getElementById("cardIcon").value,
+        order: Number(document.getElementById("cardOrder").value) || 0,
+        published: document.getElementById("cardPublished").checked,
+      };
+      const list = (store.content.premiumFeatures || []).slice();
+      const i = list.findIndex((x) => x.id === id);
+      if (i >= 0) list[i] = Object.assign({}, list[i], entry);
+      else list.push(entry);
+      store.content.premiumFeatures = list;
+      CMS.setStore(store);
+      cmsToast("Feature card saved");
+      resetCardForm();
+      renderCards();
+    });
+
+    ensureFeatures();
+    loadSpotlight();
+    resetCardForm();
+    renderCards();
+  </script>
+</body>
+</html>

@@ -2090,18 +2090,29 @@
 
     const params = new URLSearchParams(location.search);
     const trailId = params.get("trail");
+    const cmsJobId = params.get("cmsJob");
     const trail = trailId && TW.trails ? TW.trails.find((x) => x.id === trailId) : null;
     const recMatch = trailId && TW.records ? TW.records.find((r) => r.id === trailId && r.path && r.path.length > 1) : null;
     let followPath = recMatch ? recMatch.path : null;
     if (!followPath && trail && trail.lat != null && trail.lng != null) {
       followPath = demoPathFrom(trail.lat, trail.lng);
     }
+    if (cmsJobId && typeof CMS !== "undefined" && CMS.getFieldRouteJob) {
+      const job = CMS.getFieldRouteJob(cmsJobId);
+      if (job) {
+        if (job.title) document.getElementById("hikeTitle").value = job.title;
+        const jobPath = job.plannedPath || job.cleanedPath || job.trackedPath;
+        if (jobPath && jobPath.length > 1) followPath = jobPath;
+      }
+    }
     const followParam = params.get("follow");
     const draftId = params.get("draft");
     const groupId = params.get("group");
     const followKindParam = followParam === "group" || followParam === "route" || followParam === "plan"
       ? followParam
-      : "";
+      : cmsJobId
+        ? "plan"
+        : "";
     if (trail) document.getElementById("hikeTitle").value = TW.tt(trail, "title");
     if (draftId && params.get("mode") === "plan" && !followKindParam) {
       setMapMode("plan", { force: true });
@@ -2116,10 +2127,15 @@
         document.getElementById("trackBack").href = "route-detail.html?id=" + encodeURIComponent(trailId);
       }
     }
-    if (followKindParam === "plan" && draftId) {
-      const planDraft = TW.getRouteDraft(draftId);
-      if (planDraft && planDraft.path && planDraft.path.length > 1) followPath = planDraft.path;
-      document.getElementById("trackBack").href = "plan-detail.html?id=" + encodeURIComponent(draftId);
+    if ((followKindParam === "plan" && draftId) || cmsJobId) {
+      if (draftId) {
+        const planDraft = TW.getRouteDraft(draftId);
+        if (planDraft && planDraft.path && planDraft.path.length > 1) followPath = planDraft.path;
+        document.getElementById("trackBack").href = "plan-detail.html?id=" + encodeURIComponent(draftId);
+      }
+      if (cmsJobId) {
+        document.getElementById("trackBack").href = "../cms/official-routes.html";
+      }
     }
     if (followKindParam === "group" && groupId) {
       function findFollowGroup(hid) {

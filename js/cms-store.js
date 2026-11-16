@@ -55,18 +55,29 @@ CMS.ADMIN_TIERS = [
   {
     id: "super",
     label: "Super admin",
-    desc: "Admin management (add / remove admin and viewer, change permissions) plus all other areas.",
+    desc: "Everything — including member/user accounts, family plans, coupons, transactions (premium + donations), and admin management.",
   },
   {
     id: "general",
-    label: "General Admin",
-    desc: "View and edit all fields except admin management.",
+    label: "Admin",
+    desc: "Edit and view routes, native ads, articles, community feed, and organise TrailWatch group hikes. No member/user account access.",
   },
   {
     id: "content",
     label: "Content Admin",
-    desc: "View and edit all fields except admin management and user list.",
+    desc: "Same content access as Admin: routes, ads, articles, feed, and official group hikes. No member/user account access.",
   },
+];
+
+/** Sections only Super admin may open (member-related + admin accounts). */
+CMS.MEMBER_SECTIONS = [
+  "admins",
+  "users",
+  "members",
+  "family-plans",
+  "coupons",
+  "transactions",
+  "auth-log",
 ];
 
 CMS.NOTIF_STATUSES = [
@@ -89,7 +100,7 @@ CMS.seedAdmins = function () {
     },
     {
       id: "adm_general",
-      name: "General Admin",
+      name: "Admin",
       email: "admin@trailwatch.hk",
       username: "admin",
       password: "trailwatch",
@@ -99,7 +110,7 @@ CMS.seedAdmins = function () {
     },
     {
       id: "adm_content",
-      name: "Content Editor",
+      name: "Content Admin",
       email: "content@trailwatch.hk",
       username: "content",
       password: "trailwatch",
@@ -143,10 +154,356 @@ CMS.seedIncidentCategories = function () {
   ];
 };
 
+/** Remove pause / dither clusters from a tracked GPS path (demo cleaner). */
+CMS.cleanPauseSegments = function (path, opts) {
+  opts = opts || {};
+  const minMoveM = opts.minMoveM != null ? opts.minMoveM : 12;
+  const pts = (path || [])
+    .map((p) => {
+      if (Array.isArray(p)) return [Number(p[0]), Number(p[1])];
+      if (p && p.lat != null) return [Number(p.lat), Number(p.lng)];
+      return null;
+    })
+    .filter((p) => p && !isNaN(p[0]) && !isNaN(p[1]));
+  if (pts.length < 3) return pts;
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = out[out.length - 1];
+    const cur = pts[i];
+    const km =
+      typeof TW.haversineKm === "function"
+        ? TW.haversineKm(prev, cur)
+        : Math.sqrt(Math.pow(cur[0] - prev[0], 2) + Math.pow(cur[1] - prev[1], 2)) * 111;
+    const meters = km * 1000;
+    if (meters >= minMoveM) out.push(cur);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+};
+
+CMS.getFieldRouteJobs = function () {
+  return (CMS.getStore().fieldRouteJobs || []).slice();
+};
+
+CMS.getFieldRouteJob = function (id) {
+  return (CMS.getStore().fieldRouteJobs || []).find((j) => j && j.id === id) || null;
+};
+
+CMS.saveFieldRouteJob = function (job) {
+  if (!job || !job.id) return null;
+  const store = CMS.getStore();
+  const list = (store.fieldRouteJobs || []).slice();
+  const i = list.findIndex((x) => x.id === job.id);
+  const next = Object.assign({}, i >= 0 ? list[i] : {}, job, { updatedAt: new Date().toISOString() });
+  if (i >= 0) list[i] = next;
+  else list.unshift(next);
+  store.fieldRouteJobs = list.slice(0, 80);
+  CMS.setStore(store);
+  return next;
+};
+
+CMS.publishFieldJobAsOfficial = function (jobId, meta) {
+  meta = meta || {};
+  const job = CMS.getFieldRouteJob(jobId);
+  if (!job) return null;
+  const path = (job.cleanedPath && job.cleanedPath.length >= 2
+    ? job.cleanedPath
+    : job.trackedPath && job.trackedPath.length >= 2
+      ? job.trackedPath
+      : job.plannedPath) || [];
+  if (path.length < 2) return null;
+  const store = CMS.getStore();
+  const id = meta.id || job.publishedRouteId || "rec_" + Date.now().toString(36);
+  const waypoints = job.waypoints || [];
+  const photos = []
+    .concat(meta.photos || [])
+    .concat(waypoints.map((w) => w.photo).filter(Boolean))
+    .concat(job.photos || []);
+  const notesFromWaypoints = waypoints
+    .filter((w) => w && (w.note || w.photo))
+    .map((w, i) => (i + 1) + ". " + (w.note || "Photo stop") + (w.photo ? " [" + w.photo + "]" : ""))
+    .join("\n");
+  const entry = {
+    id: id,
+    title: meta.title || job.title || "Official TrailWatch route",
+    titleZh: meta.titleZh || job.titleZh || "",
+    desc: meta.desc || job.desc || notesFromWaypoints || "",
+    descZh: meta.descZh || job.descZh || "",
+    author: "TrailWatch",
+    official: true,
+    published: meta.published !== false,
+    featured: !!meta.featured,
+    editorChoice: true,
+    district: meta.district || job.district || "sai-kung",
+    difficulty: meta.difficulty != null ? meta.difficulty : job.difficulty || 2,
+    distanceKm: meta.distanceKm != null ? meta.distanceKm : (typeof TW.pathDistanceKm === "function" ? TW.pathDistanceKm(path) : null),
+    distance: "",
+    duration: meta.duration || job.duration || "",
+    elevChange: meta.elevChange != null ? meta.elevChange : job.elevChange || 0,
+    elevation: "",
+    image: meta.image || job.image || (photos[0] || "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80"),
+    photos: photos.filter(Boolean),
+    path: path.map((p) => [Number(p[0]), Number(p[1])]),
+    waypoints: waypoints.slice(),
+    categories: meta.categories || job.categories || [],
+    month: meta.month || "",
+    date: meta.date || new Date().toISOString().slice(0, 10),
+    fieldJobId: job.id,
+    createdAt: new Date().toISOString(),
+  };
+  if (entry.distanceKm != null) entry.distance = Number(entry.distanceKm).toFixed(2) + " km";
+  if (entry.elevChange) entry.elevation = entry.elevChange + " m";
+  const list = store.recommended || [];
+  const idx = list.findIndex((r) => r.id === id);
+  if (idx >= 0) list[idx] = Object.assign({}, list[idx], entry);
+  else list.unshift(entry);
+  store.recommended = list;
+  CMS.setStore(store);
+  CMS.saveFieldRouteJob(
+    Object.assign({}, job, {
+      status: "published",
+      publishedRouteId: id,
+      cleanedPath: path,
+    })
+  );
+  return entry;
+};
+
+/**
+ * Official plan-share pages (mirrors trailwatch.hk/plan-share/…).
+ * Field guide for staff — mark optional vs required in CMS UI.
+ */
+CMS.seedPlanShares = function () {
+  return [
+    {
+      id: "ps_286219",
+      sourceUrl: "https://www.trailwatch.hk/plan-share/286219",
+      published: true,
+      official: true,
+      author: "TrailWatch",
+      date: "04/11/2026",
+      title: "Miu Sam Ancient Trail",
+      titleZh: "苗三古道 | Miu Sam Ancient Trail",
+      desc:
+        "The northeastern New Territories is dotted with ancient villages linked by old trails. This route starts at Wu Kau Tang, follows the Plover Cove Country Trail to Kau Tam Tso, then joins the Miu Sam Ancient Trail to Upper/Lower Miu Tin and Sam A Village. Mostly shaded dirt and boulder trackways; some stream crossings — avoid after heavy rain. No public transport at Sam A; return or continue to Lai Chi Wo.",
+      descZh:
+        "新界東北部古村林立，縱橫交錯的古道連接村落與墟市。路線由烏蛟騰出發，先沿印洲塘郊遊徑走至九担租，再踏上苗三古道，經上、下苗田至三椏村。沿路主要為泥路山徑及石磴古道，林蔭充足；部份位置須跨過溪流，雨後不宜。三椏村並無公共交通，可折返烏蛟騰或續走荔枝窩離開。",
+      itinerary: "Wu Kau Tang > Plover Cove Country Trail > Kau Tam Tso > Miu Sam Ancient Trail > Upper & Lower Miu Tin > Sam A Village",
+      itineraryZh: "烏蛟騰 > 印洲塘郊遊徑 > 九担租 > 苗三古道 > 上、下苗田 > 三椏村",
+      durationClock: "1:58:51",
+      duration: "约 2 hours",
+      durationZh: "約 2 小時",
+      distanceKm: 5.15,
+      elevChange: 82,
+      elevMax: 111,
+      elevMin: -1,
+      difficulty: 2,
+      difficultyNote: "Generally flat dirt and boulder trackways; a few stream crossings and rocky bits need care.",
+      difficultyNoteZh: "路線大致平緩，主要為石磴古道及泥路。少部份位置須跨越河流或較困難岩石地形，務必小心。",
+      transportStartName: "Wu Kau Tang",
+      transportStartNameZh: "烏蛟騰",
+      transportStart:
+        "Green Minibus 20R · KMB 275R (Sundays & public holidays only)",
+      transportStartZh: "專線小巴 20R · 九巴 275R（只限星期日及公眾假期）",
+      transportStartMaps: "https://maps.google.com/?q=Wu+Kau+Tang+Hong+Kong",
+      transportEndName: "Sam A Village",
+      transportEndNameZh: "三椏村",
+      transportEnd:
+        "No public transport. Turn back, or walk ~45 min to Lai Chi Wo for kaito ferry (check schedules).",
+      transportEndZh:
+        "並無公共交通。可原路折返，或步行約 45 分鐘至荔枝窩乘街渡（請查最新船期）。",
+      transportEndMaps: "https://maps.google.com/?q=Sam+A+Tsuen+Hong+Kong",
+      notes:
+        "Crosses streams multiple times — watch for flash floods / slippery rocks after rain. Check AFCD Enjoy Hiking for closures.",
+      notesZh:
+        "沿途須多次跨過溪澗，雨後小心山洪或石面濕滑。請留意漁護署郊野樂行最新封閉公告。",
+      image: "https://www.trailwatch.hk/uploads/route-photo/1710/f3f9da1b-9a44-400e-9eef-ddf25bb74b32.jpg",
+      photos: [
+        "https://www.trailwatch.hk/uploads/route-photo/1710/f3f9da1b-9a44-400e-9eef-ddf25bb74b32.jpg",
+      ],
+      extraSections: [
+        {
+          id: "ex_gear",
+          label: "Suggested kit",
+          labelZh: "建議裝備",
+          body: "Grip shoes, 2L water, light snacks, rain shell in wet season.",
+          bodyZh: "防滑鞋、2 公升水、小食；雨季帶備輕便雨衣。",
+        },
+      ],
+      district: "north",
+      path: [
+        [22.5065, 114.237],
+        [22.508, 114.24],
+        [22.51, 114.245],
+        [22.512, 114.25],
+        [22.515, 114.255],
+        [22.518, 114.26],
+        [22.52, 114.268],
+      ],
+      createdAt: "2026-11-04T00:00:00.000Z",
+    },
+  ];
+};
+
+CMS.getPlanShares = function () {
+  return (CMS.getStore().planShares || []).slice();
+};
+
+CMS.getPlanShare = function (id) {
+  return (CMS.getStore().planShares || []).find((p) => p && p.id === id) || null;
+};
+
+CMS.savePlanShare = function (entry) {
+  if (!entry || !entry.id) return null;
+  const store = CMS.getStore();
+  const list = (store.planShares || []).slice();
+  const i = list.findIndex((x) => x.id === entry.id);
+  const next = Object.assign({}, i >= 0 ? list[i] : {}, entry, { updatedAt: new Date().toISOString() });
+  if (i >= 0) list[i] = next;
+  else list.unshift(next);
+  store.planShares = list;
+  CMS.setStore(store);
+  return next;
+};
+
+CMS.seedOfficialGroupHikes = function () {
+  return [
+    {
+      id: "ogh_tw_cleanup",
+      official: true,
+      published: true,
+      removed: false,
+      visibility: "public",
+      source: "cms",
+      title: "TrailWatch countryside clean-up — Sai Kung",
+      titleZh: "TrailWatch 郊野清潔 — 西貢",
+      dateISO: "2026-10-12",
+      date: "Sun, Oct 12 · 09:00",
+      dateZh: "10 月 12 日（日）· 09:00",
+      place: "Sai Kung East",
+      placeZh: "西貢東",
+      gatherPoint: "Pak Tam Chung visitor centre",
+      gatherPointZh: "北潭涌訪客中心",
+      gatherTime: "08:45",
+      participantLimit: 30,
+      image: "https://images.unsplash.com/photo-1551632811-561732d1e5ec?w=600&q=60",
+      description:
+        "Join TrailWatch staff for a morning clean-up and easy coastal walk. Gloves and bags provided. Official TrailWatch event.",
+      descriptionZh: "與 TrailWatch 職員一起清潔郊野並輕鬆沿海步行。提供手套與垃圾袋。官方活動。",
+      organizerName: "TrailWatch",
+      organizerEmail: "staff@trailwatch.hk",
+      createdAt: "2026-08-01T00:00:00.000Z",
+    },
+  ];
+};
+
+/** Ordered pin keys for the public feed (drag in CMS). */
+CMS.getFeedPinOrder = function () {
+  return (CMS.getStore().feedPinOrder || []).slice();
+};
+
+CMS.setFeedPinOrder = function (ids) {
+  const store = CMS.getStore();
+  store.feedPinOrder = (ids || []).map(String).filter(Boolean);
+  CMS.setStore(store);
+  return store.feedPinOrder.slice();
+};
+
+CMS.ensureFeedPinOrderEntry = function (id, pinned) {
+  if (!id) return;
+  const store = CMS.getStore();
+  let order = (store.feedPinOrder || []).slice();
+  const key = String(id);
+  const i = order.indexOf(key);
+  if (pinned) {
+    if (i < 0) order.push(key);
+  } else if (i >= 0) {
+    order.splice(i, 1);
+  }
+  store.feedPinOrder = order;
+  CMS.setStore(store);
+};
+
+CMS.hideFeedPost = function (id, opts) {
+  opts = opts || {};
+  if (!id) return null;
+  const store = CMS.getStore();
+  const hidden = Object.assign({}, store.feedHidden || {});
+  const key = String(id);
+  const entry = {
+    reason: String(opts.reason || "").trim(),
+    user: opts.user || "",
+    title: opts.title || "",
+    hiddenAt: new Date().toISOString(),
+  };
+  hidden[key] = entry;
+  store.feedHidden = hidden;
+  if (entry.reason) {
+    store.userInboxNotifications = (store.userInboxNotifications || []).slice();
+    store.userInboxNotifications.unshift({
+      id: "uin_" + Date.now().toString(36),
+      user: entry.user || "",
+      title: "Your post has been removed",
+      titleZh: "你的帖文已被移除",
+      body: "Your post has been removed because " + entry.reason,
+      bodyZh: "你的帖文已被移除，原因：" + entry.reason,
+      href: "feed.html",
+      icon: "speaker",
+      createdAt: new Date().toISOString(),
+      read: false,
+      relatedPostId: key,
+    });
+    store.userInboxNotifications = store.userInboxNotifications.slice(0, 80);
+  }
+  CMS.setStore(store);
+  return entry;
+};
+
+CMS.unhideFeedPost = function (id) {
+  if (!id) return;
+  const store = CMS.getStore();
+  const hidden = Object.assign({}, store.feedHidden || {});
+  delete hidden[String(id)];
+  store.feedHidden = hidden;
+  CMS.setStore(store);
+};
+
+CMS.isFeedPostHidden = function (id) {
+  if (!id) return false;
+  const hidden = (CMS.getStore().feedHidden || {})[String(id)];
+  return !!(hidden && (hidden.reason != null || hidden.hiddenAt));
+};
+
+CMS.getFeedHideMeta = function (id) {
+  if (!id) return null;
+  return (CMS.getStore().feedHidden || {})[String(id)] || null;
+};
+
+CMS.saveCommunityFeedPost = function (entry) {
+  if (!entry || !entry.id) return null;
+  const store = CMS.getStore();
+  const list = (store.communityFeedPosts || []).slice();
+  const i = list.findIndex((x) => x.id === entry.id);
+  const next = Object.assign({}, i >= 0 ? list[i] : {}, entry, { updatedAt: new Date().toISOString() });
+  if (i >= 0) list[i] = next;
+  else list.unshift(next);
+  store.communityFeedPosts = list.slice(0, 100);
+  CMS.setStore(store);
+  return next;
+};
+
 CMS.seedFeedPosts = function () {
   return [
     {
       id: "feed_cms_1",
+      kind: "announcement",
+      type: "announcement",
+      channel: "official",
+      official: true,
+      user: "TrailWatch",
+      avatar: "assets/brand/icon.svg",
+      tag: "Announcement",
+      tagZh: "公告",
       title: "Welcome to the TrailWatch feed",
       titleZh: "歡迎來到 TrailWatch 動態",
       blurb: "Staff picks and stewardship tips.",
@@ -157,6 +514,27 @@ CMS.seedFeedPosts = function () {
       pinned: true,
       removed: false,
       createdAt: "2026-07-01T09:00:00.000Z",
+      source: "cms",
+    },
+    {
+      id: "feed_ad_patagonia",
+      kind: "native_ad",
+      sponsor: "Patagonia",
+      sponsorZh: "Patagonia",
+      sponsorLogo: "",
+      title: "Worn Wear — keep gear in the wild longer",
+      titleZh: "Worn Wear — 讓裝備在野外服役更久",
+      blurb: "Repair, reuse, and trade outdoor kit. Partner story with TrailWatch.",
+      blurbZh: "維修、重用與交換戶外裝備。TrailWatch 夥伴故事。",
+      graphic: "https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&q=80",
+      body: "Discover repair tips and responsible gear care from our sponsor Patagonia.",
+      bodyZh: "了解贊助商 Patagonia 的維修貼士與負責任裝備護理。",
+      ctaLabel: "Learn more",
+      ctaLabelZh: "了解更多",
+      ctaHref: "https://www.patagonia.com/",
+      pinned: false,
+      removed: false,
+      createdAt: "2026-08-15T10:00:00.000Z",
       source: "cms",
     },
   ];
@@ -186,6 +564,10 @@ CMS.seedTransactions = function () {
       periodStart: "2026-01-01",
       periodEnd: "2027-12-31",
       createdAt: "2026-01-01T08:00:00.000Z",
+      emailProvider: "brevo",
+      emailStatus: "sent",
+      emailTemplate: "premium_receipt",
+      emailSentAt: "2026-01-01T08:00:12.000Z",
       details: { plan: "Premium annual", receipt: "RCT-1001" },
     },
     {
@@ -201,9 +583,60 @@ CMS.seedTransactions = function () {
       periodStart: "",
       periodEnd: "",
       createdAt: "2026-06-15T12:00:00.000Z",
-      details: { campaign: "Tree planting", note: "Demo donation" },
+      emailProvider: "brevo",
+      emailStatus: "sent",
+      emailTemplate: "donation_thank_you",
+      emailSentAt: "2026-06-15T12:00:08.000Z",
+      details: { campaign: "Tree planting", note: "Demo donation", frequency: "once" },
+    },
+    {
+      id: "txn_don_demo_1",
+      type: "donation",
+      userId: "",
+      email: "supporter@example.com",
+      name: "Anonymous",
+      amount: 200,
+      currency: "HKD",
+      method: "card",
+      status: "confirmed",
+      createdAt: "2026-07-05T14:00:00.000Z",
+      emailProvider: "brevo",
+      emailStatus: "sent",
+      emailTemplate: "donation_thank_you",
+      emailSentAt: "2026-07-05T14:00:05.000Z",
+      details: { frequency: "once", source: "web", donationId: "don_demo_1" },
+    },
+    {
+      id: "txn_don_demo_2",
+      type: "donation",
+      userId: "",
+      email: "jamie@example.com",
+      name: "Jamie Lau",
+      amount: 50,
+      currency: "HKD",
+      method: "card",
+      status: "paid",
+      createdAt: "2026-07-12T09:15:00.000Z",
+      emailProvider: "brevo",
+      emailStatus: "queued",
+      emailTemplate: "donation_thank_you",
+      emailSentAt: "",
+      details: { frequency: "monthly", source: "web", donationId: "don_demo_2" },
     },
   ];
+};
+
+/** Queue a transactional email via Brevo (demo — records status on the txn). */
+CMS.queueBrevoTransactionEmail = function (txn, template) {
+  if (!txn) return null;
+  const now = new Date().toISOString();
+  return {
+    emailProvider: "brevo",
+    emailTemplate: template || (txn.type === "donation" ? "donation_thank_you" : "premium_receipt"),
+    emailStatus: "sent",
+    emailSentAt: now,
+    emailMessageId: "brevo_demo_" + Date.now().toString(36),
+  };
 };
 
 CMS.seedNotifications = function () {
@@ -217,12 +650,94 @@ CMS.seedNotifications = function () {
       bodyZh: "下次行山前先下載地圖。",
       channels: ["web", "app"],
       audience: "premium",
+      recipientIds: [],
       status: "sent",
       scheduledAt: "2026-07-10T10:00:00.000Z",
       sentAt: "2026-07-10T10:00:00.000Z",
       graphic: "",
+      ctaLabel: "Get the app",
+      ctaLabelZh: "下載 App",
+      ctaHref: "get-app.html",
+    },
+    {
+      id: "ntf_2",
+      kind: "notification",
+      title: "Join the Plant a Tree challenge",
+      titleZh: "參加「種樹」挑戰",
+      body: "Log volunteering miles this month and unlock the environmental badge.",
+      bodyZh: "本月記錄義工里程，解鎖環保徽章。",
+      channels: ["web", "app"],
+      audience: "all",
+      recipientIds: [],
+      status: "draft",
+      scheduledAt: "",
+      sentAt: "",
+      graphic: "",
+      ctaLabel: "Join challenge",
+      ctaLabelZh: "參加挑戰",
+      ctaHref: "challenges.html",
     },
   ];
+};
+
+/** Resolve which users receive a staff notification. */
+CMS.resolveNotificationRecipients = function (n) {
+  const users = (CMS.getStore().users || []).slice();
+  if (!n) return [];
+  if (n.audience === "selected" && Array.isArray(n.recipientIds) && n.recipientIds.length) {
+    const set = {};
+    n.recipientIds.forEach((id) => {
+      set[id] = true;
+    });
+    return users.filter((u) => u && set[u.id]);
+  }
+  if (n.audience === "premium") {
+    return users.filter((u) => u && !!u.premium);
+  }
+  if (n.audience === "free") {
+    return users.filter((u) => u && !u.premium);
+  }
+  return users;
+};
+
+/** Send a composed notification into each recipient's inbox (demo). */
+CMS.sendStaffNotification = function (id) {
+  const store = CMS.getStore();
+  const list = (store.notifications || []).slice();
+  const i = list.findIndex((x) => x && x.id === id);
+  if (i < 0) return { ok: false, error: "not_found" };
+  const n = list[i];
+  const recipients = CMS.resolveNotificationRecipients(n);
+  const sentAt = new Date().toISOString();
+  const inbox = (store.userInboxNotifications || []).slice();
+  recipients.forEach((u) => {
+    inbox.unshift({
+      id: "uin_ntf_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+      user: u.name || u.email || u.id,
+      userId: u.id,
+      title: n.title || "",
+      titleZh: n.titleZh || n.title || "",
+      body: n.body || "",
+      bodyZh: n.bodyZh || n.body || "",
+      href: n.ctaHref || "feed.html",
+      ctaLabel: n.ctaLabel || "",
+      ctaLabelZh: n.ctaLabelZh || n.ctaLabel || "",
+      ctaHref: n.ctaHref || "",
+      icon: "speaker",
+      createdAt: sentAt,
+      read: false,
+      staffNotificationId: n.id,
+    });
+  });
+  store.userInboxNotifications = inbox.slice(0, 120);
+  list[i] = Object.assign({}, n, {
+    status: "sent",
+    sentAt: sentAt,
+    recipientCount: recipients.length,
+  });
+  store.notifications = list;
+  CMS.setStore(store);
+  return { ok: true, count: recipients.length, sentAt: sentAt };
 };
 
 CMS.seedPopups = function () {
@@ -240,8 +755,53 @@ CMS.seedPopups = function () {
       scheduledAt: "",
       sentAt: "",
       graphic: "",
+      image: "",
+      ctaLabel: "Donate",
+      ctaLabelZh: "捐款",
+      ctaHref: "donate.html",
+      cta2Label: "Go Premium",
+      cta2LabelZh: "升級 Premium",
+      cta2Href: "premium.html",
+    },
+    {
+      id: "pop_typhoon",
+      kind: "popup",
+      title: "Typhoon signal — hike with care",
+      titleZh: "熱帶氣旋警告 — 行山請小心",
+      body: "A tropical cyclone warning is in force. Check the latest signal and avoid exposed ridges until it is cancelled.",
+      bodyZh: "現正發出熱帶氣旋警告。請留意最新訊號，警告解除前避免前往風口山脊。",
+      channels: ["web", "app"],
+      audience: "all",
+      status: "draft",
+      scheduledAt: "",
+      sentAt: "",
+      graphic: "",
+      image:
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/HK_Typhoon_Signal_No._3.svg/240px-HK_Typhoon_Signal_No._3.svg.png",
+      ctaLabel: "Check weather",
+      ctaLabelZh: "查看天氣",
+      ctaHref: "https://www.hko.gov.hk/en/index.html",
+      cta2Label: "Browse safe routes",
+      cta2LabelZh: "瀏覽較安全路線",
+      cta2Href: "explore.html",
     },
   ];
+};
+
+/** Active CMS pop-ups for the current channel / audience (demo). */
+CMS.getActivePopups = function (opts) {
+  opts = opts || {};
+  const channel = opts.channel || "web";
+  const now = Date.now();
+  return (CMS.getStore().popups || []).filter((p) => {
+    if (!p || p.status !== "sent") return false;
+    if ((p.channels || []).indexOf(channel) < 0) return false;
+    if (p.scheduledAt) {
+      const t = Date.parse(p.scheduledAt);
+      if (Number.isFinite(t) && t > now) return false;
+    }
+    return true;
+  });
 };
 
 CMS.seedFaqItems = function () {
@@ -308,9 +868,13 @@ CMS.getSessionAdmin = function () {
 CMS.canAccess = function (section) {
   const admin = CMS.getSessionAdmin();
   const tier = (admin && admin.tier) || "super";
-  if (section === "admins") return tier === "super";
-  if (section === "users") return tier === "super" || tier === "general";
+  if (!section) return true;
+  if ((CMS.MEMBER_SECTIONS || []).indexOf(section) >= 0) return tier === "super";
   return true;
+};
+
+CMS.isMemberSection = function (section) {
+  return (CMS.MEMBER_SECTIONS || []).indexOf(section) >= 0;
 };
 
 CMS.defaultStore = function () {
@@ -355,6 +919,7 @@ CMS.defaultStore = function () {
         bodyEn: "Top records, highlights, and insights are Premium — unlock them to see trends and region breakdowns.",
         bodyZh: "最佳紀錄、亮點與洞察為 Premium 功能 — 解鎖後可查看趨勢與地區分布。",
       },
+      premiumFeatures: CMS.seedPremiumFeatures ? CMS.seedPremiumFeatures() : [],
     },
     featuredGalleryIds: [],
     banners: CMS.seedBanners(),
@@ -370,7 +935,14 @@ CMS.defaultStore = function () {
     feedPosts: CMS.seedFeedPosts(),
     feedPinIds: [],
     feedUnpinIds: [],
+    feedPinOrder: [],
+    feedHidden: {},
+    communityFeedPosts: [],
+    userInboxNotifications: [],
     groupHikeModeration: [],
+    officialGroupHikes: CMS.seedOfficialGroupHikes ? CMS.seedOfficialGroupHikes() : [],
+    fieldRouteJobs: [],
+    planShares: CMS.seedPlanShares ? CMS.seedPlanShares() : [],
     articles: null,
     articleTags: CMS.seedArticleTags(),
     transactions: CMS.seedTransactions(),
@@ -574,9 +1146,11 @@ CMS.seedBanners = function () {
       ctaLabel: "Get the app",
       ctaLabelZh: "下載 App",
       ctaHref: "get-app.html",
+      ctaHrefZh: "get-app.html",
       cta2Label: "Explore Trails",
       cta2LabelZh: "探索路線",
       cta2Href: "explore.html",
+      cta2HrefZh: "explore.html",
       appStoreUrl: "https://itunes.apple.com/hk/app/trailwatch/id791098937",
       playStoreUrl: "https://play.google.com/store/apps/details?id=com.computancy.countrypark",
     },
@@ -599,9 +1173,11 @@ CMS.seedBanners = function () {
       ctaLabel: "Recommended routes",
       ctaLabelZh: "推薦路線",
       ctaHref: "explore.html",
+      ctaHrefZh: "explore.html",
       cta2Label: "Plan a route",
       cta2LabelZh: "規劃路線",
       cta2Href: "plan.html",
+      cta2HrefZh: "plan.html",
       appStoreUrl: "",
       playStoreUrl: "",
     },
@@ -624,11 +1200,88 @@ CMS.seedBanners = function () {
       ctaLabel: "Report an incident",
       ctaLabelZh: "舉報事故",
       ctaHref: "reports.html",
+      ctaHrefZh: "reports.html",
       cta2Label: "Upgrade to Premium",
       cta2LabelZh: "升級 Premium",
       cta2Href: "get-app.html#premium",
+      cta2HrefZh: "get-app.html#premium",
       appStoreUrl: "",
       playStoreUrl: "",
+    },
+  ];
+};
+
+CMS.seedPremiumFeatures = function () {
+  return [
+    {
+      id: "pf_insights",
+      order: 0,
+      icon: "insights",
+      title: "Premium insights",
+      titleZh: "Premium 洞察",
+      body: "See pace trends, activity charts, elevation over time, and which parts of Hong Kong you explore most.",
+      bodyZh: "查看配速趨勢、活動圖表、爬升變化，以及你最常探索的香港地區。",
+      image: "assets/brand/homepage-hero.jpeg",
+    },
+    {
+      id: "pf_offline",
+      order: 1,
+      icon: "download",
+      title: "Offline maps",
+      titleZh: "離線地圖",
+      body: "Download map tiles before you head out — stay on track when signal drops on remote trails.",
+      bodyZh: "出發前下載地圖瓦片——在偏遠路段訊號弱時仍可導航。",
+      image: "assets/brand/img-hiking.jpg",
+    },
+    {
+      id: "pf_footprint",
+      order: 2,
+      icon: "hikes",
+      title: "Footprint map",
+      titleZh: "足跡地圖",
+      body: "Visualise every route you have logged on one map and spot gaps in your countryside coverage.",
+      bodyZh: "在一張地圖上查看所有記錄路線，發現尚未探索的郊野。",
+      image: "assets/brand/img-route.webp",
+    },
+    {
+      id: "pf_groups",
+      order: 3,
+      icon: "groupHikes",
+      title: "Private group hikes",
+      titleZh: "私人聯誼行山",
+      body: "Host invite-only hikes for friends and club members — Premium is required to organise.",
+      bodyZh: "為朋友或會員舉辦邀請制行山——舉辦聯誼需 Premium。",
+      image: "assets/brand/homepage-hero.jpeg",
+    },
+    {
+      id: "pf_live",
+      order: 4,
+      icon: "live",
+      title: "Real-time location",
+      titleZh: "即時位置",
+      body: "Share live progress with friends or family on longer routes and remote sections.",
+      bodyZh: "在長途或偏遠路段與亲友分享即時進度。",
+      image: "assets/brand/img-hiking.jpg",
+    },
+    {
+      id: "pf_offtrack",
+      order: 5,
+      icon: "hikes",
+      title: "Off-track alert",
+      titleZh: "偏離路線提示",
+      body: "Get warned when you leave your planned route — useful in fog, dense tree cover, or unfamiliar trails.",
+      bodyZh: "離開規劃路線時發出警告——霧天、密林或不熟悉路段特別有用。",
+      image: "assets/brand/homepage-hero.jpeg",
+    },
+    {
+      id: "pf_badges",
+      order: 6,
+      icon: "badges",
+      title: "Physical badge awards",
+      titleZh: "實體徽章獎賞",
+      body: "Earn top hiking and environmental badges — Premium members can qualify for physical awards.",
+      bodyZh: "解鎖頂級行山及環保徽章——Premium 會員可獲實體獎賞資格。",
+      image: "assets/brand/img-route.webp",
     },
   ];
 };
@@ -675,6 +1328,9 @@ CMS.seedUsers = function () {
       canHostPublicGroups: false,
       note: "",
       createdAt: "2025-11-02T10:00:00.000Z",
+      subscriptionHistory: [{ start: "2025-01-01", end: "2025-12-31", note: "Previous year" }],
+      friendIds: ["usr_1003", "usr_1006", "friend_elena"],
+      followerIds: ["usr_1002", "usr_1005", "friend_marcus"],
     },
     {
       id: "usr_1002",
@@ -689,6 +1345,8 @@ CMS.seedUsers = function () {
       trailFeedEditor: false,
       note: "",
       createdAt: "2026-02-14T08:30:00.000Z",
+      friendIds: ["usr_1001", "friend_sarah"],
+      followerIds: ["usr_1005"],
     },
     {
       id: "usr_1003",
@@ -704,6 +1362,12 @@ CMS.seedUsers = function () {
       canHostPublicGroups: true,
       note: "Trail feed editor · Phase II public group host",
       createdAt: "2025-08-20T12:00:00.000Z",
+      subscriptionHistory: [
+        { start: "2025-06-01", end: "2025-08-31", note: "Trial / short plan" },
+        { start: "2025-09-01", end: "2026-05-31", note: "Renewal before current" },
+      ],
+      friendIds: ["usr_1001", "usr_alex_wong", "friend_marcus"],
+      followerIds: ["usr_1001", "usr_1006", "friend_elena", "friend_sarah"],
     },
     {
       id: "usr_1004",
@@ -718,6 +1382,9 @@ CMS.seedUsers = function () {
       trailFeedEditor: false,
       note: "Premium expired Feb 2026",
       createdAt: "2025-09-01T09:00:00.000Z",
+      subscriptionHistory: [{ start: "2024-09-01", end: "2025-08-31", note: "First paid year" }],
+      friendIds: ["usr_1006"],
+      followerIds: ["usr_1002"],
     },
     {
       id: "usr_1005",
@@ -804,6 +1471,24 @@ CMS.seedUsers = function () {
       canHostPublicGroups: false,
       note: "Website demo profile — Premium through Dec 2027",
       createdAt: "2017-01-01T00:00:00.000Z",
+      subscriptionHistory: [
+        { start: "2024-01-01", end: "2024-12-31", note: "2024 annual" },
+        { start: "2025-01-01", end: "2025-12-31", note: "2025 annual" },
+      ],
+      friendIds: ["usr_1001", "usr_1003", "friend_elena", "friend_marcus", "friend_sarah"],
+      followerIds: ["usr_1002", "usr_1005", "usr_1006", "friend_elena"],
+      likedPosts: [
+        { id: "feed_cms_1", title: "Welcome to the TrailWatch feed" },
+        { id: "promo_mytree", title: "Plant a Tree challenge — August" },
+      ],
+      comments: [
+        {
+          postId: "feed_cms_1",
+          postTitle: "Welcome to the TrailWatch feed",
+          text: "Great to see stewardship tips here!",
+          at: "2026-07-02T08:00:00.000Z",
+        },
+      ],
     },
   ];
 };
@@ -919,6 +1604,315 @@ CMS.exportUsersGps = function (userIds, format) {
     filename: "gps-export-" + Date.now() + ".json",
     mime: "application/json",
     body: JSON.stringify(payload, null, 2),
+  };
+};
+
+CMS.premiumExpiryLabel = function (u) {
+  if (!u) return "—";
+  const end = u.premiumEnd || "";
+  if (!u.premium && !end) return "Free";
+  if (!end) return CMS.isUserPremiumNow(u) ? "Premium (no end date)" : "Free";
+  const now = CMS.isUserPremiumNow(u);
+  if (now) return "Expires " + end;
+  return "Expired " + end;
+};
+
+CMS.resolvePersonLabel = function (id) {
+  if (!id) return "—";
+  const u = ((CMS.getStore().users) || []).find((x) => x.id === id);
+  if (u) return { id: u.id, name: u.name, email: u.email || "" };
+  const f = ((window.TW && TW.demoFriends) || []).find((x) => x.id === id);
+  if (f) return { id: f.id, name: f.name, email: f.email || "" };
+  return { id: id, name: id, email: "" };
+};
+
+CMS.routeBelongsToUser = function (r, u) {
+  if (!r || !u) return false;
+  if (r.userId && r.userId === u.id) return true;
+  const email = String(u.email || "").toLowerCase();
+  if (email && String(r.email || r.organizerEmail || "").toLowerCase() === email) return true;
+  const name = String(u.name || "").trim().toLowerCase();
+  if (!name) return false;
+  const authors = [r.author, r.user, r.name, r.organizerName]
+    .map((x) => String(x || "").trim().toLowerCase())
+    .filter(Boolean);
+  return authors.indexOf(name) >= 0;
+};
+
+CMS.getUserRoutesAndRecords = function (userIds) {
+  const ids = userIds || [];
+  const users = (CMS.getStore().users || []).filter((u) => ids.indexOf(u.id) >= 0);
+  const storeRoutes = CMS.getStore().userRoutes || [];
+  const liveRoutes =
+    window.TW && typeof TW.getUserRoutes === "function"
+      ? TW.getUserRoutes()
+      : window.TW && TW.LIVE_USER_ROUTES
+        ? TW.LIVE_USER_ROUTES
+        : [];
+  const records = (window.TW && TW.records) || [];
+  const hikes =
+    window.TW && typeof TW.getHikes === "function" ? TW.getHikes() || [] : [];
+
+  return users.map((u) => {
+    const routes = []
+      .concat(storeRoutes, liveRoutes)
+      .filter((r, i, arr) => r && CMS.routeBelongsToUser(r, u) && arr.findIndex((x) => x && x.id === r.id) === i);
+    const recs = []
+      .concat(records, hikes)
+      .filter((r, i, arr) => {
+        if (!r) return false;
+        const key = r.id || r.trailId || JSON.stringify(r).slice(0, 40);
+        if (arr.findIndex((x) => (x.id || x.trailId || "") === key) !== i && r.id) {
+          /* keep first by id when present */
+        }
+        return CMS.routeBelongsToUser(r, u) || String(r.user || "").toLowerCase() === String(u.name || "").toLowerCase();
+      })
+      .filter((r, i, arr) => {
+        const key = String(r.id || r.trailId || r.title || i);
+        return arr.findIndex((x) => String(x.id || x.trailId || x.title || "") === key) === i;
+      });
+    return {
+      userId: u.id,
+      name: u.name,
+      email: u.email,
+      premium: !!u.premium,
+      premiumStart: u.premiumStart || "",
+      premiumEnd: u.premiumEnd || "",
+      routes: routes.map((r) => ({
+        id: r.id,
+        title: r.title || r.name || r.id,
+        author: r.author || r.user || "",
+        date: r.date || r.dateISO || "",
+        distanceKm: r.distanceKm != null ? r.distanceKm : r.distance || "",
+        pathPoints: (r.path && r.path.length) || 0,
+        published: r.published !== false,
+      })),
+      records: recs.map((r) => ({
+        id: r.id || r.trailId || "",
+        title: r.title || r.name || r.id || "",
+        date: r.date || r.dateISO || r.endedAt || "",
+        distance: r.distance || r.distanceKm || "",
+        duration: r.duration || r.durationClock || "",
+      })),
+    };
+  });
+};
+
+CMS.exportUserList = function (userIds, format) {
+  const store = CMS.getStore();
+  let users = store.users || [];
+  if (userIds && userIds.length) users = users.filter((u) => userIds.indexOf(u.id) >= 0);
+  const rows = users.map((u) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    loginMethod: u.loginMethod || "",
+    facebookId: u.facebookId || "",
+    premium: !!u.premium,
+    premiumNow: CMS.isUserPremiumNow(u),
+    premiumStart: u.premiumStart || "",
+    premiumEnd: u.premiumEnd || "",
+    premiumLabel: CMS.premiumExpiryLabel(u),
+    trailFeedEditor: !!u.trailFeedEditor,
+    canHostPublicGroups: !!u.canHostPublicGroups,
+    hasGps: !!u.hasGps,
+    note: u.note || "",
+    createdAt: u.createdAt || "",
+  }));
+  if (format === "csv") {
+    const header =
+      "id,name,email,loginMethod,facebookId,premium,premiumNow,premiumStart,premiumEnd,premiumLabel,trailFeedEditor,canHostPublicGroups,hasGps,note,createdAt";
+    const body = [header]
+      .concat(
+        rows.map((r) =>
+          [
+            r.id,
+            JSON.stringify(r.name || ""),
+            r.email,
+            r.loginMethod,
+            r.facebookId,
+            r.premium ? "yes" : "no",
+            r.premiumNow ? "yes" : "no",
+            r.premiumStart,
+            r.premiumEnd,
+            JSON.stringify(r.premiumLabel || ""),
+            r.trailFeedEditor ? "yes" : "no",
+            r.canHostPublicGroups ? "yes" : "no",
+            r.hasGps ? "yes" : "no",
+            JSON.stringify(r.note || ""),
+            r.createdAt,
+          ].join(",")
+        )
+      )
+      .join("\n");
+    return { filename: "users-export-" + Date.now() + ".csv", mime: "text/csv", body: body };
+  }
+  return {
+    filename: "users-export-" + Date.now() + ".json",
+    mime: "application/json",
+    body: JSON.stringify({ exportedAt: new Date().toISOString(), userCount: rows.length, users: rows }, null, 2),
+  };
+};
+
+CMS.exportUsersRoutesRecords = function (userIds, format) {
+  const packs = CMS.getUserRoutesAndRecords(userIds || []);
+  if (format === "csv") {
+    const rows = ["userId,userName,userEmail,kind,id,title,date,distance,extra"];
+    packs.forEach((p) => {
+      (p.routes || []).forEach((r) => {
+        rows.push(
+          [
+            p.userId,
+            JSON.stringify(p.name || ""),
+            p.email || "",
+            "route",
+            r.id || "",
+            JSON.stringify(r.title || ""),
+            r.date || "",
+            r.distanceKm || "",
+            "pathPoints=" + (r.pathPoints || 0),
+          ].join(",")
+        );
+      });
+      (p.records || []).forEach((r) => {
+        rows.push(
+          [
+            p.userId,
+            JSON.stringify(p.name || ""),
+            p.email || "",
+            "record",
+            r.id || "",
+            JSON.stringify(r.title || ""),
+            r.date || "",
+            r.distance || "",
+            JSON.stringify(r.duration || ""),
+          ].join(",")
+        );
+      });
+    });
+    return {
+      filename: "routes-records-export-" + Date.now() + ".csv",
+      mime: "text/csv",
+      body: rows.join("\n"),
+    };
+  }
+  return {
+    filename: "routes-records-export-" + Date.now() + ".json",
+    mime: "application/json",
+    body: JSON.stringify(
+      { exportedAt: new Date().toISOString(), userCount: packs.length, users: packs },
+      null,
+      2
+    ),
+  };
+};
+
+CMS.allGroupHikePool = function () {
+  const byId = {};
+  const custom = window.TW && typeof TW.getGroupHikes === "function" ? TW.getGroupHikes() : [];
+  const preview = (window.TW && TW.previewGroupHikes) || [];
+  custom.concat(preview).forEach((g) => {
+    if (g && g.id) byId[g.id] = g;
+  });
+  return Object.keys(byId).map((id) => byId[id]);
+};
+
+CMS.getUserSocialProfile = function (u) {
+  if (!u) {
+    return {
+      canHostPublic: false,
+      friends: [],
+      followers: [],
+      organized: [],
+      joined: [],
+      likedPosts: [],
+      comments: [],
+    };
+  }
+  const email = String(u.email || "").toLowerCase();
+  const name = String(u.name || "").toLowerCase();
+  const friendIds = u.friendIds || [];
+  const followerIds = u.followerIds || [];
+  const friends = friendIds.map((id) => CMS.resolvePersonLabel(id));
+  const followers = followerIds.map((id) => CMS.resolvePersonLabel(id));
+
+  const groups = CMS.allGroupHikePool();
+  const organized = groups.filter((g) => {
+    if (g.organizerEmail && email && String(g.organizerEmail).toLowerCase() === email) return true;
+    if (g.organizerName && name && String(g.organizerName).toLowerCase() === name) return true;
+    if (g.host && name && String(g.host).toLowerCase() === name) return true;
+    if (u.canHostPublicGroups && String(g.visibility || "public").toLowerCase() !== "private" && g.organizerEmail === email)
+      return true;
+    return false;
+  });
+  // Demo: Jamie (public host) gets a couple of public preview hikes attributed if none match
+  let organizedOut = organized.map((g) => ({
+    id: g.id,
+    title: g.title || g.name || g.id,
+    visibility: g.visibility || g.privacy || "public",
+    date: g.dateISO || g.date || "",
+  }));
+  if (!organizedOut.length && u.canHostPublicGroups) {
+    organizedOut = groups
+      .filter((g) => String(g.visibility || "public").toLowerCase() !== "private")
+      .slice(0, 2)
+      .map((g) => ({
+        id: g.id,
+        title: g.title || g.id,
+        visibility: g.visibility || "public",
+        date: g.dateISO || g.date || "",
+        note: "Demo attribution (public organizer)",
+      }));
+  }
+
+  const joined = groups
+    .filter((g) => {
+      if (organized.some((o) => o.id === g.id)) return false;
+      if (g.joined && (name === "alex wong" || email.indexOf("alex.wong") >= 0)) return true;
+      const members = g.members || g.discussion || [];
+      return members.some(
+        (m) =>
+          (m.email && String(m.email).toLowerCase() === email) ||
+          (m.name && String(m.name).toLowerCase() === name)
+      );
+    })
+    .map((g) => ({
+      id: g.id,
+      title: g.title || g.name || g.id,
+      visibility: g.visibility || g.privacy || "public",
+      date: g.dateISO || g.date || "",
+    }));
+
+  let likedPosts = (u.likedPosts || []).slice();
+  let comments = (u.comments || []).slice();
+  if (!likedPosts.length) {
+    const feed = (window.TW && TW.feed) || [];
+    const cmsFeed = (CMS.getStore().feedPosts || []).filter((p) => p && !p.removed);
+    const pool = cmsFeed
+      .map((p) => ({ id: p.id, title: p.title }))
+      .concat(feed.slice(0, 6).map((p) => ({ id: p.id || p.title, title: p.title || p.body || "Post" })));
+    const n = (String(u.id).charCodeAt(String(u.id).length - 1) || 1) % 3;
+    likedPosts = pool.slice(n, n + 2);
+  }
+  if (!comments.length && likedPosts.length) {
+    comments = [
+      {
+        postId: likedPosts[0].id,
+        postTitle: likedPosts[0].title,
+        text: "Nice hike — thanks for sharing!",
+        at: u.createdAt || new Date().toISOString(),
+      },
+    ];
+  }
+
+  return {
+    canHostPublic: !!u.canHostPublicGroups,
+    friends: friends,
+    followers: followers,
+    organized: organizedOut,
+    joined: joined,
+    likedPosts: likedPosts,
+    comments: comments,
   };
 };
 
@@ -1076,6 +2070,10 @@ CMS.getStore = function () {
     );
     // migrate older stores that pre-date these collections
     let migrated = false;
+    if (!Array.isArray(store.content.premiumFeatures) || !store.content.premiumFeatures.length) {
+      store.content.premiumFeatures = CMS.seedPremiumFeatures ? CMS.seedPremiumFeatures() : [];
+      migrated = true;
+    }
     const tr = store.content.translations;
     if (tr.hero_tagline_en === "Plan trails on web. Track them on the app.") {
       tr.hero_tagline_en = base.content.translations.hero_tagline_en;
@@ -1111,6 +2109,22 @@ CMS.getStore = function () {
         migrated = true;
       }
     });
+    {
+      const seedById = {};
+      (CMS.seedUsers() || []).forEach((su) => {
+        if (su && su.id) seedById[su.id] = su;
+      });
+      (store.users || []).forEach((u) => {
+        const seed = seedById[u.id];
+        if (!seed) return;
+        ["friendIds", "followerIds", "subscriptionHistory", "likedPosts", "comments"].forEach((key) => {
+          if ((!u[key] || !u[key].length) && seed[key] && seed[key].length) {
+            u[key] = seed[key].slice();
+            migrated = true;
+          }
+        });
+      });
+    }
     if (!(store.users || []).some((u) => u.id === "usr_clau" || String(u.email || "").toLowerCase() === "clau@example.com")) {
       const clau = (CMS.seedUsers() || []).find((u) => u.id === "usr_clau");
       if (clau) {
@@ -1250,6 +2264,54 @@ CMS.getStore = function () {
     ensureArr("editorsChoiceCategories", CMS.seedEditorsChoiceCategories);
     ensureArr("incidentCategories", CMS.seedIncidentCategories);
     ensureArr("feedPosts", CMS.seedFeedPosts);
+    {
+      const seededAds = (CMS.seedFeedPosts() || []).filter(
+        (p) => p && (p.kind === "native_ad" || p.kind === "ad")
+      );
+      if (seededAds.length) {
+        const byId = {};
+        (store.feedPosts || []).forEach((p) => {
+          if (p && p.id) byId[p.id] = p;
+        });
+        let feedMigrated = false;
+        seededAds.forEach((ad) => {
+          if (!byId[ad.id]) {
+            byId[ad.id] = ad;
+            feedMigrated = true;
+          }
+        });
+        if (feedMigrated) {
+          store.feedPosts = Object.keys(byId).map((k) => byId[k]);
+          migrated = true;
+        }
+      }
+      let announceMig = false;
+      store.feedPosts = (store.feedPosts || []).map((p) => {
+        if (!p || p.kind === "native_ad" || p.kind === "ad" || p.type === "native_ad") return p;
+        if (p.source !== "cms" && p.kind !== "announcement") return p;
+        const next = Object.assign({}, p, {
+          kind: "announcement",
+          type: "announcement",
+          channel: "official",
+          official: true,
+          user: "TrailWatch",
+          tag: p.tag || "Announcement",
+          tagZh: p.tagZh || "公告",
+          avatar: p.avatar || "assets/brand/icon.svg",
+        });
+        if (
+          next.user !== p.user ||
+          next.tag !== p.tag ||
+          next.avatar !== p.avatar ||
+          next.channel !== p.channel ||
+          !p.official
+        ) {
+          announceMig = true;
+        }
+        return next;
+      });
+      if (announceMig) migrated = true;
+    }
     if (!Array.isArray(store.feedPinIds)) {
       store.feedPinIds = [];
       migrated = true;
@@ -1258,9 +2320,71 @@ CMS.getStore = function () {
       store.feedUnpinIds = [];
       migrated = true;
     }
+    if (!Array.isArray(store.feedPinOrder)) {
+      store.feedPinOrder = [];
+      migrated = true;
+    }
+    if (!store.feedHidden || typeof store.feedHidden !== "object") {
+      store.feedHidden = {};
+      migrated = true;
+    }
+    if (!Array.isArray(store.communityFeedPosts)) {
+      store.communityFeedPosts = [];
+      migrated = true;
+    }
+    if (!Array.isArray(store.userInboxNotifications)) {
+      store.userInboxNotifications = [];
+      migrated = true;
+    }
     if (!Array.isArray(store.groupHikeModeration)) {
       store.groupHikeModeration = [];
       migrated = true;
+    }
+    if (!Array.isArray(store.fieldRouteJobs)) {
+      store.fieldRouteJobs = [];
+      migrated = true;
+    }
+    if (!Array.isArray(store.planShares) || !store.planShares.length) {
+      store.planShares = CMS.seedPlanShares();
+      migrated = true;
+    } else {
+      const seedPs = CMS.seedPlanShares();
+      const byId = {};
+      (store.planShares || []).forEach((p) => {
+        if (p && p.id) byId[p.id] = p;
+      });
+      let psMig = false;
+      seedPs.forEach((p) => {
+        if (!byId[p.id]) {
+          byId[p.id] = p;
+          psMig = true;
+        }
+      });
+      if (psMig) {
+        store.planShares = Object.keys(byId).map((k) => byId[k]);
+        migrated = true;
+      }
+    }
+    if (!Array.isArray(store.officialGroupHikes) || !store.officialGroupHikes.length) {
+      store.officialGroupHikes = CMS.seedOfficialGroupHikes();
+      migrated = true;
+    } else {
+      const seedOff = CMS.seedOfficialGroupHikes();
+      const byId = {};
+      (store.officialGroupHikes || []).forEach((g) => {
+        if (g && g.id) byId[g.id] = g;
+      });
+      let offMig = false;
+      seedOff.forEach((g) => {
+        if (!byId[g.id]) {
+          byId[g.id] = g;
+          offMig = true;
+        }
+      });
+      if (offMig) {
+        store.officialGroupHikes = Object.keys(byId).map((k) => byId[k]);
+        migrated = true;
+      }
     }
     ensureArr("articleTags", CMS.seedArticleTags);
     if (!Array.isArray(store.articles) || !store.articles.length) {
@@ -1268,6 +2392,51 @@ CMS.getStore = function () {
       migrated = true;
     }
     ensureArr("transactions", CMS.seedTransactions);
+    {
+      // Merge legacy donations inbox into the unified transaction log (once per donation id).
+      const txns = (store.transactions || []).slice();
+      const byDonationId = {};
+      txns.forEach((t) => {
+        const did = t && t.details && t.details.donationId;
+        if (did) byDonationId[did] = true;
+        if (t && t.id && String(t.id).indexOf("txn_don_") === 0) byDonationId[String(t.id).replace(/^txn_/, "")] = true;
+      });
+      let donMig = false;
+      (store.donations || []).forEach((d) => {
+        if (!d || !d.id || byDonationId[d.id]) return;
+        const txn = {
+          id: "txn_" + d.id,
+          type: "donation",
+          userId: d.userId || "",
+          email: d.email || "",
+          name: d.name || "Anonymous",
+          amount: d.amount || 0,
+          currency: "HKD",
+          method: d.paymentMethod || d.method || "card",
+          status: d.status === "thanked" || d.status === "confirmed" ? "confirmed" : "paid",
+          createdAt: d.createdAt || new Date().toISOString(),
+          details: {
+            frequency: d.frequency || "once",
+            source: d.source || "web",
+            donationId: d.id,
+            note: d.note || "",
+          },
+        };
+        Object.assign(
+          txn,
+          CMS.queueBrevoTransactionEmail
+            ? CMS.queueBrevoTransactionEmail(txn, "donation_thank_you")
+            : { emailProvider: "brevo", emailStatus: "sent", emailTemplate: "donation_thank_you" }
+        );
+        txns.unshift(txn);
+        byDonationId[d.id] = true;
+        donMig = true;
+      });
+      if (donMig) {
+        store.transactions = txns;
+        migrated = true;
+      }
+    }
     ensureArr("notifications", CMS.seedNotifications);
     ensureArr("popups", CMS.seedPopups);
     if (!store.staticPages || typeof store.staticPages !== "object") {
@@ -1406,21 +2575,31 @@ CMS.submitMember = function (data) {
   const name =
     (data.name || "").trim() ||
     [firstName, lastName].filter(Boolean).join(" ");
+  const email = (data.email || "").trim().toLowerCase();
   const entry = {
     id: id,
     firstName: firstName,
     lastName: lastName,
     name: name,
-    email: (data.email || "").trim().toLowerCase(),
+    email: email,
     phone: (data.phone || "").trim(),
     newsletter: data.newsletter !== false,
-    status: "pending",
+    status: "approved",
     note: "",
     createdAt: new Date().toISOString(),
   };
   store.members = store.members || [];
   store.members.unshift(entry);
   CMS.setStore(store);
+  // Sign-up is live immediately — also ensure an app user account exists.
+  if (email && typeof CMS.addUser === "function") {
+    CMS.addUser({
+      name: name,
+      email: email,
+      loginMethod: "email",
+      note: "Auto-approved sign-up",
+    });
+  }
   return entry;
 };
 
@@ -2091,6 +3270,7 @@ CMS.submitDonation = function (data) {
   const id =
     data.id ||
     "don_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const createdAt = new Date().toISOString();
   const entry = {
     id: id,
     name: (data.name || "Anonymous").trim() || "Anonymous",
@@ -2099,13 +3279,38 @@ CMS.submitDonation = function (data) {
     amount: Math.max(1, +data.amount || 0),
     frequency: data.frequency === "monthly" ? "monthly" : "once",
     paymentMethod: data.paymentMethod || "card",
-    status: "received",
-    note: "",
+    status: "confirmed",
+    note: "Thank-you email queued via Brevo",
     source: data.source || "web",
-    createdAt: new Date().toISOString(),
+    createdAt: createdAt,
   };
+  // Keep legacy donations array for any old readers, but primary log is transactions.
   store.donations = store.donations || [];
   store.donations.unshift(entry);
+
+  const txn = {
+    id: "txn_" + id,
+    type: "donation",
+    userId: data.userId || "",
+    email: entry.email,
+    name: entry.name,
+    amount: entry.amount,
+    currency: "HKD",
+    method: entry.paymentMethod,
+    status: "confirmed",
+    periodStart: "",
+    periodEnd: "",
+    createdAt: createdAt,
+    details: {
+      frequency: entry.frequency,
+      source: entry.source,
+      donationId: id,
+      receiptName: entry.receiptName,
+    },
+  };
+  Object.assign(txn, CMS.queueBrevoTransactionEmail(txn, "donation_thank_you"));
+  store.transactions = store.transactions || [];
+  store.transactions.unshift(txn);
   CMS.setStore(store);
   return entry;
 };
@@ -2475,6 +3680,18 @@ TW.getPremiumSpotlight = function () {
   return { title: title || "", body: body || "" };
 };
 
+TW.getPremiumFeatures = function () {
+  const c = TW.getSiteContent() || {};
+  let list = c.premiumFeatures;
+  if (!Array.isArray(list) || !list.length) {
+    list = typeof CMS !== "undefined" && CMS.seedPremiumFeatures ? CMS.seedPremiumFeatures() : [];
+  }
+  return list
+    .slice()
+    .filter((f) => f && f.published !== false)
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+};
+
 TW.applyPremiumSpotlightCopy = function (root) {
   const spot = TW.getPremiumSpotlight();
   const scope = root && root.querySelector ? root : document;
@@ -2520,6 +3737,22 @@ TW.getRecommendedTrail = function (id) {
   return (
     list.find((r) => r.id === id || String(r.sourceId) === String(id) || r.trailId === id) || null
   );
+};
+
+TW.getPlanShares = function () {
+  if (typeof CMS !== "undefined" && CMS.getPlanShares) return CMS.getPlanShares();
+  return [];
+};
+
+TW.getPlanShare = function (id) {
+  if (!id) return null;
+  if (typeof CMS !== "undefined" && CMS.getPlanShare) {
+    const hit = CMS.getPlanShare(id);
+    if (hit) return hit;
+  }
+  return (TW.getPlanShares() || []).find(
+    (p) => p && (p.id === id || String(p.sourceId) === String(id))
+  ) || null;
 };
 
 TW.getUserRoutes = function () {

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/styles.css?v=20260903a" />
+  <link rel="stylesheet" href="css/styles.css?v=20261116a" />
 </head>
 <body class="page-explore">
   <div id="app-header"></div>
@@ -177,12 +177,12 @@
   <div id="app-footer"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js?v=20260828d"></script>
+  <script src="js/i18n.js?v=20261116a"></script>
   <script src="js/data.js?v=20260828d"></script>
   <script src="js/live-routes.js?v=20260828d"></script>
-  <script src="js/cms-store.js?v=20260828d"></script>
+  <script src="js/cms-store.js?v=20261116a"></script>
   <script src="js/hikes.js?v=20260828d"></script>
-  <script src="js/app.js?v=20261017a"></script>
+  <script src="js/app.js?v=20261116a"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("explore");
@@ -621,17 +621,20 @@
     function filteredRecords() {
       const q = query.trim().toLowerCase();
       return (TW.getUserRoutes ? TW.getUserRoutes() : []).concat(TW.records || []).filter((r) => {
-        const hay = (
-          TW.tt(r, "title") +
-          " " +
-          TW.tt(r, "snippet") +
-          " " +
-          (r.user || "") +
-          " " +
-          (r.region || "") +
-          " " +
-          recordTags(r).join(" ")
-        ).toLowerCase();
+        const hay =
+          typeof TW.recordSearchText === "function"
+            ? TW.recordSearchText(r)
+            : (
+                TW.tt(r, "title") +
+                " " +
+                TW.tt(r, "snippet") +
+                " " +
+                (r.user || "") +
+                " " +
+                (r.region || "") +
+                " " +
+                recordTags(r).join(" ")
+              ).toLowerCase();
         if (q && hay.indexOf(q) < 0) return false;
 
         const privacy = String(r.privacy || "Public").toLowerCase();
@@ -824,7 +827,7 @@
       incAdv.classList.toggle("is-hidden", tab !== "incidents");
       const ph =
         tab === "records"
-          ? TW.t("community_records")
+          ? TW.t("records_search_placeholder")
           : tab === "incidents"
             ? TW.t("reports_title")
             : TW.t("search_placeholder");

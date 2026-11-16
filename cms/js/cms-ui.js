@@ -31,33 +31,35 @@ function cmsSidebar(active) {
   const tier = (admin && admin.tier) || "super";
   const name = (admin && (admin.name || admin.username)) || "staff";
   const tierLabel = typeof CMS !== "undefined" && CMS.adminTierLabel ? CMS.adminTierLabel(tier) : tier;
-  const showAdmins = tier === "super";
-  const showUsers = tier === "super" || tier === "general";
+  const showSuper = tier === "super";
+  // Content admins: routes, ads (feed), articles, official group hikes. Super only: members/users.
 
   const moderate =
     cmsNavLink("incidents.html", "incidents", "Incidents", active) +
-    cmsNavLink("feed.html", "feed", "Community feed", active) +
-    cmsNavLink("group-hikes.html", "group-hikes", "Group hikes", active) +
-    (showUsers ? cmsNavLink("members.html", "members", "Members", active) : "");
+    cmsNavLink("feed.html", "feed", "Community feed & ads", active) +
+    cmsNavLink("group-hikes.html", "group-hikes", "Group hikes", active);
 
   const publish =
     cmsNavLink("homepage.html", "homepage", "Homepage", active) +
-    cmsNavLink("banners.html", "banners", "Banners", active) +
+    cmsNavLink("premium.html", "premium", "Premium page", active) +
+    cmsNavLink("support.html", "support", "Support page", active) +
+    cmsNavLink("official-routes.html", "official-routes", "Official route studio", active) +
+    cmsNavLink("plan-share.html", "plan-share", "Plan share pages", active) +
     cmsNavLink("trails.html", "trails", "Editor's Choice", active) +
     cmsNavLink("user-routes.html", "user-routes", "User routes", active) +
     cmsNavLink("articles.html", "articles", "Articles", active);
 
-  const people =
-    (showUsers ? cmsNavLink("users.html", "users", "Users", active) : "") +
-    cmsNavLink("auth-log.html", "auth-log", "Login records", active) +
-    cmsNavLink("family-plans.html", "family-plans", "Family plans", active) +
-    cmsNavLink("coupons.html", "coupons", "Coupons", active) +
-    (showAdmins ? cmsNavLink("admins.html", "admins", "Admins", active) : "");
+  const people = showSuper
+    ? cmsNavLink("users.html", "users", "Users", active) +
+      cmsNavLink("family-plans.html", "family-plans", "Family plans", active) +
+      cmsNavLink("coupons.html", "coupons", "Coupons", active) +
+      cmsNavLink("admins.html", "admins", "Admins", active)
+    : "";
 
   const ops =
-    cmsNavLink("transactions.html", "transactions", "Transactions", active) +
-    cmsNavLink("notifications.html", "notifications", "Notifications", active) +
+    (showSuper ? cmsNavLink("transactions.html", "transactions", "Transactions", active) : "") +
     cmsNavLink("popups.html", "popups", "Pop-ups", active) +
+    cmsNavLink("notifications.html", "notifications", "Push notifications", active) +
     cmsNavLink("page-terms.html", "terms", "Terms", active) +
     cmsNavLink("page-privacy.html", "privacy", "Privacy", active) +
     cmsNavLink("page-faq.html", "faq", "FAQ", active) +
@@ -68,9 +70,8 @@ function cmsSidebar(active) {
     cmsNavLink("badges.html", "badges", "Badges", active) +
     cmsNavLink("challenges.html", "challenges", "Challenges", active) +
     cmsNavLink("activity-tags.html", "activity-tags", "Activity tags", active) +
-    cmsNavLink("donations.html", "donations", "Donations inbox", active) +
     cmsNavLink("feedback.html", "feedback", "Feedback", active) +
-    cmsNavLink("content.html", "content", "Site snippets", active);
+    cmsNavLink("content.html", "content", "About & contact", active);
 
   return `
   <aside class="cms-sidebar" id="cmsSidebar">
@@ -130,16 +131,20 @@ function cmsBindSidebar() {
 }
 
 function cmsInitShell(active) {
-  const sectionKey =
-    active === "admins" ? "admins" : active === "users" || active === "members" ? "users" : null;
-  if (!CMS.requireAuth(sectionKey === "admins" ? "admins" : sectionKey === "users" ? "users" : undefined)) {
+  const memberKeys = {
+    admins: "admins",
+    users: "users",
+    members: "users",
+    "family-plans": "family-plans",
+    coupons: "coupons",
+    transactions: "transactions",
+    "auth-log": "auth-log",
+  };
+  const sectionKey = memberKeys[active] || null;
+  if (!CMS.requireAuth(sectionKey || undefined)) {
     return false;
   }
-  if (active === "admins" && !CMS.canAccess("admins")) {
-    location.href = "dashboard.html";
-    return false;
-  }
-  if ((active === "users" || active === "members") && !CMS.canAccess("users")) {
+  if (sectionKey && !CMS.canAccess(sectionKey)) {
     location.href = "dashboard.html";
     return false;
   }
@@ -217,9 +222,12 @@ function cmsPreviewHref(kind, id) {
   const map = {
     banner: "../index.html",
     homepage: "../index.html",
+    premium: "../premium.html",
+    support: "../donate.html",
     article: "../articles.html",
     incident: "../reports.html",
     trail: "../rec-trail.html?id=" + encodeURIComponent(id || ""),
+    planShare: "../plan-share.html?id=" + encodeURIComponent(id || ""),
     userRoute: "../user-route.html?id=" + encodeURIComponent(id || ""),
     group: "../group-hike-detail.html?id=" + encodeURIComponent(id || ""),
     feed: "../feed.html",

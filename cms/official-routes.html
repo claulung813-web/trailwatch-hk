@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CMS — Official route studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="css/cms.css" />
+  <style>
+    .ors-map-wrap { position: relative; }
+    #orsMap { height: 420px; width: 100%; border-radius: 12px; border: 1px solid var(--cms-border, #e5e7eb); }
+    #orsRouteCtx {
+      display: none; position: absolute; z-index: 800; background: #fff; border: 1px solid #e5e7eb;
+      border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 0.35rem; min-width: 160px;
+    }
+    #orsRouteCtx button {
+      display: block; width: 100%; text-align: left; border: none; background: none;
+      padding: 0.45rem 0.65rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+    }
+    #orsRouteCtx button:hover { background: #f3f4f6; }
+    .ors-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+    .ors-steps span {
+      font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.65rem; border-radius: 999px;
+      background: #f3f4f6; color: #6b7280;
+    }
+    .ors-steps span.on { background: #ecfdf3; color: #166534; }
+    .ors-wp {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; align-items: start;
+      padding: 0.55rem 0; border-bottom: 1px solid #eee; font-size: 0.85rem;
+    }
+    .ors-flow {
+      background: #f8faf9; border: 1px solid #d1e7dd; border-radius: 12px;
+      padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.88rem; line-height: 1.5;
+    }
+  </style>
+</head>
+<body class="cms-body">
+  <div id="cmsShell">
+    <h1>Official route studio</h1>
+    <p class="sub">Plan with the same map tools as the website, send to field tracking, clean pause noise, attach photos &amp; notes on the same job, then publish as Official — no copy-paste between apps. For the public plan-share story layout (distance, transport + Google Maps, notes), use <a href="plan-share.html">Plan share pages</a>.</p>
+
+    <div class="ors-flow">
+      <strong>Smoother field workflow</strong>
+      <ol style="margin:0.4rem 0 0;padding-left:1.2rem">
+        <li><strong>Plan</strong> here (start / via / end, follow trails).</li>
+        <li><strong>Send to field</strong> — open the app and track while following the planned line.</li>
+        <li><strong>Import track</strong> from this browser’s saved hikes, then <strong>clean pauses</strong> in one click.</li>
+        <li><strong>Back in office</strong> — reopen the job and amend the line, photo stops, title, and description before anyone sees it.</li>
+        <li><strong>Publish Official</strong> only when the draft looks right (Editor’s Choice / Explore).</li>
+      </ol>
+    </div>
+
+    <div class="ors-steps" id="jobSteps">
+      <span data-st="planned">1 Plan</span>
+      <span data-st="field">2 Field</span>
+      <span data-st="tracked">3 Import &amp; clean</span>
+      <span data-st="editing">4 Office amend</span>
+      <span data-st="published">5 Published</span>
+    </div>
+
+    <div class="cms-row">
+      <div class="cms-card" style="flex:1.35;min-width:300px">
+        <h3 style="margin-top:0" id="formTitle">New official route job</h3>
+        <form class="cms-form" id="jobForm">
+          <input type="hidden" id="jobId" />
+          <label>Title (EN)</label>
+          <input id="title" required placeholder="e.g. Tai Tam Family Loop (official)" />
+          <label>Title (繁)</label>
+          <input id="titleZh" />
+          <label>District</label>
+          <select id="district"></select>
+          <label>Short description</label>
+          <textarea id="desc" rows="2"></textarea>
+          <label class="cms-checks"><input type="checkbox" id="official" checked /> Official TrailWatch route</label>
+
+          <p class="cms-muted" style="font-size:0.8rem;margin:0.75rem 0 0.35rem">Map (same as front-end planner): click for Start / Via / End. Drag pins to reshape.</p>
+          <div class="cms-toolbar" id="orsRouteToolbar">
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-ors="clear">Clear</button>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-ors="undo">Undo</button>
+            <span class="cms-muted" id="orsStats">0 km · no route</span>
+          </div>
+          <div class="ors-map-wrap">
+            <div id="orsMap"></div>
+            <div id="orsRouteCtx" role="menu">
+              <button type="button" data-type="start">Start (A)</button>
+              <button type="button" data-type="via">Via</button>
+              <button type="button" data-type="end">End (B)</button>
+              <button type="button" data-type="cancel">Cancel</button>
+            </div>
+          </div>
+
+          <div class="cms-toolbar" style="margin-top:0.85rem;flex-wrap:wrap">
+            <button type="submit" class="cms-btn cms-btn-primary">Save draft</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnField">Send to field track</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnImport">Import latest hike track</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnClean">Clean pauses</button>
+            <button type="button" class="cms-btn cms-btn-primary" id="btnPublish">Publish Official</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnReset">New job</button>
+          </div>
+          <p class="cms-muted" style="font-size:0.8rem;margin:0.5rem 0 0">Nothing goes live until you hit Publish. Use Save draft after any office edits (route shape, wording, photo stops).</p>
+          <p class="cms-muted" id="fieldLink" style="font-size:0.8rem;margin:0.35rem 0 0"></p>
+        </form>
+
+        <div style="margin-top:1.25rem">
+          <div class="cms-toolbar">
+            <h3 style="margin:0;flex:1">Photo / note stops</h3>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnAddWp">Add stop on map click</button>
+          </div>
+          <p class="cms-muted" style="font-size:0.8rem">In the office: click the map to add/remove stops, edit notes and photo URLs, then Save draft. Stops only appear on the site after Publish.</p>
+          <div id="wpList"></div>
+        </div>
+      </div>
+
+      <div class="cms-card" style="flex:1;min-width:260px">
+        <h3 style="margin-top:0">Route jobs</h3>
+        <table class="cms-table">
+          <thead><tr><th>Job</th><th>Status</th><th></th></tr></thead>
+          <tbody id="list"></tbody>
+        </table>
+        <p class="cms-muted" style="font-size:0.8rem;margin-top:0.85rem">Published routes also appear under <a href="trails.html">Editor’s Choice</a> for fine-tuning categories.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/live-routes.js"></script>
+  <script src="../js/plan-route.js"></script>
+  <script src="../js/cms-store.js"></script>
+  <script src="../js/hikes.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/route-map.js"></script>
+  <script src="js/cms-ui.js"></script>
+  <script>
+    cmsInitShell("official-routes");
+
+    document.getElementById("district").innerHTML = (TW.districts || [])
+      .map((d) => `<option value="${d.id}">${d.name}</option>`)
+      .join("");
+
+    let editor = null;
+    let waypoints = [];
+    let addWpMode = false;
+    let currentStatus = "planned";
+
+    function syncSteps(status) {
+      currentStatus = status || "planned";
+      const order = ["planned", "field", "tracked", "editing", "published"];
+      const idx = order.indexOf(currentStatus);
+      document.querySelectorAll("#jobSteps [data-st]").forEach((el) => {
+        const i = order.indexOf(el.dataset.st);
+        el.classList.toggle("on", i >= 0 && i <= idx);
+      });
+    }
+
+    function ensureEditor() {
+      if (editor) return editor;
+      editor = TW.createRouteMapEditor({
+        mapId: "orsMap",
+        ctxId: "orsRouteCtx",
+        toolbarEl: document.getElementById("orsRouteToolbar"),
+        onChange: (st) => {
+          document.getElementById("orsStats").textContent = st.hasRoute
+            ? (st.distanceKm != null ? Number(st.distanceKm).toFixed(2) : "—") + " km · ready"
+            : "0 km · set Start and End";
+        },
+      });
+      if (editor && editor.getMap) {
+        editor.getMap().on("click", (e) => {
+          if (!addWpMode) return;
+          waypoints.push({
+            id: "wp_" + Date.now(),
+            lat: e.latlng.lat,
+            lng: e.latlng.lng,
+            note: "",
+            photo: "",
+          });
+          addWpMode = false;
+          document.getElementById("btnAddWp").textContent = "Add stop on map click";
+          renderWaypoints();
+          syncSteps("editing");
+          cmsToast("Stop added — fill photo URL and note");
+        });
+      }
+      return editor;
+    }
+
+    function currentPath() {
+      const ed = ensureEditor();
+      if (!ed) return [];
+      return (ed.getFullPath && ed.getFullPath()) || ed.getPath() || [];
+    }
+
+    function renderWaypoints() {
+      document.getElementById("wpList").innerHTML = waypoints.length
+        ? waypoints
+            .map(
+              (w, i) => `<div class="ors-wp" data-wpi="${i}">
+            <div>
+              <strong>Stop ${i + 1}</strong><br/>
+              <span class="cms-muted">${Number(w.lat).toFixed(5)}, ${Number(w.lng).toFixed(5)}</span>
+              <input data-wp-note="${i}" placeholder="Note / caption" value="${cmsEsc(w.note || "")}" style="width:100%;margin-top:0.25rem" />
+            </div>
+            <div>
+              <input data-wp-photo="${i}" placeholder="Photo URL" value="${cmsEsc(w.photo || "")}" style="width:100%" />
+            </div>
+            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-wp-del="${i}">×</button>
+          </div>`
+            )
+            .join("")
+        : '<p class="cms-muted">No photo stops yet.</p>';
+
+      document.querySelectorAll("[data-wp-note]").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          waypoints[+inp.dataset.wpNote].note = inp.value.trim();
+        });
+      });
+      document.querySelectorAll("[data-wp-photo]").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          waypoints[+inp.dataset.wpPhoto].photo = inp.value.trim();
+        });
+      });
+      document.querySelectorAll("[data-wp-del]").forEach((b) => {
+        b.addEventListener("click", () => {
+          waypoints.splice(+b.dataset.wpDel, 1);
+          renderWaypoints();
+        });
+      });
+    }
+
+    function readFormJob(extra) {
+      const id = document.getElementById("jobId").value || "frj_" + Date.now().toString(36);
+      document.getElementById("jobId").value = id;
+      const path = currentPath();
+      return Object.assign(
+        {
+          id,
+          title: document.getElementById("title").value.trim(),
+          titleZh: document.getElementById("titleZh").value.trim(),
+          desc: document.getElementById("desc").value.trim(),
+          district: document.getElementById("district").value,
+          official: document.getElementById("official").checked,
+          plannedPath: path,
+          waypoints: waypoints.slice(),
+          status: currentStatus || "planned",
+          createdAt: (CMS.getFieldRouteJob(id) || {}).createdAt || new Date().toISOString(),
+        },
+        extra || {}
+      );
+    }
+
+    function loadJob(id) {
+      const job = CMS.getFieldRouteJob(id);
+      if (!job) return;
+      document.getElementById("jobId").value = job.id;
+      document.getElementById("formTitle").textContent = "Edit job — " + (job.title || job.id);
+      document.getElementById("title").value = job.title || "";
+      document.getElementById("titleZh").value = job.titleZh || "";
+      document.getElementById("desc").value = job.desc || "";
+      document.getElementById("district").value = job.district || "sai-kung";
+      document.getElementById("official").checked = job.official !== false;
+      waypoints = (job.waypoints || []).slice();
+      renderWaypoints();
+      syncSteps(job.status || "planned");
+      const ed = ensureEditor();
+      const path =
+        (job.cleanedPath && job.cleanedPath.length >= 2 && job.cleanedPath) ||
+        (job.trackedPath && job.trackedPath.length >= 2 && job.trackedPath) ||
+        job.plannedPath ||
+        [];
+      if (ed && path.length) ed.loadPath(path);
+      const link = document.getElementById("fieldLink");
+      if (job.status === "field" || job.status === "tracked" || job.status === "editing") {
+        link.innerHTML =
+          'Field track link: <a href="../app/index.html?follow=plan&cmsJob=' +
+          encodeURIComponent(job.id) +
+          '" target="_blank" rel="noopener">Open app tracker ↗</a>';
+      } else if (job.publishedRouteId) {
+        link.innerHTML =
+          'Published: <a href="trails.html">Editor’s Choice</a> · id <code>' +
+          cmsEsc(job.publishedRouteId) +
+          "</code>";
+      } else {
+        link.textContent = "";
+      }
+    }
+
+    function renderList() {
+      const list = CMS.getFieldRouteJobs().sort((a, b) =>
+        String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || ""))
+      );
+      document.getElementById("list").innerHTML =
+        list
+          .map(
+            (j) => `<tr>
+          <td><strong>${cmsEsc(j.title || j.id)}</strong><br/><span class="cms-muted">${cmsEsc(j.id)}</span></td>
+          <td><span class="cms-badge ${j.status === "published" ? "pub" : "draft"}">${cmsEsc(j.status || "planned")}</span></td>
+          <td>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-open="${cmsEsc(j.id)}">Open</button>
+            ${j.publishedRouteId ? cmsPreviewBtn("trail", j.publishedRouteId, "View") : ""}
+          </td>
+        </tr>`
+          )
+          .join("") || '<tr><td colspan="3" class="cms-muted">No route jobs yet — save a plan to start.</td></tr>';
+      document.querySelectorAll("[data-open]").forEach((b) =>
+        b.addEventListener("click", () => loadJob(b.dataset.open))
+      );
+    }
+
+    function resetForm() {
+      document.getElementById("jobForm").reset();
+      document.getElementById("jobId").value = "";
+      document.getElementById("formTitle").textContent = "New official route job";
+      document.getElementById("official").checked = true;
+      document.getElementById("fieldLink").textContent = "";
+      waypoints = [];
+      renderWaypoints();
+      syncSteps("planned");
+      const ed = ensureEditor();
+      if (ed) ed.reset();
+    }
+
+    document.getElementById("jobForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const path = currentPath();
+      if (path.length < 2) return cmsToast("Set Start and End on the map first");
+      // Keep current workflow stage when amending in the office (don't reset to "planned").
+      let status = currentStatus || "planned";
+      if (status === "field" || status === "tracked") status = "editing";
+      if (status === "published") status = "published";
+      const existing = CMS.getFieldRouteJob(document.getElementById("jobId").value);
+      const job = readFormJob({
+        status: status,
+        plannedPath: (existing && existing.plannedPath) || path,
+        trackedPath: existing && existing.trackedPath,
+        cleanedPath: path,
+        waypoints: waypoints.slice(),
+        photos: (existing && existing.photos) || [],
+        trackedHikeId: existing && existing.trackedHikeId,
+        draftId: existing && existing.draftId,
+        publishedRouteId: existing && existing.publishedRouteId,
+      });
+      CMS.saveFieldRouteJob(job);
+      syncSteps(job.status);
+      cmsToast(status === "published" ? "Draft saved (already published — re-publish to update live)" : "Office draft saved — still unpublished");
+      renderList();
+    });
+
+    document.getElementById("btnField").addEventListener("click", () => {
+      const path = currentPath();
+      if (path.length < 2) return cmsToast("Save a planned route first");
+      const job = readFormJob({ status: "field", plannedPath: path });
+      // Also save as a route draft so the app planner/follow can use it
+      if (typeof TW.saveRouteDraft === "function") {
+        const draftId = "cms_" + job.id;
+        TW.saveRouteDraft({
+          id: draftId,
+          name: job.title || "Official field plan",
+          nameZh: job.titleZh || job.title || "",
+          notes: job.desc || "",
+          path: path,
+          start: path[0],
+          end: path[path.length - 1],
+          vias: path.slice(1, -1),
+          followTrails: true,
+          privacy: "private",
+          cmsJobId: job.id,
+        });
+        job.draftId = draftId;
+        if (typeof TW.setActiveDraftId === "function") TW.setActiveDraftId(draftId);
+      }
+      CMS.saveFieldRouteJob(job);
+      syncSteps("field");
+      const href =
+        "../app/index.html?follow=plan&cmsJob=" +
+        encodeURIComponent(job.id) +
+        (job.draftId ? "&draft=" + encodeURIComponent(job.draftId) : "");
+      document.getElementById("fieldLink").innerHTML =
+        'Open on phone/desktop app and track: <a href="' + href + '" target="_blank" rel="noopener">Start field track ↗</a>';
+      cmsToast("Field pack ready — track with the planned line as guide");
+      renderList();
+    });
+
+    document.getElementById("btnImport").addEventListener("click", () => {
+      const hikes = typeof TW.getHikes === "function" ? TW.getHikes() : [];
+      const hike = hikes.find((h) => h.path && h.path.length >= 2) || hikes[0];
+      if (!hike || !hike.path || hike.path.length < 2) {
+        return cmsToast("No saved hike track in this browser — finish a field track in the app first");
+      }
+      const raw = hike.path.map((p) => [Number(p[0]), Number(p[1])]);
+      const job = readFormJob({
+        status: "tracked",
+        trackedPath: raw,
+        trackedHikeId: hike.id,
+        photos: hike.photos || [],
+      });
+      CMS.saveFieldRouteJob(job);
+      const ed = ensureEditor();
+      if (ed) ed.loadPath(raw);
+      syncSteps("tracked");
+      cmsToast("Imported track: " + (hike.title || hike.id) + " (" + raw.length + " pts)");
+      renderList();
+    });
+
+    document.getElementById("btnClean").addEventListener("click", () => {
+      const id = document.getElementById("jobId").value;
+      const job = id ? CMS.getFieldRouteJob(id) : null;
+      const source =
+        (job && job.trackedPath) ||
+        currentPath();
+      if (!source || source.length < 2) return cmsToast("Import a tracked hike first");
+      const cleaned = CMS.cleanPauseSegments(source, { minMoveM: 12 });
+      const next = readFormJob({
+        status: "editing",
+        trackedPath: job && job.trackedPath ? job.trackedPath : source,
+        cleanedPath: cleaned,
+      });
+      CMS.saveFieldRouteJob(next);
+      const ed = ensureEditor();
+      if (ed) ed.loadPath(cleaned);
+      syncSteps("editing");
+      cmsToast("Cleaned pauses: " + source.length + " → " + cleaned.length + " points");
+      renderList();
+    });
+
+    document.getElementById("btnPublish").addEventListener("click", () => {
+      const path = currentPath();
+      if (path.length < 2) return cmsToast("Need a cleaned or planned path to publish");
+      // persist waypoints + path first
+      const job = readFormJob({
+        status: "editing",
+        cleanedPath: path,
+        waypoints: waypoints.slice(),
+      });
+      CMS.saveFieldRouteJob(job);
+      const pub = CMS.publishFieldJobAsOfficial(job.id, {
+        title: job.title,
+        titleZh: job.titleZh,
+        desc: job.desc,
+        district: job.district,
+        published: true,
+        featured: true,
+      });
+      if (!pub) return cmsToast("Publish failed");
+      syncSteps("published");
+      document.getElementById("fieldLink").innerHTML =
+        'Live as Official: <a href="../rec-trail.html?id=' +
+        encodeURIComponent(pub.id) +
+        '" target="_blank" rel="noopener">View website ↗</a> · refine in <a href="trails.html">Editor’s Choice</a>';
+      cmsToast("Published Official route");
+      renderList();
+    });
+
+    document.getElementById("btnAddWp").addEventListener("click", () => {
+      addWpMode = !addWpMode;
+      document.getElementById("btnAddWp").textContent = addWpMode
+        ? "Click map… (cancel)"
+        : "Add stop on map click";
+      if (addWpMode) cmsToast("Click the map to place a photo/note stop");
+    });
+
+    document.getElementById("btnReset").addEventListener("click", resetForm);
+
+    ensureEditor();
+    renderWaypoints();
+    renderList();
+    syncSteps("planned");
+    setTimeout(() => {
+      if (editor && editor.invalidateSize) editor.invalidateSize();
+    }, 200);
+  </script>
+</body>
+</html>

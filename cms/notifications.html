@@ -3,76 +3,151 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CMS — Notifications</title>
+  <title>CMS — Push notifications</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/cms.css" />
+  <style>
+    .ntf-users {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+      background: #fafafa;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .ntf-users label {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .ntf-preset {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin: 0.35rem 0 0.65rem;
+    }
+    .ntf-preset button {
+      font-size: 0.75rem;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      cursor: pointer;
+    }
+    .ntf-preset button:hover { border-color: #166534; color: #166534; }
+  </style>
 </head>
 <body class="cms-body">
   <div id="cmsShell">
-    <h1>Notifications</h1>
-    <p class="sub">Ad hoc notifications for website and/or app. Schedule send time and choose audience (all / free / premium).</p>
+    <h1>Push notifications</h1>
+    <p class="sub">
+      Send to a group or multiple selected users. Add a CTA button so hikers can join a challenge, open an event, or go to any page.
+    </p>
 
     <div class="cms-row">
-      <div class="cms-card" style="flex:1">
-        <h3 style="margin-top:0" id="formTitle">Compose</h3>
+      <div class="cms-card" style="flex:1;min-width:300px">
+        <h3 style="margin-top:0" id="formTitle">Compose notification</h3>
         <form class="cms-form" id="form">
           <input type="hidden" id="editId" />
-          <label>Title (EN)</label><input id="title" required />
-          <label>Title (繁)</label><input id="titleZh" />
-          <label>Body (EN)</label><textarea id="body" rows="3" required></textarea>
-          <label>Body (繁)</label><textarea id="bodyZh" rows="3"></textarea>
+          <label>Title (EN)</label>
+          <input id="title" required placeholder="Join the Plant a Tree challenge" />
+          <label>Title (繁)</label>
+          <input id="titleZh" />
+          <label>Body (EN)</label>
+          <textarea id="body" rows="3" required placeholder="Log volunteering miles this month…"></textarea>
+          <label>Body (繁)</label>
+          <textarea id="bodyZh" rows="2"></textarea>
+          <label>Graphic URL <span class="cms-muted">optional</span></label>
+          <input id="graphic" placeholder="https://…" />
+
           <label>Channels</label>
           <div class="cms-checks">
             <label><input type="checkbox" id="chWeb" checked /> Website</label>
             <label><input type="checkbox" id="chApp" checked /> App</label>
           </div>
-          <label>Recipient group</label>
+
+          <label>Recipients</label>
           <select id="audience">
             <option value="all">All users</option>
-            <option value="free">Free</option>
-            <option value="premium">Premium</option>
+            <option value="premium">Premium only</option>
+            <option value="free">Free only</option>
+            <option value="selected">Select specific users…</option>
           </select>
+          <div id="userPickWrap" hidden>
+            <div class="cms-toolbar" style="margin:0.35rem 0">
+              <input id="userSearch" type="search" placeholder="Filter users…" style="flex:1" />
+              <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnSelectAll">Select visible</button>
+              <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnClearUsers">Clear</button>
+            </div>
+            <div class="ntf-users" id="userList"></div>
+            <p class="cms-muted" id="userCount" style="font-size:0.8rem;margin:0.35rem 0 0">0 selected</p>
+          </div>
+
+          <label style="margin-top:0.85rem">CTA button label (EN)</label>
+          <input id="ctaLabel" placeholder="Join challenge" />
+          <label>CTA button label (繁)</label>
+          <input id="ctaLabelZh" placeholder="參加挑戰" />
+          <label>CTA link</label>
+          <input id="ctaHref" placeholder="challenges.html" />
+          <p class="cms-muted" style="font-size:0.78rem;margin:0.25rem 0 0">Quick presets:</p>
+          <div class="ntf-preset" id="ctaPresets">
+            <button type="button" data-cta="challenges.html" data-en="Join challenge" data-zh="參加挑戰">Challenge</button>
+            <button type="button" data-cta="group-hikes.html" data-en="View events" data-zh="查看活動">Group hikes</button>
+            <button type="button" data-cta="explore.html" data-en="Explore routes" data-zh="探索路線">Routes</button>
+            <button type="button" data-cta="donate.html" data-en="Donate" data-zh="捐款">Donate</button>
+            <button type="button" data-cta="premium.html" data-en="Go Premium" data-zh="升級 Premium">Premium</button>
+            <button type="button" data-cta="feed.html" data-en="Open feed" data-zh="打開動態">Feed</button>
+            <button type="button" data-cta="get-app.html" data-en="Get the app" data-zh="下載 App">Get app</button>
+          </div>
+
           <label>Status</label>
           <select id="status">
             <option value="draft">Draft</option>
             <option value="scheduled">Scheduled</option>
             <option value="sent">Sent</option>
           </select>
-          <p class="cms-muted">Save keeps a draft or schedule. Use Send to go live after confirming channel and audience.</p>
-          <label>Schedule date &amp; time</label>
+          <label>Schedule date &amp; time <span class="cms-muted">optional</span></label>
           <input id="scheduledAt" type="datetime-local" />
-          <div class="cms-toolbar">
-            <button type="submit" class="cms-btn cms-btn-primary">Save</button>
+
+          <div class="cms-toolbar" style="margin-top:0.85rem;flex-wrap:wrap">
+            <button type="submit" class="cms-btn cms-btn-secondary">Save draft</button>
+            <button type="button" class="cms-btn cms-btn-primary" id="btnSend">Send now</button>
             <button type="button" class="cms-btn cms-btn-secondary" id="btnNew">New</button>
-            <button type="button" class="cms-btn cms-btn-primary" id="btnSend">Send</button>
-            <button type="button" class="cms-btn cms-btn-secondary" id="btnDry">Dry-run</button>
           </div>
         </form>
       </div>
-      <div class="cms-card" style="flex:1.3">
-        <div id="calWrap"></div>
-        <div class="cms-filter-grid">
-          <div style="grid-column:span 2">
-            <label>Search</label>
-            <input id="q" type="search" placeholder="Keyword…" />
-          </div>
-          <div>
-            <label>Audience</label>
-            <select id="filterAud">
-              <option value="all">All groups</option>
-              <option value="free">Free</option>
-              <option value="premium">Premium</option>
-              <option value="all_users">Audience = all</option>
-            </select>
-          </div>
+
+      <div class="cms-card" style="flex:1.25;min-width:280px">
+        <div class="cms-toolbar" style="margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem">
+          <input id="q" type="search" placeholder="Search notifications…" style="flex:1;min-width:140px" />
+          <select id="filterAud">
+            <option value="all">All audiences</option>
+            <option value="all-users">Audience: all</option>
+            <option value="premium">Premium</option>
+            <option value="free">Free</option>
+            <option value="selected">Selected users</option>
+          </select>
+          <select id="filterStatus">
+            <option value="all">All statuses</option>
+            <option value="draft">Draft</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="sent">Sent</option>
+          </select>
         </div>
         <table class="cms-table">
-          <thead><tr><th>Notification</th><th>Channels</th><th>Audience</th><th>Status</th><th></th></tr></thead>
+          <thead>
+            <tr><th>Notification</th><th>To</th><th>CTA</th><th>Status</th><th></th></tr>
+          </thead>
           <tbody id="list"></tbody>
         </table>
       </div>
     </div>
   </div>
+
   <script src="../js/data.js"></script>
   <script src="../js/live-routes.js"></script>
   <script src="../js/cms-store.js"></script>
@@ -85,130 +160,267 @@
       const d = new Date(iso);
       if (isNaN(d.getTime())) return "";
       const pad = (n) => String(n).padStart(2, "0");
-      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
-    }
-
-    function render() {
-      const q = (document.getElementById("q").value || "").toLowerCase();
-      const fa = document.getElementById("filterAud").value;
-      let list = (CMS.getStore().notifications || []).slice();
-      if (q) list = list.filter((n) => ((n.title || "") + " " + (n.body || "")).toLowerCase().indexOf(q) >= 0);
-      if (fa === "free" || fa === "premium") list = list.filter((n) => n.audience === fa);
-      if (fa === "all_users") list = list.filter((n) => n.audience === "all");
-      document.getElementById("calWrap").innerHTML = cmsRenderCalendar(
-        CMS.getStore().notifications || [],
-        (n) => n.scheduledAt || n.sentAt
+      return (
+        d.getFullYear() +
+        "-" +
+        pad(d.getMonth() + 1) +
+        "-" +
+        pad(d.getDate()) +
+        "T" +
+        pad(d.getHours()) +
+        ":" +
+        pad(d.getMinutes())
       );
-      document.getElementById("list").innerHTML = list.map((n) => `
-        <tr>
-          <td><strong>${cmsEsc(n.title)}</strong><br/><span class="cms-muted">${cmsEsc((n.scheduledAt || n.sentAt || "").slice(0, 16))}</span></td>
-          <td>${(n.channels || []).map(cmsEsc).join(", ")}</td>
-          <td>${cmsEsc(n.audience)}</td>
-          <td><span class="cms-badge ${n.status === "sent" ? "pub" : n.status === "scheduled" ? "gov" : "draft"}">${cmsEsc(n.status)}</span></td>
-          <td><button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(n.id)}">Edit</button>
-            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-del="${cmsEsc(n.id)}">Delete</button></td>
-        </tr>`).join("") || '<tr><td colspan="5">No notifications</td></tr>';
-      document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openEdit(b.dataset.edit)));
-      document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
-        if (!confirm("Delete?")) return;
-        const s = CMS.getStore();
-        s.notifications = (s.notifications || []).filter((x) => x.id !== b.dataset.del);
-        CMS.setStore(s);
-        render();
-      }));
     }
 
-    function openEdit(id) {
-      const n = (CMS.getStore().notifications || []).find((x) => x.id === id);
-      if (!n) return;
-      document.getElementById("editId").value = n.id;
-      document.getElementById("title").value = n.title || "";
-      document.getElementById("titleZh").value = n.titleZh || "";
-      document.getElementById("body").value = n.body || "";
-      document.getElementById("bodyZh").value = n.bodyZh || "";
-      document.getElementById("chWeb").checked = (n.channels || []).indexOf("web") >= 0;
-      document.getElementById("chApp").checked = (n.channels || []).indexOf("app") >= 0;
-      document.getElementById("audience").value = n.audience || "all";
-      document.getElementById("status").value = n.status || "draft";
-      document.getElementById("scheduledAt").value = toLocalInput(n.scheduledAt);
+    function syncAudienceUi() {
+      const selected = document.getElementById("audience").value === "selected";
+      document.getElementById("userPickWrap").hidden = !selected;
+      if (selected) renderUserPicker();
     }
 
-    document.getElementById("btnNew").addEventListener("click", () => {
-      document.getElementById("form").reset();
-      document.getElementById("editId").value = "";
-      document.getElementById("chWeb").checked = true;
-      document.getElementById("chApp").checked = true;
-    });
-    document.getElementById("q").addEventListener("input", render);
-    document.getElementById("filterAud").addEventListener("change", render);
-    document.getElementById("form").addEventListener("submit", (e) => {
-      e.preventDefault();
+    function selectedUserIds() {
+      return Array.from(document.querySelectorAll("#userList [data-uid]:checked")).map((c) => c.dataset.uid);
+    }
+
+    function renderUserPicker(keepIds) {
+      const keep = keepIds || selectedUserIds();
+      const q = (document.getElementById("userSearch").value || "").toLowerCase();
+      const users = (CMS.getStore().users || []).slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+      document.getElementById("userList").innerHTML = users
+        .filter((u) => {
+          if (!q) return true;
+          return ((u.name || "") + " " + (u.email || "") + " " + (u.id || "")).toLowerCase().indexOf(q) >= 0;
+        })
+        .map((u) => {
+          const checked = keep.indexOf(u.id) >= 0 ? " checked" : "";
+          return `<label>
+            <input type="checkbox" data-uid="${cmsEsc(u.id)}"${checked} />
+            <span><strong>${cmsEsc(u.name || "—")}</strong> · ${cmsEsc(u.email || "")}${u.premium ? " · Premium" : ""}</span>
+          </label>`;
+        })
+        .join("") || '<span class="cms-muted">No users</span>';
+      document.querySelectorAll("#userList [data-uid]").forEach((c) =>
+        c.addEventListener("change", updateUserCount)
+      );
+      updateUserCount();
+    }
+
+    function updateUserCount() {
+      document.getElementById("userCount").textContent = selectedUserIds().length + " selected";
+    }
+
+    function audienceLabel(n) {
+      if (n.audience === "selected") {
+        const nIds = (n.recipientIds || []).length;
+        return "Selected (" + nIds + ")";
+      }
+      if (n.audience === "premium") return "Premium";
+      if (n.audience === "free") return "Free";
+      return "All users";
+    }
+
+    function readForm(forceStatus) {
       const channels = [];
       if (document.getElementById("chWeb").checked) channels.push("web");
       if (document.getElementById("chApp").checked) channels.push("app");
-      if (!channels.length) return cmsToast("Select at least one channel");
-      const id = document.getElementById("editId").value || uid("ntf");
+      const audience = document.getElementById("audience").value;
+      const recipientIds = audience === "selected" ? selectedUserIds() : [];
       const scheduledAt = document.getElementById("scheduledAt").value
         ? new Date(document.getElementById("scheduledAt").value).toISOString()
         : "";
-      const status = document.getElementById("status").value === "sent" ? "draft" : document.getElementById("status").value;
-      const entry = {
-        id,
+      let status = forceStatus || document.getElementById("status").value || "draft";
+      if (status === "sent" && forceStatus !== "sent") status = "draft";
+      return {
+        id: document.getElementById("editId").value || uid("ntf"),
         kind: "notification",
         title: document.getElementById("title").value.trim(),
         titleZh: document.getElementById("titleZh").value.trim(),
         body: document.getElementById("body").value.trim(),
         bodyZh: document.getElementById("bodyZh").value.trim(),
+        graphic: document.getElementById("graphic").value.trim(),
         channels,
-        audience: document.getElementById("audience").value,
+        audience,
+        recipientIds,
+        ctaLabel: document.getElementById("ctaLabel").value.trim(),
+        ctaLabelZh: document.getElementById("ctaLabelZh").value.trim(),
+        ctaHref: document.getElementById("ctaHref").value.trim(),
         status,
         scheduledAt,
         sentAt: "",
-        graphic: "",
       };
+    }
+
+    function saveEntry(entry) {
+      if (!entry.title || !entry.body) {
+        cmsToast("Title and body are required");
+        return null;
+      }
+      if (!entry.channels.length) {
+        cmsToast("Select at least one channel");
+        return null;
+      }
+      if (entry.audience === "selected" && !(entry.recipientIds || []).length) {
+        cmsToast("Select at least one user");
+        return null;
+      }
       const s = CMS.getStore();
       const list = (s.notifications || []).slice();
-      const i = list.findIndex((x) => x.id === id);
-      if (i >= 0) list[i] = Object.assign({}, list[i], entry); else list.unshift(entry);
+      const existing = list.find((x) => x.id === entry.id);
+      const next = Object.assign({}, existing || {}, entry, {
+        updatedAt: new Date().toISOString(),
+        createdAt: (existing && existing.createdAt) || new Date().toISOString(),
+        sentAt: existing && existing.status === "sent" && entry.status !== "sent" ? existing.sentAt : entry.sentAt || (existing && existing.sentAt) || "",
+        recipientCount: existing && existing.recipientCount,
+      });
+      const i = list.findIndex((x) => x.id === entry.id);
+      if (i >= 0) list[i] = next;
+      else list.unshift(next);
       s.notifications = list;
       CMS.setStore(s);
-      document.getElementById("editId").value = id;
-      cmsToast(status === "scheduled" ? "Scheduled" : "Saved as draft");
+      document.getElementById("editId").value = next.id;
+      return next;
+    }
+
+    function resetForm() {
+      document.getElementById("form").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "Compose notification";
+      document.getElementById("chWeb").checked = true;
+      document.getElementById("chApp").checked = true;
+      document.getElementById("audience").value = "all";
+      document.getElementById("status").value = "draft";
+      syncAudienceUi();
+      updateUserCount();
+    }
+
+    function openEdit(id) {
+      const n = (CMS.getStore().notifications || []).find((x) => x.id === id);
+      if (!n) return;
+      document.getElementById("formTitle").textContent = "Edit notification";
+      document.getElementById("editId").value = n.id;
+      document.getElementById("title").value = n.title || "";
+      document.getElementById("titleZh").value = n.titleZh || "";
+      document.getElementById("body").value = n.body || "";
+      document.getElementById("bodyZh").value = n.bodyZh || "";
+      document.getElementById("graphic").value = n.graphic || "";
+      document.getElementById("chWeb").checked = (n.channels || []).indexOf("web") >= 0;
+      document.getElementById("chApp").checked = (n.channels || []).indexOf("app") >= 0;
+      document.getElementById("audience").value = n.audience || "all";
+      document.getElementById("ctaLabel").value = n.ctaLabel || "";
+      document.getElementById("ctaLabelZh").value = n.ctaLabelZh || "";
+      document.getElementById("ctaHref").value = n.ctaHref || "";
+      document.getElementById("status").value = n.status === "sent" ? "sent" : n.status || "draft";
+      document.getElementById("scheduledAt").value = toLocalInput(n.scheduledAt);
+      syncAudienceUi();
+      if (n.audience === "selected") renderUserPicker(n.recipientIds || []);
+    }
+
+    function render() {
+      const q = (document.getElementById("q").value || "").toLowerCase();
+      const fa = document.getElementById("filterAud").value;
+      const fs = document.getElementById("filterStatus").value;
+      let list = (CMS.getStore().notifications || []).slice();
+      if (q) {
+        list = list.filter((n) =>
+          ((n.title || "") + " " + (n.body || "") + " " + (n.ctaLabel || "")).toLowerCase().indexOf(q) >= 0
+        );
+      }
+      if (fa === "premium" || fa === "free" || fa === "selected") list = list.filter((n) => n.audience === fa);
+      if (fa === "all-users") list = list.filter((n) => n.audience === "all");
+      if (fs !== "all") list = list.filter((n) => n.status === fs);
+      list.sort((a, b) => String(b.updatedAt || b.sentAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.sentAt || a.createdAt || "")));
+
+      document.getElementById("list").innerHTML =
+        list
+          .map((n) => {
+            const cta = n.ctaLabel || n.ctaHref ? cmsEsc(n.ctaLabel || "Link") + (n.ctaHref ? "<br/><span class=\"cms-muted\">" + cmsEsc(n.ctaHref) + "</span>" : "") : "—";
+            return `<tr>
+          <td>
+            <strong>${cmsEsc(n.title)}</strong><br/>
+            <span class="cms-muted">${cmsEsc((n.body || "").slice(0, 80))}</span>
+          </td>
+          <td>${cmsEsc(audienceLabel(n))}${n.recipientCount != null && n.status === "sent" ? "<br/><span class=\"cms-muted\">" + n.recipientCount + " delivered</span>" : ""}</td>
+          <td>${cta}</td>
+          <td><span class="cms-badge ${n.status === "sent" ? "pub" : n.status === "scheduled" ? "gov" : "draft"}">${cmsEsc(n.status)}</span></td>
+          <td style="white-space:nowrap">
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(n.id)}">Edit</button>
+            ${n.status !== "sent" ? `<button type="button" class="cms-btn cms-btn-primary cms-btn-sm" data-send="${cmsEsc(n.id)}">Send</button>` : ""}
+            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-del="${cmsEsc(n.id)}">Delete</button>
+          </td>
+        </tr>`;
+          })
+          .join("") || '<tr><td colspan="5">No notifications</td></tr>';
+
+      document.querySelectorAll("[data-edit]").forEach((b) =>
+        b.addEventListener("click", () => openEdit(b.dataset.edit))
+      );
+      document.querySelectorAll("[data-send]").forEach((b) =>
+        b.addEventListener("click", () => {
+          openEdit(b.dataset.send);
+          document.getElementById("btnSend").click();
+        })
+      );
+      document.querySelectorAll("[data-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          if (!confirm("Delete this notification?")) return;
+          const s = CMS.getStore();
+          s.notifications = (s.notifications || []).filter((x) => x.id !== b.dataset.del);
+          CMS.setStore(s);
+          render();
+        })
+      );
+    }
+
+    document.getElementById("audience").addEventListener("change", syncAudienceUi);
+    document.getElementById("userSearch").addEventListener("input", () => renderUserPicker());
+    document.getElementById("btnSelectAll").addEventListener("click", () => {
+      document.querySelectorAll("#userList [data-uid]").forEach((c) => {
+        c.checked = true;
+      });
+      updateUserCount();
+    });
+    document.getElementById("btnClearUsers").addEventListener("click", () => {
+      document.querySelectorAll("#userList [data-uid]").forEach((c) => {
+        c.checked = false;
+      });
+      updateUserCount();
+    });
+
+    document.getElementById("ctaPresets").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cta]");
+      if (!btn) return;
+      document.getElementById("ctaHref").value = btn.dataset.cta || "";
+      document.getElementById("ctaLabel").value = btn.dataset.en || "";
+      document.getElementById("ctaLabelZh").value = btn.dataset.zh || "";
+    });
+
+    document.getElementById("btnNew").addEventListener("click", resetForm);
+    document.getElementById("q").addEventListener("input", render);
+    document.getElementById("filterAud").addEventListener("change", render);
+    document.getElementById("filterStatus").addEventListener("change", render);
+
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entry = readForm("draft");
+      entry.status = document.getElementById("status").value === "scheduled" ? "scheduled" : "draft";
+      if (!saveEntry(entry)) return;
+      cmsToast(entry.status === "scheduled" ? "Scheduled" : "Draft saved");
       render();
     });
 
-    function formChannels() {
-      const channels = [];
-      if (document.getElementById("chWeb").checked) channels.push("web");
-      if (document.getElementById("chApp").checked) channels.push("app");
-      return channels;
-    }
-
-    async function sendNotification(dryRun) {
-      const channels = formChannels();
-      if (!channels.length) return cmsToast("Select at least one channel");
-      const audience = document.getElementById("audience").value;
-      const res = await cmsConfirmSend({ channels, audience, dryRun: !!dryRun });
-      if (!res) return;
-      if (res.dryRun) {
-        cmsToast("Dry-run to " + res.email + " (demo — not delivered)");
-        return;
-      }
-      document.getElementById("form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
-      const id = document.getElementById("editId").value;
-      const s = CMS.getStore();
-      s.notifications = (s.notifications || []).map((x) =>
-        x.id === id
-          ? Object.assign({}, x, { status: "sent", sentAt: new Date().toISOString() })
-          : x
-      );
-      CMS.setStore(s);
-      document.getElementById("status").value = "sent";
-      cmsToast("Sent (demo)");
+    document.getElementById("btnSend").addEventListener("click", () => {
+      const entry = readForm("draft");
+      const saved = saveEntry(entry);
+      if (!saved) return;
+      const res = CMS.sendStaffNotification(saved.id);
+      if (!res || !res.ok) return cmsToast("Send failed");
+      cmsToast("Sent to " + res.count + " user(s) — CTA in bell menu");
+      openEdit(saved.id);
       render();
-    }
-    document.getElementById("btnSend").addEventListener("click", () => sendNotification(false));
-    document.getElementById("btnDry").addEventListener("click", () => sendNotification(true));
+    });
+
+    syncAudienceUi();
     render();
   </script>
 </body>

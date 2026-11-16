@@ -11,7 +11,7 @@
 <body class="cms-body">
   <div id="cmsShell">
     <h1>Editor's Choice routes</h1>
-    <p class="sub">Add / edit recommended routes, assign categories, publish, and feature. Reorder partially via order field; homepage featured list (up to 20) is under <a href="homepage.html">Featured &amp; app functions</a>. Category manager below.</p>
+    <p class="sub">Fine-tune recommended routes, categories, and publish flags. To plan + field-track + clean + photo stops in one flow, use <a href="official-routes.html">Official route studio</a>. Homepage featured list: <a href="homepage.html">Homepage</a>.</p>
 
     <div class="cms-card" style="margin-bottom:1rem">
       <div class="cms-toolbar">
@@ -74,6 +74,7 @@
           <div class="cms-checks" style="margin-top:0.75rem">
             <label><input type="checkbox" id="published" checked /> Published on frontend</label>
             <label><input type="checkbox" id="featured" /> Featured recommendation</label>
+            <label><input type="checkbox" id="official" checked /> Official TrailWatch route (shows Official on website)</label>
           </div>
           <p style="font-size:0.8rem;color:#6b7280;margin:0.75rem 0 0.35rem">
             <strong>Map:</strong> click to add points along the trail. Clear to reset.
@@ -307,6 +308,7 @@
       document.getElementById("trailForm").reset();
       document.getElementById("editId").value = "";
       document.getElementById("published").checked = true;
+      document.getElementById("official").checked = true;
       document.getElementById("formTitle").textContent = "Add recommendation";
       path = [];
       redrawPath();
@@ -348,6 +350,7 @@
         image: document.getElementById("image").value.trim() || "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80",
         published: document.getElementById("published").checked,
         featured: document.getElementById("featured").checked,
+        official: document.getElementById("official").checked,
         month: document.getElementById("month").value.trim(),
         path: path.slice(),
         createdAt: new Date().toISOString(),
@@ -387,6 +390,9 @@
       document.getElementById("month").value = r.month || "";
       document.getElementById("published").checked = !!r.published;
       document.getElementById("featured").checked = !!r.featured;
+      document.getElementById("official").checked =
+        r.official !== false &&
+        (r.official === true || !r.author || String(r.author).toLowerCase() === "trailwatch");
       document.querySelectorAll('input[name="cat"]').forEach((cb) => {
         cb.checked = (r.categories || []).indexOf(cb.value) >= 0;
       });
@@ -404,10 +410,14 @@
           const badge = r.published
             ? '<span class="cms-badge pub">Published</span>'
             : '<span class="cms-badge draft">Draft</span>';
+          const off =
+            r.official === true || (!r.author || String(r.author).toLowerCase() === "trailwatch")
+              ? ' <span class="cms-badge gov">Official</span>'
+              : "";
           return `<tr>
             <td><strong>${r.title}</strong><br/><span style="color:#6b7280;font-size:0.75rem">${r.titleZh || ""}</span></td>
             <td>${cats}${r.featured ? " · ★" : ""}</td>
-            <td>${badge}</td>
+            <td>${badge}${off}</td>
             <td>
               <button class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${r.id}">Edit</button>
               ${cmsPreviewBtn("trail", r.id, "View website")}

@@ -16,21 +16,45 @@
   <script src="../js/data.js"></script>
   <script src="../js/live-routes.js"></script>
   <script src="../js/cms-store.js"></script>
+  <script src="../js/app.js"></script>
   <script src="js/cms-ui.js"></script>
   <script>
     cmsInitShell("dash");
     const s = CMS.getStore();
-    const pending = (s.incidents || []).filter((i) => i.status === "received" || i.status === "under_review").length;
-    const memPending = (s.members || []).filter((m) => m.status === "pending").length;
-    const ntfSched = (s.notifications || []).filter((n) => n.status === "scheduled").length;
-    const unpublished = (s.banners || []).filter((b) => b.published === false).length;
+
+    function isPublicGroup(g) {
+      if (!g) return false;
+      const v = String(g.visibility || g.privacy || "public").toLowerCase();
+      return v !== "private" && v !== "friends";
+    }
+
+    function allPublicGroupHikes() {
+      const byId = {};
+      (typeof TW.getGroupHikes === "function" ? TW.getGroupHikes() : []).forEach((g) => {
+        if (g && g.id && isPublicGroup(g)) byId[g.id] = g;
+      });
+      (TW.previewGroupHikes || []).forEach((g) => {
+        if (g && g.id && isPublicGroup(g) && !byId[g.id]) byId[g.id] = g;
+      });
+      return Object.keys(byId).map((id) => byId[id]);
+    }
+
+    const mods = {};
+    (s.groupHikeModeration || []).forEach((x) => {
+      if (x && x.id) mods[x.id] = x;
+    });
+
+    const incidentsNew = (s.incidents || []).filter((i) => i.status === "received").length;
     const fbNew = (s.feedback || []).filter((f) => f.status === "new").length;
+    const newPublicGroups = allPublicGroupHikes().filter((g) => {
+      const mod = mods[g.id] || {};
+      return !mod.acked && !mod.disabled;
+    }).length;
+
     document.getElementById("stats").innerHTML = `
-      <a class="cms-stat" href="incidents.html"><div class="v">${pending}</div><div class="l">Incidents pending</div></a>
-      <a class="cms-stat" href="members.html"><div class="v">${memPending}</div><div class="l">Members pending</div></a>
-      <a class="cms-stat" href="notifications.html"><div class="v">${ntfSched}</div><div class="l">Scheduled notifications</div></a>
-      <a class="cms-stat" href="banners.html"><div class="v">${unpublished}</div><div class="l">Unpublished banners</div></a>
-      <a class="cms-stat" href="feedback.html"><div class="v">${fbNew}</div><div class="l">New feedback</div></a>
+      <a class="cms-stat" href="incidents.html?status=received"><div class="v">${incidentsNew}</div><div class="l">Incidents — newly received, not yet responded</div></a>
+      <a class="cms-stat" href="feedback.html?status=new"><div class="v">${fbNew}</div><div class="l">New feedback</div></a>
+      <a class="cms-stat" href="group-hikes.html?filter=new-public"><div class="v">${newPublicGroups}</div><div class="l">New public group hikes</div></a>
     `;
   </script>
 </body>

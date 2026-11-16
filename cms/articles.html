@@ -10,7 +10,7 @@
 <body class="cms-body">
   <div id="cmsShell">
     <h1>Articles</h1>
-    <p class="sub">Articles live on the TrailWatch blog — add a link, type tag, and optional overrides only. Pin featured posts for the homepage.</p>
+    <p class="sub">Add, edit, save drafts, and publish articles for the TrailWatch blog listing. Drafts stay off the public site until you publish.</p>
 
     <div class="cms-card" style="margin-bottom:1rem">
       <div class="cms-toolbar">
@@ -24,12 +24,25 @@
 
     <div class="cms-row">
       <div class="cms-card" style="flex:1.2;overflow:auto">
-        <div class="cms-toolbar">
-          <input id="q" type="search" placeholder="Search articles…" style="flex:1" />
-          <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" id="btnNew">New link</button>
+        <div class="cms-toolbar" style="flex-wrap:wrap;gap:0.45rem">
+          <input id="q" type="search" placeholder="Search title…" style="flex:1;min-width:140px" />
+          <select id="statusFilter">
+            <option value="all">All statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Drafts</option>
+          </select>
+          <select id="typeFilter">
+            <option value="all">All types</option>
+            <option value="blog">Blog</option>
+            <option value="features">Features</option>
+            <option value="hiking-tips">Hiking Tips</option>
+            <option value="activity-review">Activity Review</option>
+            <option value="whats-new">What's New</option>
+          </select>
+          <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" id="btnNew">Add article</button>
         </div>
         <table class="cms-table">
-          <thead><tr><th>Title</th><th>Type tag</th><th>Featured</th><th></th></tr></thead>
+          <thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Featured</th><th></th></tr></thead>
           <tbody id="list"></tbody>
         </table>
       </div>
@@ -37,8 +50,18 @@
         <h3 style="margin-top:0" id="formTitle">Edit article</h3>
         <form class="cms-form" id="form">
           <input type="hidden" id="editId" />
-          <label>Blog URL <span class="cms-muted">(required)</span></label>
-          <input id="url" type="url" required placeholder="https://blog.trailwatch.hk/archives/…" />
+          <label>Title (EN) <span class="cms-muted">(required)</span></label>
+          <input id="title" required placeholder="Article title" />
+          <label>Title (繁)</label>
+          <input id="titleZh" />
+          <label>Summary (EN)</label>
+          <textarea id="summary" rows="3" placeholder="1–2 line blurb for the listing"></textarea>
+          <label>Summary (繁)</label>
+          <textarea id="summaryZh" rows="2"></textarea>
+          <label>Author</label>
+          <input id="author" placeholder="TrailWatch" />
+          <label>Published date</label>
+          <input id="date" type="date" />
           <label>Type tag</label>
           <select id="category">
             <option value="blog">Blog</option>
@@ -47,25 +70,25 @@
             <option value="activity-review">Activity Review</option>
             <option value="whats-new">What's New</option>
           </select>
-          <label>Title override (EN) <span class="cms-muted">optional</span></label>
-          <input id="title" placeholder="Leave blank to use blog title" />
-          <label>Title override (繁)</label>
-          <input id="titleZh" />
-          <label>Summary override (EN) <span class="cms-muted">optional, 1–2 lines</span></label>
-          <textarea id="summary" rows="2"></textarea>
-          <label>Summary override (繁)</label>
-          <textarea id="summaryZh" rows="2"></textarea>
-          <label>Image URL <span class="cms-muted">optional</span></label>
+          <label>Blog / article URL</label>
+          <input id="url" type="url" placeholder="https://blog.trailwatch.hk/archives/…" />
+          <label>URL (繁) <span class="cms-muted">optional</span></label>
+          <input id="urlZh" type="url" placeholder="https://blog.trailwatch.hk/zh/archives/…" />
+          <label>Cover image URL</label>
           <input id="image" type="url" placeholder="https://…" />
           <label>Topic tags</label>
           <div id="tagChecks" class="cms-checks" style="display:flex;flex-wrap:wrap;gap:0.5rem"></div>
           <label class="cms-checks" style="margin-top:0.75rem">
             <input type="checkbox" id="featured" /> Featured (homepage + pin to top)
           </label>
-          <div class="cms-toolbar" style="margin-top:0.75rem">
-            <button type="submit" class="cms-btn cms-btn-primary">Save</button>
-            <a class="cms-btn cms-btn-secondary" href="../articles.html" target="_blank" rel="noopener">View website</a>
-            <button type="button" class="cms-btn cms-btn-danger" id="btnDel">Delete</button>
+          <p class="cms-muted" id="statusHint" style="font-size:0.8rem;margin:0.65rem 0 0"></p>
+          <div class="cms-toolbar" style="margin-top:0.75rem;flex-wrap:wrap">
+            <button type="submit" class="cms-btn cms-btn-primary" id="btnPublish">Save &amp; publish</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnDraft">Save as draft</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnUnpublish">Unpublish</button>
+            <a class="cms-btn cms-btn-secondary" id="btnPreview" href="../articles.html" target="_blank" rel="noopener">View website</a>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnClose">Close</button>
+            <button type="button" class="cms-btn cms-btn-danger" id="btnDel" data-cms-no-confirm="1">Delete</button>
           </div>
         </form>
       </div>
@@ -86,24 +109,45 @@
       "whats-new": "What's New",
     };
 
-    function tags() { return CMS.getStore().articleTags || []; }
-    function articles() { return TW.getArticlePool ? TW.getArticlePool() : (CMS.getStore().articles || []); }
+    function tags() {
+      return CMS.getStore().articleTags || [];
+    }
+
+    function articles() {
+      return TW.getArticlePool ? TW.getArticlePool() : CMS.getStore().articles || [];
+    }
+
+    function isDraft(a) {
+      return !!(a && (a.draft === true || a.status === "draft" || a.published === false));
+    }
+
+    function isPublished(a) {
+      return !isDraft(a);
+    }
 
     function renderTags() {
-      document.getElementById("tagList").innerHTML = tags().map((t) => `
+      document.getElementById("tagList").innerHTML =
+        tags()
+          .map(
+            (t) => `
         <span class="cms-badge pub" style="display:inline-flex;gap:0.35rem;align-items:center">
           ${cmsEsc(t.name)}${t.nameZh ? " / " + cmsEsc(t.nameZh) : ""}
           <button type="button" data-tdel="${cmsEsc(t.id)}" style="border:0;background:transparent;cursor:pointer;color:#fff">×</button>
-        </span>`).join("") || '<span class="cms-muted">No tags</span>';
-      document.querySelectorAll("[data-tdel]").forEach((b) => b.addEventListener("click", () => {
-        const s = CMS.getStore();
-        s.articleTags = (s.articleTags || []).filter((x) => x.id !== b.dataset.tdel);
-        CMS.setStore(s);
-        renderTags();
-        renderList();
-      }));
-      document.getElementById("tagChecks").innerHTML = tags().map((t) => `
-        <label><input type="checkbox" data-tag="${cmsEsc(t.id)}" /> ${cmsEsc(t.name)}</label>`).join("");
+        </span>`
+          )
+          .join("") || '<span class="cms-muted">No tags</span>';
+      document.querySelectorAll("[data-tdel]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const s = CMS.getStore();
+          s.articleTags = (s.articleTags || []).filter((x) => x.id !== b.dataset.tdel);
+          CMS.setStore(s);
+          renderTags();
+          renderList();
+        })
+      );
+      document.getElementById("tagChecks").innerHTML = tags()
+        .map((t) => `<label><input type="checkbox" data-tag="${cmsEsc(t.id)}" /> ${cmsEsc(t.name)}</label>`)
+        .join("");
     }
 
     function tagLabel(id) {
@@ -112,102 +156,226 @@
 
     function renderList() {
       const q = (document.getElementById("q").value || "").toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const typ = document.getElementById("typeFilter").value;
       const featured = new Set(CMS.getStore().featuredArticleIds || []);
-      let list = articles();
+      let list = articles().slice();
+      if (st === "draft") list = list.filter(isDraft);
+      if (st === "published") list = list.filter(isPublished);
+      if (typ !== "all") list = list.filter((a) => a.category === typ);
       if (q) {
         list = list.filter((a) =>
-          ((a.title || "") + " " + (a.titleZh || "") + " " + (a.url || "") + " " + (a.id || "")).toLowerCase().indexOf(q) >= 0
+          ((a.title || "") + " " + (a.titleZh || "") + " " + (a.url || "") + " " + (a.author || "") + " " + (a.id || ""))
+            .toLowerCase()
+            .indexOf(q) >= 0
         );
       }
-      document.getElementById("list").innerHTML = list.map((a) => `
-        <tr>
-          <td><strong>${cmsEsc(a.title || a.id)}</strong><br/><span class="cms-muted">${cmsEsc(a.url || a.id)}</span></td>
+      list.sort((a, b) => String(b.updatedAt || b.date || "").localeCompare(String(a.updatedAt || a.date || "")));
+
+      document.getElementById("list").innerHTML =
+        list
+          .map((a) => {
+            const draft = isDraft(a);
+            return `
+        <tr style="${draft ? "opacity:.75" : ""}">
+          <td><strong>${cmsEsc(a.title || a.id)}</strong><br/><span class="cms-muted">${cmsEsc(a.author || "")}${a.date ? " · " + cmsEsc(a.date) : ""}</span></td>
           <td>${cmsEsc(tagLabel(a.category))}</td>
-          <td>${featured.has(a.id) ? '<span class="cms-badge pub">Yes</span>' : "—"}</td>
+          <td>${draft ? '<span class="cms-badge draft">Draft</span>' : '<span class="cms-badge pub">Published</span>'}</td>
+          <td>${featured.has(a.id) || a.featured ? '<span class="cms-badge pub">Yes</span>' : "—"}</td>
           <td style="white-space:nowrap">
             <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-open="${cmsEsc(a.id)}">Edit</button>
-            ${cmsPreviewBtn("article", a.id, "View website")}
+            ${draft ? "" : cmsPreviewBtn("article", a.id, "View website")}
           </td>
-        </tr>`).join("") || '<tr><td colspan="4">No articles</td></tr>';
-      document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openEdit(b.dataset.open)));
+        </tr>`;
+          })
+          .join("") || '<tr><td colspan="5">No articles match</td></tr>';
+      document.querySelectorAll("[data-open]").forEach((b) =>
+        b.addEventListener("click", () => openEdit(b.dataset.open))
+      );
+    }
+
+    function setStatusHint(a) {
+      const el = document.getElementById("statusHint");
+      if (!a || !a.id) {
+        el.textContent = "New article — save as draft or publish.";
+        return;
+      }
+      if (isDraft(a)) {
+        el.textContent = "Status: Draft — not visible on the website.";
+      } else {
+        el.textContent =
+          "Status: Published" +
+          (a.publishedAt ? " · " + new Date(a.publishedAt).toLocaleString() : a.date ? " · " + a.date : "");
+      }
     }
 
     function openEdit(id) {
-      const a = articles().find((x) => x.id === id) || { id: uid("art"), tags: [], category: "blog" };
+      const isNew = !id || !articles().find((x) => x.id === id);
+      const a = articles().find((x) => x.id === id) || {
+        id: id || uid("art"),
+        tags: [],
+        category: "blog",
+        author: "TrailWatch",
+        date: new Date().toISOString().slice(0, 10),
+        draft: true,
+        status: "draft",
+        published: false,
+      };
       document.getElementById("panel").style.display = "block";
+      document.getElementById("formTitle").textContent = isNew && !articles().find((x) => x.id === a.id) ? "Add article" : "Edit article";
       document.getElementById("editId").value = a.id;
-      document.getElementById("url").value = a.url || a.slug || "";
+      document.getElementById("url").value = a.url || "";
+      document.getElementById("urlZh").value = a.urlZh || "";
       document.getElementById("category").value = a.category || "blog";
       document.getElementById("title").value = a.title || "";
       document.getElementById("titleZh").value = a.titleZh || "";
       document.getElementById("summary").value = a.summary || a.excerpt || "";
       document.getElementById("summaryZh").value = a.summaryZh || a.excerptZh || "";
+      document.getElementById("author").value = a.author || "TrailWatch";
+      document.getElementById("date").value = a.date || new Date().toISOString().slice(0, 10);
       document.getElementById("image").value = a.image || "";
-      const selected = new Set(
-        (a.tags || []).map((t) => (typeof t === "object" ? t.id : t))
-      );
-      document.querySelectorAll("#tagChecks [data-tag]").forEach((c) => { c.checked = selected.has(c.dataset.tag); });
-      document.getElementById("featured").checked = (CMS.getStore().featuredArticleIds || []).indexOf(a.id) >= 0;
+      const selected = new Set((a.tags || []).map((t) => (typeof t === "object" ? t.id : t)));
+      document.querySelectorAll("#tagChecks [data-tag]").forEach((c) => {
+        c.checked = selected.has(c.dataset.tag);
+      });
+      document.getElementById("featured").checked =
+        (CMS.getStore().featuredArticleIds || []).indexOf(a.id) >= 0 || !!a.featured;
+      document.getElementById("btnPreview").href = "../articles.html";
+      setStatusHint(a);
+      document.getElementById("btnUnpublish").style.display = isPublished(a) ? "" : "none";
+    }
+
+    function readForm(asDraft) {
+      const id = document.getElementById("editId").value || uid("art");
+      const existing = (CMS.getStore().articles || []).find((x) => x.id === id) || {};
+      const tagIds = Array.from(document.querySelectorAll("#tagChecks [data-tag]:checked")).map((c) => c.dataset.tag);
+      const tagObjs = tagIds.map((tid) => {
+        const t = tags().find((x) => x.id === tid);
+        return t ? { id: t.id, name: t.name, nameZh: t.nameZh || t.name } : { id: tid, name: tid, nameZh: tid };
+      });
+      const title = document.getElementById("title").value.trim();
+      const summary = document.getElementById("summary").value.trim();
+      const summaryZh = document.getElementById("summaryZh").value.trim();
+      const entry = Object.assign({}, existing, {
+        id,
+        title,
+        titleZh: document.getElementById("titleZh").value.trim(),
+        summary,
+        summaryZh,
+        excerpt: summary,
+        excerptZh: summaryZh,
+        author: document.getElementById("author").value.trim() || "TrailWatch",
+        date: document.getElementById("date").value || new Date().toISOString().slice(0, 10),
+        category: document.getElementById("category").value,
+        url: document.getElementById("url").value.trim(),
+        urlZh: document.getElementById("urlZh").value.trim(),
+        image: document.getElementById("image").value.trim(),
+        tags: tagObjs.length ? tagObjs : tagIds,
+        draft: !!asDraft,
+        status: asDraft ? "draft" : "published",
+        published: !asDraft,
+        updatedAt: new Date().toISOString(),
+        createdAt: existing.createdAt || new Date().toISOString(),
+        source: existing.source || "cms",
+      });
+      if (!asDraft) {
+        entry.publishedAt = existing.publishedAt || new Date().toISOString();
+      }
+      return entry;
+    }
+
+    function persist(entry, featuredOn) {
+      if (!entry.title) {
+        cmsToast("Title is required");
+        return false;
+      }
+      const s = CMS.getStore();
+      const list = (s.articles || []).slice();
+      const i = list.findIndex((x) => x.id === entry.id);
+      if (i >= 0) list[i] = entry;
+      else list.unshift(entry);
+      s.articles = list;
+      let feat = (s.featuredArticleIds || []).slice();
+      if (featuredOn && !isDraft(entry)) {
+        if (feat.indexOf(entry.id) < 0) feat.push(entry.id);
+      } else {
+        feat = feat.filter((x) => x !== entry.id);
+      }
+      s.featuredArticleIds = feat;
+      CMS.setStore(s);
+      return true;
     }
 
     document.getElementById("btnAddTag").addEventListener("click", () => {
       const name = document.getElementById("tagName").value.trim();
       if (!name) return;
       const s = CMS.getStore();
-      s.articleTags = (s.articleTags || []).concat([{
-        id: uid("tag"),
-        name,
-        nameZh: document.getElementById("tagNameZh").value.trim(),
-      }]);
+      s.articleTags = (s.articleTags || []).concat([
+        {
+          id: uid("tag"),
+          name,
+          nameZh: document.getElementById("tagNameZh").value.trim(),
+        },
+      ]);
       CMS.setStore(s);
       document.getElementById("tagName").value = "";
       document.getElementById("tagNameZh").value = "";
       renderTags();
     });
+
     document.getElementById("btnNew").addEventListener("click", () => openEdit(uid("art")));
-    document.getElementById("q").addEventListener("input", renderList);
-    document.getElementById("btnDel").addEventListener("click", () => {
-      const id = document.getElementById("editId").value;
-      if (!confirm("Delete article override?")) return;
-      const s = CMS.getStore();
-      s.articles = (s.articles || []).filter((x) => x.id !== id);
-      s.featuredArticleIds = (s.featuredArticleIds || []).filter((x) => x !== id);
-      CMS.setStore(s);
+    document.getElementById("btnClose").addEventListener("click", () => {
       document.getElementById("panel").style.display = "none";
+    });
+    document.getElementById("q").addEventListener("input", renderList);
+    document.getElementById("statusFilter").addEventListener("change", renderList);
+    document.getElementById("typeFilter").addEventListener("change", renderList);
+
+    document.getElementById("btnDraft").addEventListener("click", () => {
+      const entry = readForm(true);
+      if (!persist(entry, document.getElementById("featured").checked)) return;
+      cmsToast("Draft saved");
+      openEdit(entry.id);
       renderList();
     });
+
+    document.getElementById("btnUnpublish").addEventListener("click", () => {
+      const entry = readForm(true);
+      if (!persist(entry, false)) return;
+      cmsToast("Unpublished — now a draft");
+      openEdit(entry.id);
+      renderList();
+    });
+
+    document.getElementById("btnDel").addEventListener("click", () => {
+      const id = document.getElementById("editId").value;
+      cmsConfirmDestroy({
+        title: "Delete article",
+        sub: "Remove this article from the CMS store.",
+        reasonRequired: false,
+        confirmLabel: "Delete",
+      }).then((ok) => {
+        if (!ok) return;
+        const s = CMS.getStore();
+        s.articles = (s.articles || []).filter((x) => x.id !== id);
+        s.featuredArticleIds = (s.featuredArticleIds || []).filter((x) => x !== id);
+        CMS.setStore(s);
+        document.getElementById("panel").style.display = "none";
+        cmsToast("Article deleted");
+        renderList();
+      });
+    });
+
     document.getElementById("form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const id = document.getElementById("editId").value || uid("art");
-      const url = document.getElementById("url").value.trim();
-      if (!url) return cmsToast("Blog URL is required");
-      const tagIds = Array.from(document.querySelectorAll("#tagChecks [data-tag]:checked")).map((c) => c.dataset.tag);
-      const entry = {
-        id,
-        url,
-        category: document.getElementById("category").value,
-        title: document.getElementById("title").value.trim(),
-        titleZh: document.getElementById("titleZh").value.trim(),
-        summary: document.getElementById("summary").value.trim(),
-        summaryZh: document.getElementById("summaryZh").value.trim(),
-        image: document.getElementById("image").value.trim(),
-        tags: tagIds,
-      };
-      if (entry.summary) entry.excerpt = entry.summary;
-      if (entry.summaryZh) entry.excerptZh = entry.summaryZh;
-      const s = CMS.getStore();
-      const list = (s.articles || []).slice();
-      const i = list.findIndex((x) => x.id === id);
-      if (i >= 0) list[i] = Object.assign({}, list[i], entry);
-      else list.unshift(entry);
-      s.articles = list;
-      let feat = (s.featuredArticleIds || []).slice();
-      if (document.getElementById("featured").checked) {
-        if (feat.indexOf(id) < 0) feat.push(id);
-      } else feat = feat.filter((x) => x !== id);
-      s.featuredArticleIds = feat;
-      CMS.setStore(s);
-      cmsToast("Article saved");
+      const entry = readForm(false);
+      if (!entry.url) {
+        // Allow publish without external URL — card will link to # if missing
+        entry.url = entry.url || "#";
+      }
+      if (!persist(entry, document.getElementById("featured").checked)) return;
+      cmsToast("Article published");
+      openEdit(entry.id);
       renderList();
     });
 

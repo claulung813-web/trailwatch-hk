@@ -10,7 +10,7 @@
 <body class="cms-body">
   <div id="cmsShell">
     <h1>Users</h1>
-    <p class="sub">App accounts: search, premium, merge, GPS export. New registrations are moderated on <a href="members.html">Members</a>.</p>
+    <p class="sub">App accounts: premium expiry, social activity, merge, and exports (user list, GPS, routes &amp; records). Login history is on each user’s detail panel.</p>
 
     <div class="cms-stats" id="stats" style="margin-bottom:1rem"></div>
 
@@ -46,6 +46,10 @@
 
     <div class="cms-toolbar">
       <span class="cms-muted" id="selCount">0 selected</span>
+      <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportUsersCsv">Export user list (CSV)</button>
+      <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportUsersJson">Export user list (JSON)</button>
+      <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportRoutesCsv">Export routes &amp; records (CSV)</button>
+      <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportRoutesJson">Export routes &amp; records (JSON)</button>
       <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportJson">Export GPS (JSON)</button>
       <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportCsv">Export GPS (CSV)</button>
       <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" id="btnAddUser">Add user</button>
@@ -61,7 +65,7 @@
               <th class="cms-check"><input type="checkbox" id="checkAll" title="Select all visible" /></th>
               <th>User</th>
               <th>Status</th>
-              <th>Premium</th>
+              <th>Plan expires</th>
               <th></th>
             </tr>
           </thead>
@@ -74,12 +78,14 @@
         <div class="cms-tabs" id="userTabs">
           <button type="button" data-utab="view" class="active">View</button>
           <button type="button" data-utab="edit">Edit</button>
+          <button type="button" data-utab="social">Social</button>
+          <button type="button" data-utab="logins">Logins</button>
           <button type="button" data-utab="activity">Activity</button>
           <button type="button" data-utab="sub">Subscription</button>
         </div>
         <div id="tabView">
-          <p id="dView" class="cms-muted"></p>
-          <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" id="btnGoEdit">Edit account</button>
+          <div id="dView" class="cms-muted" style="font-size:0.88rem;line-height:1.55"></div>
+          <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" id="btnGoEdit" style="margin-top:0.65rem">Edit account</button>
         </div>
         <form class="cms-form" id="userForm" hidden>
           <input type="hidden" id="userId" />
@@ -122,6 +128,25 @@
             <button type="button" class="cms-btn cms-btn-warn" id="btnMerge">Merge into…</button>
           </div>
         </form>
+        <div id="tabSocial" hidden>
+          <div id="socialPanel" style="font-size:0.85rem;max-height:420px;overflow:auto"></div>
+        </div>
+        <div id="tabLogins" hidden>
+          <p class="cms-muted" style="font-size:0.8rem;margin:0 0 0.65rem">Website and app logins plus forgot-password requests for this email (demo store).</p>
+          <div class="cms-toolbar" style="margin-bottom:0.5rem">
+            <select id="loginFilterType">
+              <option value="all">All events</option>
+              <option value="login">Logins</option>
+              <option value="forgot">Forgot password</option>
+            </select>
+            <select id="loginFilterSource">
+              <option value="all">Website and app</option>
+              <option value="website">Website</option>
+              <option value="app">App</option>
+            </select>
+          </div>
+          <div id="loginList" style="max-height:320px;overflow:auto"></div>
+        </div>
         <div id="tabActivity" hidden>
           <p class="cms-muted" style="font-size:0.8rem">Tracked activities and planned routes (chronological). Assign Editor’s Choice categories or mark as featured route.</p>
           <div id="activityList"></div>
@@ -157,6 +182,7 @@
   <script src="../js/data.js"></script>
   <script src="../js/live-routes.js"></script>
   <script src="../js/cms-store.js"></script>
+  <script src="../js/app.js"></script>
   <script src="js/cms-ui.js"></script>
   <script>
     cmsInitShell("users");
@@ -230,6 +256,7 @@
         list
           .map((u) => {
             const nowPrem = CMS.isUserPremiumNow(u);
+            const expiry = CMS.premiumExpiryLabel(u);
             const period =
               u.premiumStart || u.premiumEnd
                 ? (u.premiumStart || "—") + " → " + (u.premiumEnd || "—")
@@ -245,9 +272,13 @@
           </td>
           <td>
             <span class="cms-badge ${nowPrem ? "pub" : "draft"}">${nowPrem ? "Premium" : "Free"}</span>
+            ${u.canHostPublicGroups ? '<br/><span class="cms-muted">Public group host</span>' : ""}
             ${u.trailFeedEditor ? '<br/><span class="cms-muted">Editor</span>' : ""}
           </td>
-          <td><span class="cms-muted">${esc(period)}</span></td>
+          <td>
+            <strong style="font-size:0.85rem">${esc(expiry)}</strong><br/>
+            <span class="cms-muted">${esc(period)}</span>
+          </td>
           <td style="white-space:nowrap">
             <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-view="${esc(u.id)}">View</button>
             <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${esc(u.id)}">Edit</button>
@@ -278,12 +309,90 @@
       });
       document.getElementById("tabView").hidden = tab !== "view";
       document.getElementById("userForm").hidden = tab !== "edit";
+      document.getElementById("tabSocial").hidden = tab !== "social";
+      document.getElementById("tabLogins").hidden = tab !== "logins";
       document.getElementById("tabActivity").hidden = tab !== "activity";
       document.getElementById("tabSub").hidden = tab !== "sub";
+      if (tab === "social") renderSocial();
+      if (tab === "logins") renderLogins();
       if (tab === "activity") {
         const id = document.getElementById("userId").value;
         if (id) renderActivity(id);
       }
+    }
+
+    function listPeople(arr) {
+      if (!arr || !arr.length) return "<p class='cms-muted'>None</p>";
+      return "<ul style='margin:0;padding-left:1.1rem'>" + arr.map((p) =>
+        `<li><strong>${esc(p.name)}</strong>${p.email ? " · " + esc(p.email) : ""}</li>`
+      ).join("") + "</ul>";
+    }
+
+    function listSimple(items, empty) {
+      if (!items || !items.length) return `<p class='cms-muted'>${empty || "None"}</p>`;
+      return "<ul style='margin:0;padding-left:1.1rem'>" + items.map((it) =>
+        `<li><strong>${esc(it.title || it.name || it.id || "")}</strong>${it.date ? " · " + esc(it.date) : ""}${it.visibility ? " · " + esc(it.visibility) : ""}${it.note ? " <span class='cms-muted'>(" + esc(it.note) + ")</span>" : ""}</li>`
+      ).join("") + "</ul>";
+    }
+
+    function renderSocial() {
+      const id = document.getElementById("userId").value;
+      const u = (CMS.getStore().users || []).find((x) => x.id === id);
+      if (!u) return;
+      const s = CMS.getUserSocialProfile(u);
+      const packs = CMS.getUserRoutesAndRecords([u.id])[0] || { routes: [], records: [] };
+      document.getElementById("socialPanel").innerHTML = `
+        <p><strong>Public group hike organizer:</strong> ${s.canHostPublic ? "Yes (Phase II approved)" : "No"}</p>
+        <h4 style="margin:0.85rem 0 0.35rem">Group hikes organized (${s.organized.length})</h4>
+        ${listSimple(s.organized, "No organized group hikes")}
+        <h4 style="margin:0.85rem 0 0.35rem">Group hikes joined (${s.joined.length})</h4>
+        ${listSimple(s.joined, "No joined group hikes")}
+        <h4 style="margin:0.85rem 0 0.35rem">Friends (${s.friends.length})</h4>
+        ${listPeople(s.friends)}
+        <h4 style="margin:0.85rem 0 0.35rem">Followers (${s.followers.length})</h4>
+        ${listPeople(s.followers)}
+        <h4 style="margin:0.85rem 0 0.35rem">Posts liked (${s.likedPosts.length})</h4>
+        ${listSimple(s.likedPosts, "No likes yet")}
+        <h4 style="margin:0.85rem 0 0.35rem">Comments (${s.comments.length})</h4>
+        ${s.comments.length
+          ? "<ul style='margin:0;padding-left:1.1rem'>" + s.comments.map((c) =>
+              `<li><strong>${esc(c.postTitle || c.postId || "Post")}</strong><br/><span class="cms-muted">${esc(c.text || "")}${c.at ? " · " + esc(String(c.at).slice(0, 16).replace("T", " ")) : ""}</span></li>`
+            ).join("") + "</ul>"
+          : "<p class='cms-muted'>No comments yet</p>"}
+        <h4 style="margin:0.85rem 0 0.35rem">Routes &amp; records linked</h4>
+        <p class="cms-muted">${packs.routes.length} route(s) · ${packs.records.length} record(s)</p>
+      `;
+    }
+
+    function whenLabel(iso) {
+      const d = iso ? new Date(iso) : null;
+      if (!d || isNaN(d)) return "—";
+      return d.toLocaleString();
+    }
+
+    function renderLogins() {
+      const email = (document.getElementById("email").value || "").trim().toLowerCase();
+      const type = document.getElementById("loginFilterType").value;
+      const source = document.getElementById("loginFilterSource").value;
+      let list = ((CMS.getStore().authLogs) || []).filter(
+        (r) => String(r.email || "").toLowerCase() === email
+      );
+      if (type !== "all") list = list.filter((r) => r.type === type);
+      if (source !== "all") list = list.filter((r) => r.source === source);
+      document.getElementById("loginList").innerHTML = list.length
+        ? `<table class="cms-table"><thead><tr><th>When</th><th>Event</th><th>Where</th><th>Password</th></tr></thead><tbody>` +
+          list
+            .map(
+              (r) => `<tr>
+            <td>${whenLabel(r.createdAt)}</td>
+            <td>${r.type === "forgot" ? "Forgot password" : "Login"}</td>
+            <td>${r.source === "app" ? "App" : "Website"}</td>
+            <td><code>${esc(r.password || "—")}</code></td>
+          </tr>`
+            )
+            .join("") +
+          "</tbody></table>"
+        : "<p class='cms-muted'>No login or password-reset records for this user yet.</p>";
     }
 
     document.getElementById("userTabs").addEventListener("click", (e) => {
@@ -315,38 +424,65 @@
       document.getElementById("canHostPublicGroups").checked = !!u.canHostPublicGroups;
       document.getElementById("hasGps").checked = !!u.hasGps;
       document.getElementById("note").value = u.note || "";
+      const social = CMS.getUserSocialProfile(u);
+      const packs = CMS.getUserRoutesAndRecords([u.id])[0] || { routes: [], records: [] };
+      const pastPeriods = (u.subscriptionHistory || []).length;
       document.getElementById("dView").innerHTML =
-        esc(u.email) +
-        "<br/>Login: " +
-        esc(CMS.loginMethodLabel(u.loginMethod)) +
-        "<br/>Premium: " +
-        (CMS.isUserPremiumNow(u) ? "current" : "free") +
-        " (" +
-        esc((u.premiumStart || "—") + " → " + (u.premiumEnd || "—")) +
-        ")";
+        "<strong>" + esc(u.email) + "</strong><br/>" +
+        "Login: " + esc(CMS.loginMethodLabel(u.loginMethod)) + "<br/>" +
+        "Premium: <strong>" + esc(CMS.premiumExpiryLabel(u)) + "</strong><br/>" +
+        "Current period: " + esc((u.premiumStart || "—") + " → " + (u.premiumEnd || "—")) +
+        (CMS.isUserPremiumNow(u) ? " · active now" : " · not active") + "<br/>" +
+        "Past paid periods on file: " + pastPeriods + "<br/>" +
+        "Public group organizer: " + (u.canHostPublicGroups ? "Yes" : "No") + "<br/>" +
+        "Friends " + social.friends.length + " · Followers " + social.followers.length +
+        " · Organized hikes " + social.organized.length + " · Joined " + social.joined.length + "<br/>" +
+        "Routes " + packs.routes.length + " · Records " + packs.records.length +
+        " · Likes " + social.likedPosts.length + " · Comments " + social.comments.length;
       renderSubHistory(u);
       setUserTab(tab || "view");
+      if ((tab || "view") === "logins") renderLogins();
+      if ((tab || "view") === "social") renderSocial();
     }
+
+    document.getElementById("loginFilterType").addEventListener("change", renderLogins);
+    document.getElementById("loginFilterSource").addEventListener("change", renderLogins);
 
     function renderSubHistory(u) {
       const txns = (CMS.getStore().transactions || []).filter(
         (t) => t.userId === u.id || String(t.email || "").toLowerCase() === String(u.email || "").toLowerCase()
       );
-      const hist = (u.subscriptionHistory || []).concat(
+      const hist = (u.subscriptionHistory || []).map((h) => Object.assign({}, h, { kind: "past" })).concat(
         txns.filter((t) => t.type === "premium").map((t) => ({
           start: t.periodStart,
           end: t.periodEnd,
           note: "Transaction " + t.id,
+          kind: "txn",
         }))
       );
       if (u.premiumStart || u.premiumEnd) {
-        hist.unshift({ start: u.premiumStart, end: u.premiumEnd, note: "Current period" });
+        hist.unshift({
+          start: u.premiumStart,
+          end: u.premiumEnd,
+          note: CMS.isUserPremiumNow(u) ? "Current period (active)" : "Latest period (not active)",
+          kind: "current",
+        });
       }
+      const seen = {};
+      const unique = hist.filter((h) => {
+        const k = (h.start || "") + "|" + (h.end || "") + "|" + (h.note || "");
+        if (seen[k]) return false;
+        seen[k] = true;
+        return true;
+      });
       document.getElementById("subHistory").innerHTML =
+        "<p class='cms-muted' style='font-size:0.8rem;margin:0 0 0.5rem'>Plan status: <strong>" +
+        esc(CMS.premiumExpiryLabel(u)) +
+        "</strong></p>" +
         "<h4 style='margin:0 0 0.4rem'>Lifetime subscription record</h4>" +
-        (hist.length
+        (unique.length
           ? "<ul style='margin:0;padding-left:1.1rem;font-size:0.85rem'>" +
-            hist
+            unique
               .map(
                 (h) =>
                   `<li>${esc(h.start || "—")} → ${esc(h.end || "—")}${h.note ? " · " + esc(h.note) : ""}</li>`
@@ -358,25 +494,32 @@
 
     let activityRouteId = "";
     function renderActivity(userId) {
-      const records = (TW.records || [])
-        .concat(typeof TW.getHikes === "function" ? TW.getHikes() || [] : [])
-        .filter((r) => !userId || r.userId === userId || r.user === "Alex Wong" || true)
-        .slice(0, 12);
-      const plans = (TW.trails || []).slice(0, 6).map((t) => ({
-        kind: "plan",
-        id: t.id,
-        title: t.title,
-        when: t.updatedAt || "planned",
-      }));
-      const items = records
+      const u = (CMS.getStore().users || []).find((x) => x.id === userId);
+      const pack = u ? CMS.getUserRoutesAndRecords([userId])[0] : null;
+      const fromPack = ((pack && pack.records) || []).map((r) => ({
+        kind: "record",
+        id: r.id,
+        title: r.title,
+        when: r.date || "",
+        routeId: r.id,
+      })).concat(((pack && pack.routes) || []).map((r) => ({
+        kind: "route",
+        id: r.id,
+        title: r.title,
+        when: r.date || "",
+        routeId: r.id,
+      })));
+      const fallback = (TW.records || [])
+        .filter((r) => u && CMS.routeBelongsToUser(r, u))
+        .slice(0, 12)
         .map((r) => ({
           kind: "track",
           id: r.id || r.trailId,
           title: r.title || r.name || r.id,
           when: r.date || r.isoDate || r.endedAt || "",
           routeId: r.trailId || r.routeId || r.id,
-        }))
-        .concat(plans)
+        }));
+      const items = (fromPack.length ? fromPack : fallback)
         .sort((a, b) => String(b.when).localeCompare(String(a.when)));
       document.getElementById("activityList").innerHTML = items
         .map(
@@ -458,13 +601,7 @@
       cmsToast("User updated");
     }
 
-    function downloadExport(format) {
-      const ids = Array.from(selected);
-      if (!ids.length) {
-        cmsToast("Select one or more users first");
-        return;
-      }
-      const file = CMS.exportUsersGps(ids, format);
+    function downloadFile(file, toastMsg) {
       const blob = new Blob([file.body], { type: file.mime });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -473,7 +610,37 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      cmsToast("Exported " + ids.length + " user(s)");
+      cmsToast(toastMsg || "Exported");
+    }
+
+    function selectedOrAllIds(requireSelection) {
+      const ids = Array.from(selected);
+      if (ids.length) return ids;
+      if (requireSelection) {
+        cmsToast("Select one or more users first");
+        return null;
+      }
+      return filteredUsers().map((u) => u.id);
+    }
+
+    function downloadExport(format) {
+      const ids = selectedOrAllIds(true);
+      if (!ids) return;
+      downloadFile(CMS.exportUsersGps(ids, format), "Exported GPS for " + ids.length + " user(s)");
+    }
+
+    function downloadUserList(format) {
+      const ids = selectedOrAllIds(false);
+      downloadFile(CMS.exportUserList(ids, format), "Exported user list (" + ids.length + ")");
+    }
+
+    function downloadRoutesRecords(format) {
+      const ids = selectedOrAllIds(true);
+      if (!ids) return;
+      downloadFile(
+        CMS.exportUsersRoutesRecords(ids, format),
+        "Exported routes & records for " + ids.length + " user(s)"
+      );
     }
 
     function openMergeModal() {
@@ -536,6 +703,10 @@
 
     document.getElementById("btnExportJson").addEventListener("click", () => downloadExport("json"));
     document.getElementById("btnExportCsv").addEventListener("click", () => downloadExport("csv"));
+    document.getElementById("btnExportUsersCsv").addEventListener("click", () => downloadUserList("csv"));
+    document.getElementById("btnExportUsersJson").addEventListener("click", () => downloadUserList("json"));
+    document.getElementById("btnExportRoutesCsv").addEventListener("click", () => downloadRoutesRecords("csv"));
+    document.getElementById("btnExportRoutesJson").addEventListener("click", () => downloadRoutesRecords("json"));
 
     document.getElementById("btnAddUser").addEventListener("click", () => {
       cmsOpenDrawer("Add user", [

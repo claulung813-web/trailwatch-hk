@@ -179,7 +179,7 @@
           ${body ? `<p>${esc(body)}</p>` : ""}
           ${stores}
           <div class="hero-actions">
-            ${cta ? `<a class="btn btn-ghost" href="${esc(b.ctaHref || "get-app.html")}">${esc(cta)}</a>` : ""}
+            ${cta ? `<a class="btn btn-ghost" href="${esc(pick(b, "ctaHref", "ctaHrefZh") || b.ctaHref || "get-app.html")}">${esc(cta)}</a>` : ""}
           </div>
         </div>
         ${deviceHtml}

@@ -6,14 +6,51 @@
   <title>CMS — Pop-ups / overlays</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/cms.css" />
+  <style>
+    .pop-preset {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin: 0.35rem 0 0.65rem;
+    }
+    .pop-preset button {
+      font-size: 0.75rem;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      cursor: pointer;
+    }
+    .pop-preset button:hover { border-color: #166534; color: #166534; }
+    .pop-img-preview {
+      margin-top: 0.45rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f9fafb;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .pop-img-preview img {
+      display: block;
+      max-width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+    }
+    .pop-img-preview.is-empty { color: #9ca3af; font-size: 0.8rem; padding: 1rem; }
+  </style>
 </head>
 <body class="cms-body">
   <div id="cmsShell">
     <h1>Pop-ups / overlays</h1>
-    <p class="sub">Overlays for website and/or app. Write content (text + graphic), schedule, and choose audience.</p>
+    <p class="sub">
+      Site/app overlays with optional image (e.g. typhoon signal) and custom CTA buttons. Schedule or send — users see it once until dismissed.
+    </p>
 
     <div class="cms-row">
-      <div class="cms-card" style="flex:1">
+      <div class="cms-card" style="flex:1;min-width:300px">
         <h3 style="margin-top:0">Compose</h3>
         <form class="cms-form" id="form">
           <input type="hidden" id="editId" />
@@ -21,7 +58,39 @@
           <label>Title (繁)</label><input id="titleZh" />
           <label>Body (EN)</label><textarea id="body" rows="3" required></textarea>
           <label>Body (繁)</label><textarea id="bodyZh" rows="3"></textarea>
-          <label>Graphic URL</label><input id="graphic" />
+
+          <label>Image URL <span class="cms-muted">(e.g. typhoon signal graphic)</span></label>
+          <input id="image" placeholder="https://…/typhoon-signal.svg" />
+          <div class="pop-preset" id="imagePresets">
+            <button type="button" data-img="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/HK_Typhoon_Signal_No._3.svg/240px-HK_Typhoon_Signal_No._3.svg.png">T3 signal</button>
+            <button type="button" data-img="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/HK_Typhoon_Signal_No._8.svg/240px-HK_Typhoon_Signal_No._8.svg.png">T8 signal</button>
+            <button type="button" data-img="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Black_rainstorm_signal.svg/240px-Black_rainstorm_signal.svg.png">Black rain</button>
+          </div>
+          <div class="pop-img-preview is-empty" id="imagePreview">No image</div>
+
+          <label style="margin-top:0.75rem">Primary CTA label (EN)</label>
+          <input id="ctaLabel" placeholder="Check weather" />
+          <label>Primary CTA label (繁)</label>
+          <input id="ctaLabelZh" placeholder="查看天氣" />
+          <label>Primary CTA link</label>
+          <input id="ctaHref" placeholder="https://www.hko.gov.hk/…" />
+          <p class="cms-muted" style="font-size:0.78rem;margin:0.25rem 0 0">CTA presets:</p>
+          <div class="pop-preset" id="ctaPresets">
+            <button type="button" data-href="https://www.hko.gov.hk/en/index.html" data-en="Check weather" data-zh="查看天氣">HKO weather</button>
+            <button type="button" data-href="explore.html" data-en="Browse safe routes" data-zh="瀏覽較安全路線">Safe routes</button>
+            <button type="button" data-href="challenges.html" data-en="Join challenge" data-zh="參加挑戰">Challenge</button>
+            <button type="button" data-href="group-hikes.html" data-en="View events" data-zh="查看活動">Events</button>
+            <button type="button" data-href="donate.html" data-en="Donate" data-zh="捐款">Donate</button>
+            <button type="button" data-href="premium.html" data-en="Go Premium" data-zh="升級 Premium">Premium</button>
+          </div>
+
+          <label>Secondary CTA label (EN) <span class="cms-muted">optional</span></label>
+          <input id="cta2Label" placeholder="Browse safe routes" />
+          <label>Secondary CTA label (繁)</label>
+          <input id="cta2LabelZh" />
+          <label>Secondary CTA link</label>
+          <input id="cta2Href" placeholder="explore.html" />
+
           <label>Channels</label>
           <div class="cms-checks">
             <label><input type="checkbox" id="chWeb" checked /> Website</label>
@@ -37,19 +106,20 @@
           <select id="status">
             <option value="draft">Draft</option>
             <option value="scheduled">Scheduled</option>
-            <option value="sent">Sent</option>
+            <option value="sent">Sent (live)</option>
           </select>
           <label>Schedule date &amp; time</label>
           <input id="scheduledAt" type="datetime-local" />
-          <div class="cms-toolbar">
+          <div class="cms-toolbar" style="flex-wrap:wrap">
             <button type="submit" class="cms-btn cms-btn-primary">Save</button>
             <button type="button" class="cms-btn cms-btn-secondary" id="btnNew">New</button>
-            <button type="button" class="cms-btn cms-btn-primary" id="btnSend">Send</button>
+            <button type="button" class="cms-btn cms-btn-primary" id="btnSend">Publish live</button>
             <button type="button" class="cms-btn cms-btn-secondary" id="btnDry">Dry-run</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnPreview">Preview</button>
           </div>
         </form>
       </div>
-      <div class="cms-card" style="flex:1.3">
+      <div class="cms-card" style="flex:1.3;min-width:280px">
         <div id="calWrap"></div>
         <div class="cms-filter-grid">
           <div style="grid-column:span 2">
@@ -66,7 +136,7 @@
           </div>
         </div>
         <table class="cms-table">
-          <thead><tr><th>Pop-up</th><th>Channels</th><th>Audience</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Pop-up</th><th>Image / CTA</th><th>Audience</th><th>Status</th><th></th></tr></thead>
           <tbody id="list"></tbody>
         </table>
       </div>
@@ -75,6 +145,7 @@
   <script src="../js/data.js"></script>
   <script src="../js/live-routes.js"></script>
   <script src="../js/cms-store.js"></script>
+  <script src="../js/app.js"></script>
   <script src="js/cms-ui.js"></script>
   <script>
     cmsInitShell("popups");
@@ -87,33 +158,59 @@
       return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
     }
 
+    function refreshImagePreview() {
+      const url = document.getElementById("image").value.trim();
+      const box = document.getElementById("imagePreview");
+      if (!url) {
+        box.className = "pop-img-preview is-empty";
+        box.textContent = "No image";
+        return;
+      }
+      box.className = "pop-img-preview";
+      box.innerHTML = `<img src="${cmsEsc(url)}" alt="" onerror="this.parentNode.className='pop-img-preview is-empty';this.parentNode.textContent='Image failed to load'" />`;
+    }
+
     function render() {
       const q = (document.getElementById("q").value || "").toLowerCase();
       const fa = document.getElementById("filterAud").value;
       let list = (CMS.getStore().popups || []).slice();
-      if (q) list = list.filter((n) => ((n.title || "") + " " + (n.body || "")).toLowerCase().indexOf(q) >= 0);
+      if (q) {
+        list = list.filter((n) =>
+          ((n.title || "") + " " + (n.body || "") + " " + (n.ctaLabel || "")).toLowerCase().indexOf(q) >= 0
+        );
+      }
       if (fa === "free" || fa === "premium") list = list.filter((n) => n.audience === fa);
       document.getElementById("calWrap").innerHTML = cmsRenderCalendar(
         CMS.getStore().popups || [],
         (n) => n.scheduledAt || n.sentAt
       );
-      document.getElementById("list").innerHTML = list.map((n) => `
-        <tr>
-          <td><strong>${cmsEsc(n.title)}</strong><br/><span class="cms-muted">${cmsEsc(n.graphic || "no graphic")}</span></td>
-          <td>${(n.channels || []).map(cmsEsc).join(", ")}</td>
+      document.getElementById("list").innerHTML =
+        list
+          .map((n) => {
+            const img = n.image || n.graphic || "";
+            const cta = n.ctaLabel || n.ctaHref ? cmsEsc(n.ctaLabel || "CTA") : "—";
+            return `<tr>
+          <td><strong>${cmsEsc(n.title)}</strong><br/><span class="cms-muted">${cmsEsc((n.body || "").slice(0, 60))}</span></td>
+          <td>${img ? '<span class="cms-badge pub">Image</span> ' : ""}${cta}</td>
           <td>${cmsEsc(n.audience)}</td>
           <td><span class="cms-badge ${n.status === "sent" ? "pub" : n.status === "scheduled" ? "gov" : "draft"}">${cmsEsc(n.status)}</span></td>
-          <td><button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(n.id)}">Edit</button>
-            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-del="${cmsEsc(n.id)}">Delete</button></td>
-        </tr>`).join("") || '<tr><td colspan="5">No pop-ups</td></tr>';
+          <td>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(n.id)}">Edit</button>
+            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-del="${cmsEsc(n.id)}">Delete</button>
+          </td>
+        </tr>`;
+          })
+          .join("") || '<tr><td colspan="5">No pop-ups</td></tr>';
       document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openEdit(b.dataset.edit)));
-      document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
-        if (!confirm("Delete?")) return;
-        const s = CMS.getStore();
-        s.popups = (s.popups || []).filter((x) => x.id !== b.dataset.del);
-        CMS.setStore(s);
-        render();
-      }));
+      document.querySelectorAll("[data-del]").forEach((b) =>
+        b.addEventListener("click", () => {
+          if (!confirm("Delete?")) return;
+          const s = CMS.getStore();
+          s.popups = (s.popups || []).filter((x) => x.id !== b.dataset.del);
+          CMS.setStore(s);
+          render();
+        })
+      );
     }
 
     function openEdit(id) {
@@ -124,66 +221,133 @@
       document.getElementById("titleZh").value = n.titleZh || "";
       document.getElementById("body").value = n.body || "";
       document.getElementById("bodyZh").value = n.bodyZh || "";
-      document.getElementById("graphic").value = n.graphic || "";
+      document.getElementById("image").value = n.image || n.graphic || "";
+      document.getElementById("ctaLabel").value = n.ctaLabel || "";
+      document.getElementById("ctaLabelZh").value = n.ctaLabelZh || "";
+      document.getElementById("ctaHref").value = n.ctaHref || "";
+      document.getElementById("cta2Label").value = n.cta2Label || "";
+      document.getElementById("cta2LabelZh").value = n.cta2LabelZh || "";
+      document.getElementById("cta2Href").value = n.cta2Href || "";
       document.getElementById("chWeb").checked = (n.channels || []).indexOf("web") >= 0;
       document.getElementById("chApp").checked = (n.channels || []).indexOf("app") >= 0;
       document.getElementById("audience").value = n.audience || "all";
       document.getElementById("status").value = n.status || "draft";
       document.getElementById("scheduledAt").value = toLocalInput(n.scheduledAt);
+      refreshImagePreview();
+    }
+
+    function readEntry(statusOverride) {
+      const channels = [];
+      if (document.getElementById("chWeb").checked) channels.push("web");
+      if (document.getElementById("chApp").checked) channels.push("app");
+      const image = document.getElementById("image").value.trim();
+      let status = statusOverride || document.getElementById("status").value;
+      if (status === "sent" && !statusOverride) status = "draft";
+      return {
+        id: document.getElementById("editId").value || uid("pop"),
+        kind: "popup",
+        title: document.getElementById("title").value.trim(),
+        titleZh: document.getElementById("titleZh").value.trim(),
+        body: document.getElementById("body").value.trim(),
+        bodyZh: document.getElementById("bodyZh").value.trim(),
+        image,
+        graphic: image,
+        ctaLabel: document.getElementById("ctaLabel").value.trim(),
+        ctaLabelZh: document.getElementById("ctaLabelZh").value.trim(),
+        ctaHref: document.getElementById("ctaHref").value.trim(),
+        cta2Label: document.getElementById("cta2Label").value.trim(),
+        cta2LabelZh: document.getElementById("cta2LabelZh").value.trim(),
+        cta2Href: document.getElementById("cta2Href").value.trim(),
+        channels,
+        audience: document.getElementById("audience").value,
+        status,
+        scheduledAt: document.getElementById("scheduledAt").value
+          ? new Date(document.getElementById("scheduledAt").value).toISOString()
+          : "",
+        sentAt: "",
+      };
+    }
+
+    function saveEntry(entry) {
+      if (!entry.channels.length) {
+        cmsToast("Select at least one channel");
+        return null;
+      }
+      if (!entry.title || !entry.body) {
+        cmsToast("Title and body required");
+        return null;
+      }
+      const s = CMS.getStore();
+      const list = (s.popups || []).slice();
+      const existing = list.find((x) => x.id === entry.id);
+      const next = Object.assign({}, existing || {}, entry, {
+        sentAt: entry.status === "sent" ? new Date().toISOString() : (existing && existing.sentAt) || "",
+        updatedAt: new Date().toISOString(),
+      });
+      const i = list.findIndex((x) => x.id === entry.id);
+      if (i >= 0) list[i] = next;
+      else list.unshift(next);
+      s.popups = list;
+      CMS.setStore(s);
+      document.getElementById("editId").value = next.id;
+      document.getElementById("status").value = next.status;
+      return next;
     }
 
     document.getElementById("btnNew").addEventListener("click", () => {
       document.getElementById("form").reset();
       document.getElementById("editId").value = "";
       document.getElementById("chWeb").checked = true;
+      refreshImagePreview();
+    });
+    document.getElementById("image").addEventListener("input", refreshImagePreview);
+    document.getElementById("imagePresets").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-img]");
+      if (!btn) return;
+      document.getElementById("image").value = btn.dataset.img || "";
+      refreshImagePreview();
+    });
+    document.getElementById("ctaPresets").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-href]");
+      if (!btn) return;
+      document.getElementById("ctaHref").value = btn.dataset.href || "";
+      document.getElementById("ctaLabel").value = btn.dataset.en || "";
+      document.getElementById("ctaLabelZh").value = btn.dataset.zh || "";
     });
     document.getElementById("q").addEventListener("input", render);
     document.getElementById("filterAud").addEventListener("change", render);
+
     document.getElementById("form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const channels = [];
-      if (document.getElementById("chWeb").checked) channels.push("web");
-      if (document.getElementById("chApp").checked) channels.push("app");
-      if (!channels.length) return cmsToast("Select at least one channel");
-      const id = document.getElementById("editId").value || uid("pop");
-      const scheduledAt = document.getElementById("scheduledAt").value
-        ? new Date(document.getElementById("scheduledAt").value).toISOString()
-        : "";
-      const status = document.getElementById("status").value === "sent" ? "draft" : document.getElementById("status").value;
-      const entry = {
-        id,
-        kind: "popup",
-        title: document.getElementById("title").value.trim(),
-        titleZh: document.getElementById("titleZh").value.trim(),
-        body: document.getElementById("body").value.trim(),
-        bodyZh: document.getElementById("bodyZh").value.trim(),
-        graphic: document.getElementById("graphic").value.trim(),
-        channels,
-        audience: document.getElementById("audience").value,
-        status,
-        scheduledAt,
-        sentAt: "",
-      };
-      const s = CMS.getStore();
-      const list = (s.popups || []).slice();
-      const i = list.findIndex((x) => x.id === id);
-      if (i >= 0) list[i] = Object.assign({}, list[i], entry); else list.unshift(entry);
-      s.popups = list;
-      CMS.setStore(s);
-      document.getElementById("editId").value = id;
+      const status = document.getElementById("status").value === "scheduled" ? "scheduled" : "draft";
+      const entry = readEntry(status);
+      if (!saveEntry(entry)) return;
       cmsToast(status === "scheduled" ? "Scheduled" : "Saved as draft");
       render();
     });
 
-    function formChannels() {
+    document.getElementById("btnPreview").addEventListener("click", () => {
+      const entry = readEntry("draft");
+      if (!entry.title) return cmsToast("Add a title first");
+      const old = document.getElementById("twCmsPopup");
+      if (old) old.remove();
+      // One-off preview overlay from form (does not publish)
+      const prevGet = CMS.getActivePopups;
+      CMS.getActivePopups = function () {
+        return [Object.assign({}, entry, { id: "pop_preview", status: "sent", channels: ["web", "app"] })];
+      };
+      try {
+        localStorage.removeItem("tw_cms_popup_seen_pop_preview");
+      } catch (err) {}
+      if (typeof TW.mountCmsPopup === "function") TW.mountCmsPopup();
+      CMS.getActivePopups = prevGet;
+      cmsToast("Preview — not published yet");
+    });
+
+    async function sendPopup(dryRun) {
       const channels = [];
       if (document.getElementById("chWeb").checked) channels.push("web");
       if (document.getElementById("chApp").checked) channels.push("app");
-      return channels;
-    }
-
-    async function sendPopup(dryRun) {
-      const channels = formChannels();
       if (!channels.length) return cmsToast("Select at least one channel");
       const audience = document.getElementById("audience").value;
       const res = await cmsConfirmSend({ channels, audience, dryRun: !!dryRun });
@@ -192,19 +356,28 @@
         cmsToast("Dry-run to " + res.email + " (demo — not delivered)");
         return;
       }
-      document.getElementById("form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
-      const id = document.getElementById("editId").value;
-      const s = CMS.getStore();
-      s.popups = (s.popups || []).map((x) =>
-        x.id === id ? Object.assign({}, x, { status: "sent", sentAt: new Date().toISOString() }) : x
-      );
-      CMS.setStore(s);
-      document.getElementById("status").value = "sent";
-      cmsToast("Sent (demo)");
+      const entry = readEntry("sent");
+      if (!saveEntry(entry)) return;
+      try {
+        localStorage.removeItem("tw_cms_popup_seen_" + entry.id);
+      } catch (e) {}
+      cmsToast("Live — visitors will see this popup once");
       render();
     }
     document.getElementById("btnSend").addEventListener("click", () => sendPopup(false));
     document.getElementById("btnDry").addEventListener("click", () => sendPopup(true));
+
+    // Merge typhoon seed if missing
+    {
+      const s = CMS.getStore();
+      const seed = (CMS.seedPopups || (() => []))().find((p) => p.id === "pop_typhoon");
+      if (seed && !(s.popups || []).some((p) => p.id === "pop_typhoon")) {
+        s.popups = (s.popups || []).concat([seed]);
+        CMS.setStore(s);
+      }
+    }
+
+    refreshImagePreview();
     render();
   </script>
 </body>

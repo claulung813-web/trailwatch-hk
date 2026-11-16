@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CMS — Support page</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cms.css" />
+</head>
+<body class="cms-body">
+  <div id="cmsShell">
+    <h1>Support page</h1>
+    <p class="sub">
+      Images and descriptions under each tab on
+      <a href="../donate.html" target="_blank" rel="noopener">Support</a>
+      (Donate / Gift / Volunteer). Leave blank to use site defaults.
+    </p>
+
+    <form class="cms-form" id="supportForm">
+      <div class="cms-card">
+        <h3 style="margin-top:0">Donate to TrailWatch</h3>
+        <label>Image URL</label>
+        <input id="support_donate_image" type="url" placeholder="https://…" />
+        <label>Description (EN)</label>
+        <textarea id="support_donate_descEn" rows="3"></textarea>
+        <label>Description (繁)</label>
+        <textarea id="support_donate_descZh" rows="3"></textarea>
+      </div>
+      <div class="cms-card">
+        <h3 style="margin-top:0">Gift a subscription</h3>
+        <label>Image URL</label>
+        <input id="support_gift_image" type="url" placeholder="https://…" />
+        <label>Description (EN)</label>
+        <textarea id="support_gift_descEn" rows="3"></textarea>
+        <label>Description (繁)</label>
+        <textarea id="support_gift_descZh" rows="3"></textarea>
+      </div>
+      <div class="cms-card">
+        <h3 style="margin-top:0">Volunteer</h3>
+        <label>Image URL</label>
+        <input id="support_volunteer_image" type="url" placeholder="https://…" />
+        <label>Description (EN)</label>
+        <textarea id="support_volunteer_descEn" rows="3"></textarea>
+        <label>Description (繁)</label>
+        <textarea id="support_volunteer_descZh" rows="3"></textarea>
+      </div>
+      <button type="submit" class="cms-btn cms-btn-primary">Save support page</button>
+      <a class="cms-btn cms-btn-secondary" href="../donate.html" target="_blank" rel="noopener" style="margin-left:0.5rem">View website ↗</a>
+    </form>
+  </div>
+  <script src="../js/data.js"></script>
+  <script src="../js/live-routes.js"></script>
+  <script src="../js/cms-store.js"></script>
+  <script src="js/cms-ui.js"></script>
+  <script>
+    cmsInitShell("support");
+    const supportOpts = (CMS.getStore().content || {}).supportOptions || {};
+    ["donate", "gift", "volunteer"].forEach((id) => {
+      const opt = supportOpts[id] || {};
+      document.getElementById("support_" + id + "_image").value = opt.image || "";
+      document.getElementById("support_" + id + "_descEn").value = opt.descriptionEn || "";
+      document.getElementById("support_" + id + "_descZh").value = opt.descriptionZh || "";
+    });
+    function readOpt(id) {
+      return {
+        image: document.getElementById("support_" + id + "_image").value.trim(),
+        descriptionEn: document.getElementById("support_" + id + "_descEn").value.trim(),
+        descriptionZh: document.getElementById("support_" + id + "_descZh").value.trim(),
+      };
+    }
+    document.getElementById("supportForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const store = CMS.getStore();
+      store.content = Object.assign({}, store.content || {}, {
+        supportOptions: {
+          donate: readOpt("donate"),
+          gift: readOpt("gift"),
+          volunteer: readOpt("volunteer"),
+        },
+      });
+      CMS.setStore(store);
+      cmsToast("Support page saved");
+    });
+  </script>
+</body>
+</html>

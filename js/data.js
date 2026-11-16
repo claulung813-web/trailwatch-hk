@@ -2718,6 +2718,8 @@ TW.getArticles = function (opts) {
   const dateTo = opts.dateTo ? Date.parse(opts.dateTo) : null;
   const featIds = TW.getFeaturedArticleIds();
   let list = TW.getArticlePool().filter((a) => {
+    // CMS drafts / unpublished stay off the public site
+    if (a.draft === true || a.status === "draft" || a.published === false) return false;
     if (opts.featured && featIds.indexOf(a.id) < 0 && !a.featured) return false;
     if (cat && cat !== "all" && a.category !== cat) return false;
     if (district && district !== "all") {

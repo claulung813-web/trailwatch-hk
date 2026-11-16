@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20260828j" />
+  <link rel="stylesheet" href="css/styles.css?v=20261116b" />
 </head>
 <body class="page-feed">
   <div id="app-header"></div>
@@ -49,8 +49,8 @@
   <script src="js/data.js?v=20260828i"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/hikes.js"></script>
-  <script src="js/cms-store.js"></script>
-  <script src="js/app.js?v=20261017a"></script>
+  <script src="js/cms-store.js?v=20261116c"></script>
+  <script src="js/app.js?v=20261116c"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("feed");
@@ -100,6 +100,7 @@
     }
 
     function sortFeed(items) {
+      if (typeof TW.sortFeedPosts === "function") return TW.sortFeedPosts(items);
       return items.slice().sort((a, b) => {
         if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
         return feedDate(b) - feedDate(a);

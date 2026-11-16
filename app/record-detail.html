@@ -27,6 +27,11 @@
     }
     #detailMap { height: 210px; width: 100%; }
     .map-wrap { position: relative; background: #e8ece8; }
+    .rec-cover-hero {
+      width: 100%; aspect-ratio: 4 / 3; max-height: 240px; background: #e8ece8; overflow: hidden;
+    }
+    .rec-cover-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rec-cover-hero.is-empty { min-height: 120px; display: grid; place-items: center; color: #9ca3af; font-size: 0.78rem; }
     .map-expand {
       position: absolute; top: 0.55rem; right: 0.55rem; z-index: 500;
       width: 34px; height: 34px; border: none; border-radius: 8px; background: #fff;
@@ -91,9 +96,10 @@
           <button type="button" class="ib" id="btnShare" aria-label="Share">↗</button>
         </div>
         <div class="phone-body">
-          <div class="map-wrap">
-            <div id="detailMap"></div>
-            <button type="button" class="map-expand" id="btnExpandMap">⛶</button>
+          <div class="rec-cover-hero" id="recCoverHero"></div>
+          <div class="photos-block" style="padding-top:0.65rem">
+            <div class="photo-strip" id="photoGrid"></div>
+            <p id="photoEmpty" style="display:none;color:var(--text-muted);font-size:0.78rem;margin:0.35rem 0 0"></p>
           </div>
           <div class="rec-card">
             <div class="rec-user-row">
@@ -109,10 +115,12 @@
               <a class="rec-group-btn" id="recGroupBtn" href="group-detail.html"><span id="recGroupLbl">Group</span> ›</a>
             </div>
           </div>
-          <div class="photos-block">
-            <h2 id="photosHeading">Photos</h2>
-            <div class="photo-strip" id="photoGrid"></div>
-            <p id="photoEmpty" style="display:none;color:var(--text-muted);font-size:0.78rem;margin:0.35rem 0 0"></p>
+          <div class="photos-block" style="padding-top:0">
+            <h2 id="photosHeading">Map</h2>
+            <div class="map-wrap" style="border-radius:12px;overflow:hidden">
+              <div id="detailMap"></div>
+              <button type="button" class="map-expand" id="btnExpandMap">⛶</button>
+            </div>
           </div>
           <div class="photos-block record-footprint" style="padding-top:0">
             <h2 id="lblFootprint"></h2>
@@ -149,7 +157,7 @@
       b.addEventListener("click", () => { TW.setLang(b.dataset.lang); location.reload(); });
     });
     document.getElementById("backWeb").textContent = "‹ " + t("nav_explore");
-    document.getElementById("photosHeading").textContent = t("rec_photos");
+    document.getElementById("photosHeading").textContent = t("rec_map");
     document.getElementById("lblFootprint").textContent = t("footprint_on_record");
     document.getElementById("lblFootprintSub").textContent = t("footprint_on_record_sub");
     document.getElementById("recGroupLbl").textContent = t("rec_view_group_hike");
@@ -202,11 +210,18 @@
           : rec.image
             ? [rec.image]
             : [];
+      const coverHero = document.getElementById("recCoverHero");
       if (photos.length) {
-        document.getElementById("photoGrid").innerHTML = photos.map((p) =>
-          `<img src="${TW.recordPhotoSrc(p)}" alt="" loading="lazy" onerror="this.remove()" />`
-        ).join("");
+        const src0 = TW.recordPhotoSrc ? TW.recordPhotoSrc(photos[0]) : photos[0];
+        coverHero.innerHTML = `<img src="${src0}" alt="" />`;
+        if (photos.length > 1) {
+          document.getElementById("photoGrid").innerHTML = photos.slice(1).map((p) =>
+            `<img src="${TW.recordPhotoSrc(p)}" alt="" loading="lazy" onerror="this.remove()" />`
+          ).join("");
+        }
       } else {
+        coverHero.classList.add("is-empty");
+        coverHero.textContent = t("rec_no_photos");
         document.getElementById("photoEmpty").style.display = "block";
       }
 

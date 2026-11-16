@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plan share — TrailWatch HK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261116a" />
+</head>
+<body>
+  <div id="app-header"></div>
+  <main class="page">
+    <div class="container route-share plan-share">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="explore.html" data-i18n="explore_view_editors"></a>
+        <span>›</span>
+        <span id="crumbTitle"></span>
+      </nav>
+      <h1 class="page-title" id="psTitle"></h1>
+      <div class="route-share-byline">
+        <strong id="psAuthor">TrailWatch</strong>
+        <span id="psDate"></span>
+      </div>
+      <div id="psMap" class="route-share-map"></div>
+      <p class="route-share-story" id="psDesc" hidden></p>
+      <p class="route-share-itinerary" id="psItinerary" hidden></p>
+      <ul class="plan-share-facts" id="psFacts" hidden></ul>
+      <section class="route-share-block plan-share-transport" id="psTransport" hidden>
+        <h2 id="lblTransport"></h2>
+        <div class="plan-share-transport-grid" id="psTransportBody"></div>
+      </section>
+      <section class="route-share-block" id="psNotesBlock" hidden>
+        <h2 id="lblNotes"></h2>
+        <p class="route-share-story" id="psNotes"></p>
+      </section>
+      <div id="psExtra"></div>
+      <section class="route-share-block" id="psStatsBlock" hidden>
+        <h2 id="lblPlanData"></h2>
+        <div class="route-share-stats" id="planStats"></div>
+      </section>
+      <section class="route-share-block" id="psElevBlock" hidden>
+        <h2 id="lblElev"></h2>
+        <div id="elevChart"></div>
+      </section>
+      <section class="route-share-block" id="psPhotosBlock" hidden>
+        <h2 id="lblPhotos"></h2>
+        <div class="rec-photo-grid" id="photoGrid"></div>
+      </section>
+    </div>
+  </main>
+  <div id="app-footer"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/i18n.js?v=20261116a"></script>
+  <script src="js/data.js?v=20261116a"></script>
+  <script src="js/live-routes.js?v=20261116a"></script>
+  <script src="js/cms-store.js?v=20261116a"></script>
+  <script src="js/app.js?v=20261116a"></script>
+  <script>
+    document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
+    initShell("explore");
+    const t = TW.t;
+    const zh = TW.getLang() === "zh";
+
+    document.getElementById("lblPlanData").textContent = t("rec_planned_data");
+    document.getElementById("lblElev").textContent = t("rec_elev_stat");
+    document.getElementById("lblPhotos").textContent = t("rec_photos");
+    document.getElementById("lblTransport").textContent = t("plan_share_transport");
+    document.getElementById("lblNotes").textContent = t("plan_share_notes");
+
+    function pick(obj, key) {
+      if (!obj) return "";
+      if (zh && obj[key + "Zh"]) return obj[key + "Zh"];
+      return obj[key] || obj[key + "Zh"] || "";
+    }
+
+    function show(el, on) {
+      if (!el) return;
+      el.hidden = !on;
+    }
+
+    const id = new URLSearchParams(location.search).get("id") || "ps_286219";
+    let r = typeof TW.getPlanShare === "function" ? TW.getPlanShare(id) : null;
+    if (!r && typeof CMS !== "undefined" && CMS.getPlanShares) {
+      const all = CMS.getPlanShares().filter((p) => p && p.published !== false);
+      r = all.find((p) => p.id === id) || all[0] || null;
+    }
+    if (!r) {
+      location.href = "explore.html";
+    } else {
+      const title = pick(r, "title") || r.title || "Plan share";
+      document.title = title + " — TrailWatch HK";
+      document.getElementById("psTitle").textContent = title;
+      document.getElementById("crumbTitle").textContent = title;
+      const author = r.author || "TrailWatch";
+      const official = r.official !== false;
+      document.getElementById("psAuthor").textContent = official
+        ? t("badge_official") + " · " + author
+        : author;
+      document.getElementById("psDate").textContent = r.date || "";
+
+      const desc = pick(r, "desc");
+      const descEl = document.getElementById("psDesc");
+      if (desc) {
+        descEl.textContent = desc;
+        show(descEl, true);
+      }
+
+      const it = pick(r, "itinerary");
+      const itEl = document.getElementById("psItinerary");
+      if (it) {
+        itEl.textContent = t("rec_itinerary") + "：" + it;
+        show(itEl, true);
+      }
+
+      const facts = [];
+      if (r.distanceKm != null && r.distanceKm !== "") {
+        facts.push(
+          "<li><strong>" +
+            t("plan_share_distance") +
+            "</strong> " +
+            t("plan_share_approx") +
+            " " +
+            Number(r.distanceKm).toFixed(1) +
+            " km</li>"
+        );
+      }
+      const durText = pick(r, "duration") || r.durationClock;
+      if (durText) {
+        facts.push(
+          "<li><strong>" + t("plan_share_duration") + "</strong> " + TW.escapeHtml(durText) + "</li>"
+        );
+      }
+      const diffNote = pick(r, "difficultyNote");
+      if (diffNote || r.difficulty != null) {
+        facts.push(
+          "<li><strong>" +
+            t("plan_share_difficulty") +
+            "</strong> " +
+            TW.escapeHtml(diffNote || String(r.difficulty)) +
+            "</li>"
+        );
+      }
+      const factsEl = document.getElementById("psFacts");
+      if (facts.length) {
+        factsEl.innerHTML = facts.join("");
+        show(factsEl, true);
+      }
+
+      const startName = pick(r, "transportStartName");
+      const startHow = pick(r, "transportStart");
+      const endName = pick(r, "transportEndName");
+      const endHow = pick(r, "transportEnd");
+      const hasTransport = startName || startHow || endName || endHow || r.transportStartMaps || r.transportEndMaps;
+      if (hasTransport) {
+        const mapsLbl = t("plan_share_maps");
+        const mapsLink = (url) =>
+          url
+            ? ` <a class="plan-share-maps" href="${TW.escapeHtml(url)}" target="_blank" rel="noopener">${mapsLbl}</a>`
+            : "";
+        let html = "";
+        if (startName || startHow || r.transportStartMaps) {
+          html +=
+            `<div><h3>[ ${t("plan_share_start")} ] ${TW.escapeHtml(startName || "")}${mapsLink(
+              r.transportStartMaps
+            )}</h3>` +
+            `<p>${TW.escapeHtml(startHow || "")}</p></div>`;
+        }
+        if (endName || endHow || r.transportEndMaps) {
+          html +=
+            `<div><h3>[ ${t("plan_share_end")} ] ${TW.escapeHtml(endName || "")}${mapsLink(
+              r.transportEndMaps
+            )}</h3>` +
+            `<p>${TW.escapeHtml(endHow || "")}</p></div>`;
+        }
+        document.getElementById("psTransportBody").innerHTML = html;
+        show(document.getElementById("psTransport"), true);
+      }
+
+      const notes = pick(r, "notes");
+      if (notes) {
+        document.getElementById("psNotes").textContent = notes;
+        show(document.getElementById("psNotesBlock"), true);
+      }
+
+      const extras = (r.extraSections || []).filter((x) => x && (x.label || x.labelZh || x.body || x.bodyZh));
+      document.getElementById("psExtra").innerHTML = extras
+        .map((ex) => {
+          const label = pick(ex, "label");
+          const body = pick(ex, "body");
+          if (!label && !body) return "";
+          return (
+            `<section class="route-share-block"><h2>${TW.escapeHtml(label || "")}</h2>` +
+            `<p class="route-share-story">${TW.escapeHtml(body || "")}</p></section>`
+          );
+        })
+        .join("");
+
+      const dist =
+        r.distanceKm != null ? Number(r.distanceKm).toFixed(2) : r.distance != null ? r.distance : null;
+      const dur = r.durationClock || pick(r, "duration") || null;
+      const elev = r.elevChange != null ? r.elevChange : null;
+      const statBits = [];
+      if (dur != null) statBits.push([dur, t("rec_duration_lbl")]);
+      if (dist != null) statBits.push([dist, t("rec_distance_km")]);
+      if (elev != null) statBits.push([elev, t("rec_elev_changes")]);
+      if (statBits.length) {
+        document.getElementById("planStats").innerHTML = statBits
+          .map((s) => `<div><strong>${TW.escapeHtml(String(s[0]))}</strong><span>${s[1]}</span></div>`)
+          .join("");
+        show(document.getElementById("psStatsBlock"), true);
+      }
+
+      if (r.elevMax != null || r.elevMin != null || (r.elevProfile && r.elevProfile.length)) {
+        document.getElementById("elevChart").innerHTML = TW.elevChartHtml({
+          elevMax: r.elevMax,
+          elevMin: r.elevMin,
+          elevProfile: r.elevProfile,
+          showPace: false,
+        });
+        show(document.getElementById("psElevBlock"), true);
+      }
+
+      const photos = r.photos && r.photos.length ? r.photos : r.image ? [r.image] : [];
+      if (photos.length) {
+        document.getElementById("photoGrid").innerHTML = photos
+          .map((p) => `<img src="${TW.escapeHtml(p)}" alt="" loading="lazy" />`)
+          .join("");
+        show(document.getElementById("psPhotosBlock"), true);
+      }
+
+      const path = (r.path && r.path.length ? r.path : [[22.5065, 114.237]]).map((p) => [
+        Number(p[0]),
+        Number(p[1]),
+      ]);
+      const map = L.map("psMap").setView(path[0], 13);
+      TW.addMapTiles(map);
+      if (path.length > 1) {
+        const line = L.polyline(path, { color: "#2563eb", weight: 5 }).addTo(map);
+        map.fitBounds(line.getBounds().pad(0.15));
+        if (typeof TW.addRouteEndpoints === "function") TW.addRouteEndpoints(map, path);
+      } else if (path.length === 1) {
+        L.marker(path[0]).addTo(map);
+      }
+    }
+  </script>
+</body>
+</html>

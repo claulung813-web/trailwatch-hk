@@ -6,30 +6,102 @@
   <title>CMS — Community feed</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/cms.css" />
+  <style>
+    .feed-pin-board {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .feed-pin-board li {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+      cursor: grab;
+      user-select: none;
+    }
+    .feed-pin-board li.dragging { opacity: 0.45; }
+    .feed-pin-board li.drag-over { border-color: #166534; background: #ecfdf3; }
+    .feed-pin-handle {
+      color: #9ca3af;
+      font-size: 0.95rem;
+      letter-spacing: -0.08em;
+    }
+    .feed-pin-board .meta { flex: 1; min-width: 0; }
+    .feed-pin-board .meta strong { display: block; font-size: 0.88rem; }
+    .feed-pin-board .meta span { font-size: 0.75rem; color: #6b7280; }
+  </style>
 </head>
 <body class="cms-body">
   <div id="cmsShell">
     <h1>Community feed</h1>
-    <p class="sub">Add staff posts, pin any post to the top of the public feed, or remove CMS posts. Pinned posts appear first on the website.</p>
+    <p class="sub">Staff announcements publish as <strong>TrailWatch</strong> with the brand logo and an <strong>Announcement</strong> tag. Drag pinned posts to set front-end order. Hide community posts with a reason — the author gets a notification.</p>
+
+    <div class="cms-card" style="margin-bottom:1rem">
+      <h3 style="margin-top:0">Pinned sequence (front-end order)</h3>
+      <p class="cms-muted" style="font-size:0.85rem;margin:0 0 0.65rem">Drag to reorder. Top of this list appears first among pinned posts on the website.</p>
+      <ol class="feed-pin-board" id="pinBoard"></ol>
+      <p class="cms-muted" id="pinEmpty" hidden style="font-size:0.85rem;margin:0.5rem 0 0">No pinned posts yet — pin a staff or catalog post below.</p>
+    </div>
 
     <div class="cms-row">
       <div class="cms-card" style="flex:1">
-        <h3 style="margin-top:0">Add / edit staff post</h3>
+        <h3 style="margin-top:0" id="formTitle">Add / edit staff post</h3>
         <form class="cms-form" id="form">
           <input type="hidden" id="editId" />
+          <label>Post type</label>
+          <select id="kind">
+            <option value="announcement">Staff announcement</option>
+            <option value="native_ad">Native ad (sponsor)</option>
+          </select>
+          <div id="adFields" hidden>
+            <label>Sponsor name (EN)</label>
+            <input id="sponsor" placeholder="Patagonia, Mont-bell…" />
+            <label>Sponsor name (繁)</label>
+            <input id="sponsorZh" placeholder="Optional" />
+            <label>Sponsor logo URL</label>
+            <input id="sponsorLogo" placeholder="https://… or assets/…" />
+            <label>CTA button label (EN)</label>
+            <input id="ctaLabel" placeholder="Shop / Learn more" />
+            <label>CTA button label (繁)</label>
+            <input id="ctaLabelZh" />
+            <label>CTA link</label>
+            <input id="ctaHref" placeholder="https://…" />
+          </div>
           <label>Title</label><input id="title" required />
+          <label>Title (繁)</label><input id="titleZh" />
           <label>Blurb</label><input id="blurb" />
-          <label>Graphic URL</label><input id="graphic" />
+          <label>Blurb (繁)</label><input id="blurbZh" />
+          <label>Graphic / creative URL</label><input id="graphic" />
           <label>Detailed text</label><textarea id="body" rows="4"></textarea>
+          <label>Detailed text (繁)</label><textarea id="bodyZh" rows="3"></textarea>
           <label class="cms-checks"><input type="checkbox" id="pinned" /> Pin to top</label>
           <div class="cms-toolbar">
-            <button type="submit" class="cms-btn cms-btn-primary">Save post</button>
+            <button type="submit" class="cms-btn cms-btn-primary" id="btnPublish">Save &amp; publish</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnDraft">Save as draft</button>
             <button type="button" class="cms-btn cms-btn-secondary" id="btnReset">Clear</button>
           </div>
         </form>
       </div>
       <div class="cms-card" style="flex:1.4">
-        <h3 style="margin-top:0">Staff posts (CMS)</h3>
+        <h3 style="margin-top:0">Staff posts</h3>
+        <div class="cms-toolbar" style="margin-bottom:0.5rem;flex-wrap:wrap;gap:0.45rem">
+          <select id="listFilter">
+            <option value="all">All types</option>
+            <option value="announcement">Announcements</option>
+            <option value="native_ad">Native ads</option>
+            <option value="draft">Drafts only</option>
+            <option value="published">Published only</option>
+          </select>
+          <input id="listSearch" type="search" placeholder="Search title…" style="max-width:180px" />
+          <label style="font-size:0.85rem">From <input type="date" id="listFrom" /></label>
+          <label style="font-size:0.85rem">To <input type="date" id="listTo" /></label>
+        </div>
         <table class="cms-table">
           <thead><tr><th>When</th><th>Post</th><th>Flags</th><th></th></tr></thead>
           <tbody id="list"></tbody>
@@ -38,10 +110,32 @@
     </div>
 
     <div class="cms-card" style="margin-top:1rem">
-      <h3 style="margin-top:0">Catalog &amp; community posts — pin</h3>
-      <p class="cms-muted" style="font-size:0.85rem;margin-top:0">Toggle pin on seeded / community feed items. Official TrailWatch posts show the TW logo on the website.</p>
+      <h3 style="margin-top:0">Catalog &amp; community posts</h3>
+      <p class="cms-muted" style="font-size:0.85rem;margin-top:0">Add a community-style post, pin for the homepage feed, or hide with a reason — the author is notified: “your post has been removed because …”.</p>
+
+      <form class="cms-form" id="communityForm" style="margin-bottom:1rem;padding:0.85rem;background:#f8faf9;border:1px solid #d1e7dd;border-radius:12px">
+        <h3 style="margin:0 0 0.65rem;font-size:0.95rem">Add community post</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+          <div><label>Author name</label><input id="cUser" required placeholder="Alex Wong" /></div>
+          <div><label>Date</label><input id="cDate" type="date" /></div>
+        </div>
+        <label>Title</label><input id="cTitle" required />
+        <label>Body</label><textarea id="cBody" rows="2"></textarea>
+        <label>Image URL <span class="cms-muted">(optional)</span></label><input id="cImage" placeholder="https://…" />
+        <label>Tag</label>
+        <select id="cTag">
+          <option value="Story">Story</option>
+          <option value="Record">Record</option>
+          <option value="Route">Route</option>
+          <option value="Community">Community</option>
+        </select>
+        <div class="cms-toolbar" style="margin-top:0.65rem">
+          <button type="submit" class="cms-btn cms-btn-primary cms-btn-sm">Add to feed</button>
+        </div>
+      </form>
+
       <table class="cms-table">
-        <thead><tr><th>When</th><th>Author</th><th>Post</th><th>Pinned</th><th></th></tr></thead>
+        <thead><tr><th>When</th><th>Author</th><th>Post</th><th>Status</th><th></th></tr></thead>
         <tbody id="catalog"></tbody>
       </table>
     </div>
@@ -49,135 +143,473 @@
   <script src="../js/data.js"></script>
   <script src="../js/live-routes.js"></script>
   <script src="../js/cms-store.js"></script>
+  <script src="../js/app.js"></script>
   <script src="js/cms-ui.js"></script>
   <script>
     cmsInitShell("feed");
 
     function feedKey(p) {
+      if (typeof TW !== "undefined" && TW.feedPostKey) return TW.feedPostKey(p);
       if (p && p.id) return String(p.id);
       return ["fp", (p && p.user) || "", (p && p.dateISO) || "", (p && (p.title || p.body)) || ""].join("_").slice(0, 90);
     }
+
+    function isAdPost(p) {
+      return p && (p.kind === "native_ad" || p.kind === "ad" || p.type === "native_ad");
+    }
+
+    function isDraft(p) {
+      return !!(p && (p.draft === true || p.status === "draft"));
+    }
+
+    function syncKindUi() {
+      const ad = document.getElementById("kind").value === "native_ad";
+      document.getElementById("adFields").hidden = !ad;
+      document.getElementById("formTitle").textContent = ad ? "Add / edit native ad" : "Add / edit staff post";
+    }
+    document.getElementById("kind").addEventListener("change", syncKindUi);
 
     function isPinnedEffective(p) {
       const id = feedKey(p);
       const s = CMS.getStore();
       if ((s.feedUnpinIds || []).indexOf(id) >= 0) return false;
       if ((s.feedPinIds || []).indexOf(id) >= 0) return true;
+      if ((s.feedPinOrder || []).indexOf(id) >= 0) return true;
       return !!p.pinned;
     }
 
-    function toggleCatalogPin(id, currentlyPinned) {
+    function setPinned(id, pinned, alsoCmsPost) {
       const s = CMS.getStore();
       let pins = (s.feedPinIds || []).slice();
       let unpins = (s.feedUnpinIds || []).slice();
-      if (currentlyPinned) {
-        pins = pins.filter((x) => x !== id);
-        if (unpins.indexOf(id) < 0) unpins.push(id);
-      } else {
+      if (pinned) {
         unpins = unpins.filter((x) => x !== id);
         if (pins.indexOf(id) < 0) pins.push(id);
+      } else {
+        pins = pins.filter((x) => x !== id);
+        if (unpins.indexOf(id) < 0) unpins.push(id);
       }
       s.feedPinIds = pins;
       s.feedUnpinIds = unpins;
+      if (alsoCmsPost) {
+        s.feedPosts = (s.feedPosts || []).map((p) =>
+          p.id === id ? Object.assign({}, p, { pinned: !!pinned }) : p
+        );
+        s.communityFeedPosts = (s.communityFeedPosts || []).map((p) =>
+          p.id === id ? Object.assign({}, p, { pinned: !!pinned }) : p
+        );
+      }
       CMS.setStore(s);
-      render();
-      cmsToast(currentlyPinned ? "Unpinned" : "Pinned to top of feed");
+      CMS.ensureFeedPinOrderEntry(id, pinned);
     }
 
-    function render() {
-      const list = (CMS.getStore().feedPosts || []).slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-      document.getElementById("list").innerHTML = list.map((p) => `
-        <tr style="${p.removed ? "opacity:.5" : ""}">
-          <td class="cms-muted">${cmsEsc((p.createdAt || "").slice(0, 16).replace("T", " "))}</td>
-          <td><strong>${cmsEsc(p.title)}</strong><br/><span class="cms-muted">${cmsEsc(p.blurb || "")}</span></td>
-          <td>
-            ${p.pinned ? '<span class="cms-badge pub">Pinned</span> ' : ""}
-            ${p.removed ? '<span class="cms-badge draft">Removed</span>' : ""}
-            ${p.source === "user" ? '<span class="cms-muted">user</span>' : '<span class="cms-muted">cms</span>'}
-          </td>
-          <td>
-            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-pin="${cmsEsc(p.id)}">${p.pinned ? "Unpin" : "Pin"}</button>
-            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(p.id)}">Edit</button>
-            ${cmsPreviewBtn("feed", p.id, "View website")}
-            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-rm="${cmsEsc(p.id)}">${p.removed ? "Restore" : "Remove"}</button>
-          </td>
-        </tr>`).join("") || '<tr><td colspan="4">No staff posts yet</td></tr>';
+    function postTitle(p) {
+      return (p && (p.title || p.blurb || p.body || p.id)) || "Untitled";
+    }
 
-      document.querySelectorAll("[data-pin]").forEach((b) => b.addEventListener("click", () => {
-        const s = CMS.getStore();
-        s.feedPosts = (s.feedPosts || []).map((p) => p.id === b.dataset.pin ? Object.assign({}, p, { pinned: !p.pinned }) : p);
-        CMS.setStore(s);
-        render();
-      }));
-      document.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => {
-        const s = CMS.getStore();
-        s.feedPosts = (s.feedPosts || []).map((p) => p.id === b.dataset.rm ? Object.assign({}, p, { removed: !p.removed }) : p);
-        CMS.setStore(s);
-        render();
-      }));
-      document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => {
-        const p = (CMS.getStore().feedPosts || []).find((x) => x.id === b.dataset.edit);
-        if (!p) return;
-        document.getElementById("editId").value = p.id;
-        document.getElementById("title").value = p.title || "";
-        document.getElementById("blurb").value = p.blurb || "";
-        document.getElementById("graphic").value = p.graphic || "";
-        document.getElementById("body").value = p.body || "";
-        document.getElementById("pinned").checked = !!p.pinned;
-      }));
-
-      const catalog = (TW.feed || []).slice().sort((a, b) => String(b.dateISO || "").localeCompare(String(a.dateISO || "")));
-      document.getElementById("catalog").innerHTML = catalog.map((p) => {
+    function allPinnedCandidates() {
+      const s = CMS.getStore();
+      const map = {};
+      (s.feedPosts || []).forEach((p) => {
+        if (!p || p.removed || isDraft(p)) return;
         const id = feedKey(p);
-        const pinned = isPinnedEffective(p);
-        const title = p.title || p.body || id;
-        return `<tr>
-          <td class="cms-muted">${cmsEsc(p.dateISO || "—")}</td>
-          <td>${cmsEsc(p.user || "—")}</td>
-          <td><strong>${cmsEsc(String(title).slice(0, 80))}</strong><br/><span class="cms-muted">${cmsEsc(p.tag || p.type || "")}</span></td>
-          <td>${pinned ? '<span class="cms-badge pub">Pinned</span>' : "—"}</td>
-          <td>
-            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-cat-pin="${cmsEsc(id)}" data-on="${pinned ? "1" : "0"}">${pinned ? "Unpin" : "Pin"}</button>
-            ${cmsPreviewBtn("feed", id, "View website")}
-          </td>
-        </tr>`;
-      }).join("") || '<tr><td colspan="5">No catalog posts</td></tr>';
-
-      document.querySelectorAll("[data-cat-pin]").forEach((b) => b.addEventListener("click", () => {
-        toggleCatalogPin(b.dataset.catPin, b.dataset.on === "1");
-      }));
+        if (isPinnedEffective(p)) map[id] = { id, title: postTitle(p), source: "staff", user: p.user || "TrailWatch" };
+      });
+      (s.communityFeedPosts || []).forEach((p) => {
+        if (!p || p.removed) return;
+        const id = feedKey(p);
+        if (isPinnedEffective(p)) map[id] = { id, title: postTitle(p), source: "community", user: p.user || "—" };
+      });
+      (TW.feed || []).forEach((p) => {
+        const id = feedKey(p);
+        if (CMS.isFeedPostHidden && CMS.isFeedPostHidden(id)) return;
+        if (isPinnedEffective(p)) map[id] = { id, title: postTitle(p), source: "catalog", user: p.user || "—" };
+      });
+      (typeof TW.getUserFeedPosts === "function" ? TW.getUserFeedPosts() : []).forEach((p) => {
+        const id = feedKey(p);
+        if (CMS.isFeedPostHidden && CMS.isFeedPostHidden(id)) return;
+        if (isPinnedEffective(p)) map[id] = { id, title: postTitle(p), source: "user", user: p.user || "—" };
+      });
+      return map;
     }
 
-    document.getElementById("btnReset").addEventListener("click", () => {
+    function syncPinOrderWithPinned() {
+      const map = allPinnedCandidates();
+      let order = CMS.getFeedPinOrder().filter((id) => !!map[id]);
+      Object.keys(map).forEach((id) => {
+        if (order.indexOf(id) < 0) order.push(id);
+      });
+      CMS.setFeedPinOrder(order);
+      return order.map((id) => map[id]).filter(Boolean);
+    }
+
+    let dragId = null;
+
+    function renderPinBoard() {
+      const items = syncPinOrderWithPinned();
+      const board = document.getElementById("pinBoard");
+      const empty = document.getElementById("pinEmpty");
+      empty.hidden = items.length > 0;
+      board.innerHTML = items
+        .map(
+          (it, idx) => `<li draggable="true" data-pin-id="${cmsEsc(it.id)}">
+            <span class="feed-pin-handle" aria-hidden="true">⋮⋮</span>
+            <div class="meta">
+              <strong>${idx + 1}. ${cmsEsc(it.title)}</strong>
+              <span>${cmsEsc(it.user)} · ${cmsEsc(it.source)}</span>
+            </div>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-unpin="${cmsEsc(it.id)}">Unpin</button>
+          </li>`
+        )
+        .join("");
+
+      board.querySelectorAll("[data-unpin]").forEach((b) =>
+        b.addEventListener("click", () => {
+          setPinned(b.dataset.unpin, false, true);
+          render();
+          cmsToast("Unpinned");
+        })
+      );
+
+      board.querySelectorAll("li[data-pin-id]").forEach((li) => {
+        li.addEventListener("dragstart", () => {
+          dragId = li.dataset.pinId;
+          li.classList.add("dragging");
+        });
+        li.addEventListener("dragend", () => {
+          dragId = null;
+          li.classList.remove("dragging");
+          board.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+        });
+        li.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          li.classList.add("drag-over");
+        });
+        li.addEventListener("dragleave", () => li.classList.remove("drag-over"));
+        li.addEventListener("drop", (e) => {
+          e.preventDefault();
+          li.classList.remove("drag-over");
+          const target = li.dataset.pinId;
+          if (!dragId || dragId === target) return;
+          let order = CMS.getFeedPinOrder().slice();
+          const from = order.indexOf(dragId);
+          const to = order.indexOf(target);
+          if (from < 0 || to < 0) return;
+          order.splice(from, 1);
+          order.splice(to, 0, dragId);
+          CMS.setFeedPinOrder(order);
+          renderPinBoard();
+          cmsToast("Pin order saved");
+        });
+      });
+    }
+
+    function resetForm() {
       document.getElementById("form").reset();
       document.getElementById("editId").value = "";
-    });
-    document.getElementById("form").addEventListener("submit", (e) => {
-      e.preventDefault();
+      document.getElementById("kind").value = "announcement";
+      syncKindUi();
+    }
+
+    function fillForm(p) {
+      document.getElementById("editId").value = p.id;
+      document.getElementById("kind").value = isAdPost(p) ? "native_ad" : "announcement";
+      document.getElementById("sponsor").value = p.sponsor || "";
+      document.getElementById("sponsorZh").value = p.sponsorZh || "";
+      document.getElementById("sponsorLogo").value = p.sponsorLogo || "";
+      document.getElementById("ctaLabel").value = p.ctaLabel || "";
+      document.getElementById("ctaLabelZh").value = p.ctaLabelZh || "";
+      document.getElementById("ctaHref").value = p.ctaHref || "";
+      document.getElementById("title").value = p.title || "";
+      document.getElementById("titleZh").value = p.titleZh || "";
+      document.getElementById("blurb").value = p.blurb || "";
+      document.getElementById("blurbZh").value = p.blurbZh || "";
+      document.getElementById("graphic").value = p.graphic || "";
+      document.getElementById("body").value = p.body || "";
+      document.getElementById("bodyZh").value = p.bodyZh || "";
+      document.getElementById("pinned").checked = !!p.pinned;
+      syncKindUi();
+    }
+
+    function parseDay(isoLike) {
+      if (!isoLike) return null;
+      const d = new Date(isoLike);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function saveStaffPost(asDraft) {
       const s = CMS.getStore();
       const id = document.getElementById("editId").value || uid("feed");
       const existing = (s.feedPosts || []).find((x) => x.id === id);
+      const kind = document.getElementById("kind").value === "native_ad" ? "native_ad" : "announcement";
+      if (kind === "native_ad" && !document.getElementById("sponsor").value.trim()) {
+        return cmsToast("Enter a sponsor name");
+      }
+      if (!document.getElementById("title").value.trim()) {
+        return cmsToast("Title is required");
+      }
+      const pinned = document.getElementById("pinned").checked;
       const entry = {
         id,
+        kind,
+        sponsor: document.getElementById("sponsor").value.trim(),
+        sponsorZh: document.getElementById("sponsorZh").value.trim(),
+        sponsorLogo: document.getElementById("sponsorLogo").value.trim(),
+        ctaLabel: document.getElementById("ctaLabel").value.trim(),
+        ctaLabelZh: document.getElementById("ctaLabelZh").value.trim(),
+        ctaHref: document.getElementById("ctaHref").value.trim(),
         title: document.getElementById("title").value.trim(),
+        titleZh: document.getElementById("titleZh").value.trim(),
         blurb: document.getElementById("blurb").value.trim(),
+        blurbZh: document.getElementById("blurbZh").value.trim(),
         graphic: document.getElementById("graphic").value.trim(),
         body: document.getElementById("body").value.trim(),
-        pinned: document.getElementById("pinned").checked,
+        bodyZh: document.getElementById("bodyZh").value.trim(),
+        pinned: pinned,
+        draft: !!asDraft,
+        status: asDraft ? "draft" : "published",
         removed: existing ? !!existing.removed : false,
         createdAt: existing ? existing.createdAt : new Date().toISOString(),
         source: "cms",
       };
+      if (kind === "announcement") {
+        entry.user = "TrailWatch";
+        entry.tag = "Announcement";
+        entry.tagZh = "公告";
+        entry.channel = "official";
+        entry.official = true;
+        entry.avatar = "assets/brand/icon.svg";
+        entry.type = "announcement";
+      }
       const list = (s.feedPosts || []).slice();
       const i = list.findIndex((x) => x.id === id);
-      if (i >= 0) list[i] = entry; else list.unshift(entry);
+      if (i >= 0) list[i] = entry;
+      else list.unshift(entry);
       s.feedPosts = list;
       CMS.setStore(s);
-      cmsToast("Feed post saved");
-      document.getElementById("form").reset();
-      document.getElementById("editId").value = "";
+      if (!asDraft && pinned) setPinned(id, true, true);
+      else if (!pinned) CMS.ensureFeedPinOrderEntry(id, false);
+      else if (asDraft) CMS.ensureFeedPinOrderEntry(id, false);
+      cmsToast(asDraft ? "Draft saved" : kind === "native_ad" ? "Native ad published" : "Post published");
+      resetForm();
       render();
+    }
+
+    function catalogRows() {
+      const rows = [];
+      (CMS.getStore().communityFeedPosts || []).forEach((p) => {
+        rows.push(Object.assign({}, p, { _origin: "community" }));
+      });
+      (TW.feed || []).forEach((p) => {
+        rows.push(Object.assign({}, p, { _origin: "catalog" }));
+      });
+      (typeof TW.getUserFeedPosts === "function" ? TW.getUserFeedPosts() : []).forEach((p) => {
+        rows.push(Object.assign({}, p, { _origin: "user" }));
+      });
+      return rows.sort((a, b) => String(b.dateISO || b.createdAt || "").localeCompare(String(a.dateISO || a.createdAt || "")));
+    }
+
+    function renderStaffList() {
+      const filter = document.getElementById("listFilter").value;
+      const q = document.getElementById("listSearch").value.trim().toLowerCase();
+      const fromVal = document.getElementById("listFrom").value;
+      const toVal = document.getElementById("listTo").value;
+      const from = fromVal ? new Date(fromVal + "T00:00:00") : null;
+      const to = toVal ? new Date(toVal + "T23:59:59") : null;
+
+      const list = (CMS.getStore().feedPosts || [])
+        .slice()
+        .filter((p) => {
+          if (filter === "native_ad") return isAdPost(p);
+          if (filter === "announcement") return !isAdPost(p);
+          if (filter === "draft") return isDraft(p);
+          if (filter === "published") return !isDraft(p) && !p.removed;
+          return true;
+        })
+        .filter((p) => !q || String(p.title || "").toLowerCase().indexOf(q) >= 0 || String(p.titleZh || "").toLowerCase().indexOf(q) >= 0)
+        .filter((p) => {
+          if (!from && !to) return true;
+          const d = parseDay(p.createdAt || p.dateISO);
+          if (!d) return true;
+          if (from && d < from) return false;
+          if (to && d > to) return false;
+          return true;
+        })
+        .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+      document.getElementById("list").innerHTML =
+        list
+          .map((p) => {
+            const draft = isDraft(p);
+            return `
+        <tr style="${p.removed || draft ? "opacity:.7" : ""}">
+          <td class="cms-muted">${cmsEsc((p.createdAt || "").slice(0, 16).replace("T", " "))}</td>
+          <td>
+            <strong>${cmsEsc(p.title)}</strong><br/>
+            <span class="cms-muted">${isAdPost(p) ? cmsEsc(p.sponsor || "Sponsor") + " · " : ""}${cmsEsc(p.blurb || "")}</span>
+          </td>
+          <td>
+            ${isAdPost(p) ? '<span class="cms-badge gov">Native ad</span> ' : '<span class="cms-badge pub">Announcement</span> '}
+            ${draft ? '<span class="cms-badge draft">Draft</span> ' : '<span class="cms-badge pub">Live</span> '}
+            ${p.pinned ? '<span class="cms-badge pub">Pinned</span> ' : ""}
+            ${p.removed ? '<span class="cms-badge draft">Removed</span>' : ""}
+          </td>
+          <td>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-pin="${cmsEsc(p.id)}">${p.pinned ? "Unpin" : "Pin"}</button>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(p.id)}">Edit</button>
+            ${draft ? "" : cmsPreviewBtn("feed", p.id, "View website")}
+            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-cms-no-confirm="1" data-rm="${cmsEsc(p.id)}">${p.removed ? "Restore" : "Remove"}</button>
+          </td>
+        </tr>`;
+          })
+          .join("") || '<tr><td colspan="4">No posts match</td></tr>';
+
+      document.querySelectorAll("[data-pin]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const p = (CMS.getStore().feedPosts || []).find((x) => x.id === b.dataset.pin);
+          const next = !(p && p.pinned);
+          setPinned(b.dataset.pin, next, true);
+          render();
+        })
+      );
+      document.querySelectorAll("[data-rm]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const s = CMS.getStore();
+          s.feedPosts = (s.feedPosts || []).map((p) =>
+            p.id === b.dataset.rm ? Object.assign({}, p, { removed: !p.removed }) : p
+          );
+          CMS.setStore(s);
+          const gone = (s.feedPosts || []).find((p) => p.id === b.dataset.rm);
+          if (gone && gone.removed) CMS.ensureFeedPinOrderEntry(b.dataset.rm, false);
+          render();
+        })
+      );
+      document.querySelectorAll("[data-edit]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const p = (CMS.getStore().feedPosts || []).find((x) => x.id === b.dataset.edit);
+          if (p) fillForm(p);
+        })
+      );
+    }
+
+    function renderCatalog() {
+      const rows = catalogRows();
+      document.getElementById("catalog").innerHTML =
+        rows
+          .map((p) => {
+            const id = feedKey(p);
+            const pinned = isPinnedEffective(p);
+            const hidden = CMS.isFeedPostHidden(id);
+            const hideMeta = CMS.getFeedHideMeta(id);
+            const title = postTitle(p);
+            return `<tr style="${hidden ? "opacity:.55" : ""}">
+          <td class="cms-muted">${cmsEsc(p.dateISO || (p.createdAt || "").slice(0, 10) || "—")}</td>
+          <td>${cmsEsc(p.user || "—")}</td>
+          <td>
+            <strong>${cmsEsc(String(title).slice(0, 80))}</strong><br/>
+            <span class="cms-muted">${cmsEsc(p.tag || p.type || p._origin || "")}${
+              hidden && hideMeta && hideMeta.reason ? " · Hidden: " + cmsEsc(hideMeta.reason) : ""
+            }</span>
+          </td>
+          <td>
+            ${pinned ? '<span class="cms-badge pub">Pinned</span> ' : ""}
+            ${hidden ? '<span class="cms-badge rej">Hidden</span>' : '<span class="cms-badge pub">Visible</span>'}
+          </td>
+          <td>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-cat-pin="${cmsEsc(id)}" data-on="${pinned ? "1" : "0"}">${pinned ? "Unpin" : "Pin"}</button>
+            ${
+              hidden
+                ? `<button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-unhide="${cmsEsc(id)}">Unhide</button>`
+                : `<button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-cms-no-confirm="1" data-hide="${cmsEsc(id)}" data-user="${cmsEsc(p.user || "")}" data-title="${cmsEsc(title)}">Hide</button>`
+            }
+            ${cmsPreviewBtn("feed", id, "View website")}
+          </td>
+        </tr>`;
+          })
+          .join("") || '<tr><td colspan="5">No catalog posts</td></tr>';
+
+      document.querySelectorAll("[data-cat-pin]").forEach((b) =>
+        b.addEventListener("click", () => {
+          setPinned(b.dataset.catPin, b.dataset.on !== "1", false);
+          render();
+          cmsToast(b.dataset.on === "1" ? "Unpinned" : "Pinned to top of feed");
+        })
+      );
+      document.querySelectorAll("[data-unhide]").forEach((b) =>
+        b.addEventListener("click", () => {
+          CMS.unhideFeedPost(b.dataset.unhide);
+          render();
+          cmsToast("Post visible again");
+        })
+      );
+      document.querySelectorAll("[data-hide]").forEach((b) =>
+        b.addEventListener("click", () => {
+          cmsConfirmDestroy({
+            title: "Hide post",
+            sub: "The author will be notified with your reason.",
+            reasonRequired: true,
+            confirmLabel: "Hide & notify",
+          }).then((res) => {
+            if (!res || !res.reason) return;
+            CMS.hideFeedPost(b.dataset.hide, {
+              reason: res.reason,
+              user: b.dataset.user || "",
+              title: b.dataset.title || "",
+            });
+            setPinned(b.dataset.hide, false, false);
+            render();
+            cmsToast("Hidden — notification sent to " + (b.dataset.user || "author"));
+          });
+        })
+      );
+    }
+
+    function render() {
+      renderStaffList();
+      renderCatalog();
+      renderPinBoard();
+    }
+
+    document.getElementById("listFilter").addEventListener("change", render);
+    document.getElementById("listSearch").addEventListener("input", render);
+    document.getElementById("listFrom").addEventListener("change", render);
+    document.getElementById("listTo").addEventListener("change", render);
+    document.getElementById("btnReset").addEventListener("click", resetForm);
+    document.getElementById("btnDraft").addEventListener("click", () => saveStaffPost(true));
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveStaffPost(false);
     });
+
+    document.getElementById("cDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("communityForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entry = {
+        id: uid("cfeed"),
+        user: document.getElementById("cUser").value.trim(),
+        title: document.getElementById("cTitle").value.trim(),
+        body: document.getElementById("cBody").value.trim(),
+        image: document.getElementById("cImage").value.trim(),
+        tag: document.getElementById("cTag").value,
+        type: document.getElementById("cTag").value.toLowerCase() === "record" ? "record" : "story",
+        dateISO: document.getElementById("cDate").value || new Date().toISOString().slice(0, 10),
+        createdAt: new Date().toISOString(),
+        channel: "friends",
+        likes: 0,
+        comments: 0,
+        pinned: false,
+        source: "cms-community",
+      };
+      if (!entry.user || !entry.title) return cmsToast("Author and title required");
+      CMS.saveCommunityFeedPost(entry);
+      document.getElementById("communityForm").reset();
+      document.getElementById("cDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("cTag").value = "Story";
+      render();
+      cmsToast("Community post added");
+    });
+
+    syncKindUi();
     render();
   </script>
 </body>

@@ -11,7 +11,7 @@
 <body class="cms-body">
   <div id="cmsShell">
     <h1>User routes</h1>
-    <p class="sub">Community GPS records (same fields as trailwatch.hk/route/…). Published routes appear under Explore → Records.</p>
+    <p class="sub">Community GPS records (same fields as trailwatch.hk/route/…). Published routes appear under Explore → Records. On the website, records open with photos first; search matches title, author, region, and GPS coords.</p>
     <div class="cms-row">
       <div class="cms-card">
         <h3 style="margin-top:0" id="formTitle">Add user route</h3>
@@ -60,6 +60,7 @@
       </div>
       <div class="cms-card">
         <h3 style="margin-top:0">Routes</h3>
+        <input type="search" id="routeSearch" class="cms-input" placeholder="Search title, author, region, GPS…" style="width:100%;margin-bottom:0.75rem" />
         <table class="cms-table">
           <thead><tr><th>Route</th><th>Hiker</th><th></th></tr></thead>
           <tbody id="list"></tbody>
@@ -125,17 +126,24 @@
       path = (r.path || []).map((p) => [p[0], p[1]]);
       redraw();
     }
+    function routeSearchHay(r) {
+      if (typeof TW.recordSearchText === "function") return TW.recordSearchText(r);
+      const parts = [r.title, r.author, r.user, r.region, r.regionZh, r.lat, r.lng];
+      if (r.path && r.path[0]) parts.push(r.path[0][0], r.path[0][1]);
+      return parts.filter(Boolean).join(" ").toLowerCase();
+    }
     function renderList() {
-      const list = CMS.getStore().userRoutes || [];
+      const q = (document.getElementById("routeSearch").value || "").trim().toLowerCase();
+      const list = (CMS.getStore().userRoutes || []).filter((r) => !q || routeSearchHay(r).indexOf(q) >= 0);
       document.getElementById("list").innerHTML = list.map((r) => `<tr>
-        <td><strong>${cmsEsc(r.title)}</strong><br/><span class="cms-muted">${cmsEsc(r.distance || r.distanceKm || "")}</span></td>
+        <td><strong>${cmsEsc(r.title)}</strong><br/><span class="cms-muted">${cmsEsc(r.distance || r.distanceKm || "")}${r.lat != null ? " · " + Number(r.lat).toFixed(4) + "," + Number(r.lng).toFixed(4) : ""}</span></td>
         <td>${cmsEsc(r.author || "")}</td>
         <td>
           <button class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(r.id)}">Edit</button>
           ${cmsPreviewBtn("userRoute", r.id, "View website")}
           <button class="cms-btn cms-btn-danger cms-btn-sm" data-del="${cmsEsc(r.id)}">Delete</button>
         </td>
-      </tr>`).join("") || '<tr><td colspan="3">No user routes yet.</td></tr>';
+      </tr>`).join("") || '<tr><td colspan="3">' + (q ? "No routes match this search." : "No user routes yet.") + "</td></tr>";
       document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => loadEdit(b.dataset.edit)));
       document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
         if (!confirm("Delete this user route?")) return;
@@ -146,6 +154,7 @@
         cmsToast("Deleted");
       }));
     }
+    document.getElementById("routeSearch").addEventListener("input", renderList);
     document.getElementById("routeForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (path.length < 2) return cmsToast("Add at least 2 map points");

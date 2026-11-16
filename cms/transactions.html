@@ -10,14 +10,19 @@
 <body class="cms-body">
   <div id="cmsShell">
     <h1>Transactions</h1>
-    <p class="sub">Ledger of premium payments and donations (CSV for finance). The <a href="donations.html">Donations inbox</a> is only the thank-you / confirm workflow for gifts.</p>
+    <p class="sub">
+      One ledger for <strong>premium subscriptions</strong> and <strong>donations</strong>.
+      Filter by category below. Donation thank-you / receipt emails go out automatically via <strong>Brevo</strong> (transactional email) — no manual thank-you step in CMS.
+    </p>
 
-    <div class="cms-toolbar">
+    <div class="cms-stats" id="stats" style="margin-bottom:1rem"></div>
+
+    <div class="cms-toolbar" style="flex-wrap:wrap;gap:0.45rem">
       <input id="q" type="search" placeholder="Search name, email, receipt…" style="flex:1;max-width:320px" />
-      <select id="filterType">
-        <option value="all">All types</option>
-        <option value="premium">Premium</option>
-        <option value="donation">Donation</option>
+      <select id="filterType" aria-label="Category">
+        <option value="all">All categories</option>
+        <option value="premium">Premium subscriptions</option>
+        <option value="donation">Donations</option>
       </select>
       <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" id="btnCsv">Export CSV</button>
     </div>
@@ -26,13 +31,14 @@
       <div class="cms-card" style="flex:1.4;overflow:auto">
         <table class="cms-table">
           <thead>
-            <tr><th>Date</th><th>User</th><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr>
+            <tr><th>Date</th><th>User</th><th>Category</th><th>Amount</th><th>Method</th><th>Payment</th><th>Email (Brevo)</th><th></th></tr>
           </thead>
           <tbody id="list"></tbody>
         </table>
       </div>
       <div class="cms-card" id="detail" style="flex:1;min-width:260px;display:none">
         <h3 style="margin-top:0">Transaction detail</h3>
+        <div id="detailSummary" style="font-size:0.88rem;margin-bottom:0.75rem;line-height:1.5"></div>
         <pre id="detailPre" style="white-space:pre-wrap;font-size:0.8rem;background:#f9fafb;padding:0.75rem;border-radius:8px;overflow:auto"></pre>
       </div>
     </div>
@@ -44,6 +50,40 @@
   <script>
     cmsInitShell("transactions");
 
+    const params = new URLSearchParams(location.search);
+    if (params.get("type") === "premium" || params.get("type") === "donation") {
+      document.getElementById("filterType").value = params.get("type");
+    }
+
+    function typeLabel(t) {
+      if (t === "premium") return "Premium";
+      if (t === "donation") return "Donation";
+      return t || "—";
+    }
+
+    function typeBadge(t) {
+      if (t === "premium") return "gov";
+      if (t === "donation") return "pub";
+      return "draft";
+    }
+
+    function emailBadge(st) {
+      if (st === "sent" || st === "delivered") return "pub";
+      if (st === "queued" || st === "pending") return "gov";
+      if (st === "failed" || st === "bounced") return "rej";
+      return "draft";
+    }
+
+    function emailLabel(t) {
+      if (!t) return "—";
+      const st = t.emailStatus || "";
+      if (!st && t.type === "donation") return "Brevo thank-you";
+      if (st === "sent") return t.type === "donation" ? "Thank-you sent" : "Receipt sent";
+      if (st === "queued") return "Queued (Brevo)";
+      if (st === "failed") return "Failed";
+      return st || "—";
+    }
+
     function filtered() {
       const q = (document.getElementById("q").value || "").toLowerCase();
       const ty = document.getElementById("filterType").value;
@@ -51,7 +91,7 @@
       if (ty !== "all") list = list.filter((t) => t.type === ty);
       if (q) {
         list = list.filter((t) =>
-          [t.id, t.name, t.email, t.userId, t.method, JSON.stringify(t.details || {})]
+          [t.id, t.name, t.email, t.userId, t.method, t.type, JSON.stringify(t.details || {})]
             .join(" ")
             .toLowerCase()
             .indexOf(q) >= 0
@@ -60,28 +100,81 @@
       return list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     }
 
+    function renderStats() {
+      const all = CMS.getStore().transactions || [];
+      const premium = all.filter((t) => t.type === "premium");
+      const donation = all.filter((t) => t.type === "donation");
+      const sum = (arr) => arr.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      document.getElementById("stats").innerHTML = `
+        <div class="cms-stat"><div class="v">${all.length}</div><div class="l">All transactions</div></div>
+        <a class="cms-stat" href="?type=premium"><div class="v">HK$${sum(premium).toLocaleString()}</div><div class="l">Premium (${premium.length})</div></a>
+        <a class="cms-stat" href="?type=donation"><div class="v">HK$${sum(donation).toLocaleString()}</div><div class="l">Donations (${donation.length})</div></a>
+      `;
+    }
+
     function render() {
       const list = filtered();
-      document.getElementById("list").innerHTML = list.map((t) => `
+      document.getElementById("list").innerHTML =
+        list
+          .map(
+            (t) => `
         <tr>
           <td class="cms-muted">${cmsEsc((t.createdAt || "").slice(0, 10))}</td>
           <td><strong>${cmsEsc(t.name)}</strong><br/><span class="cms-muted">${cmsEsc(t.email)}</span></td>
-          <td>${cmsEsc(t.type)}</td>
+          <td><span class="cms-badge ${typeBadge(t.type)}">${cmsEsc(typeLabel(t.type))}</span></td>
           <td>${cmsEsc(t.currency || "HKD")} ${Number(t.amount || 0).toLocaleString()}</td>
           <td>${cmsEsc(t.method)}</td>
           <td><span class="cms-badge pub">${cmsEsc(t.status)}</span></td>
+          <td><span class="cms-badge ${emailBadge(t.emailStatus)}">${cmsEsc(emailLabel(t))}</span></td>
           <td><button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-open="${cmsEsc(t.id)}">View</button></td>
-        </tr>`).join("") || '<tr><td colspan="7">No transactions</td></tr>';
-      document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
-        const t = (CMS.getStore().transactions || []).find((x) => x.id === b.dataset.open);
-        document.getElementById("detail").style.display = "block";
-        document.getElementById("detailPre").textContent = JSON.stringify(t, null, 2);
-      }));
+        </tr>`
+          )
+          .join("") || '<tr><td colspan="8">No transactions in this filter</td></tr>';
+
+      document.querySelectorAll("[data-open]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const t = (CMS.getStore().transactions || []).find((x) => x.id === b.dataset.open);
+          if (!t) return;
+          document.getElementById("detail").style.display = "block";
+          const emailLine =
+            t.type === "donation"
+              ? `<strong>Thank-you email:</strong> ${cmsEsc(emailLabel(t))} via Brevo` +
+                (t.emailTemplate ? ` · template <code>${cmsEsc(t.emailTemplate)}</code>` : "") +
+                (t.emailSentAt ? ` · ${cmsEsc(new Date(t.emailSentAt).toLocaleString())}` : "")
+              : `<strong>Receipt email:</strong> ${cmsEsc(emailLabel(t))} via Brevo` +
+                (t.emailSentAt ? ` · ${cmsEsc(new Date(t.emailSentAt).toLocaleString())}` : "");
+          document.getElementById("detailSummary").innerHTML = `
+            <div><strong>${cmsEsc(typeLabel(t.type))}</strong> · ${cmsEsc(t.currency || "HKD")} ${Number(t.amount || 0).toLocaleString()}</div>
+            <div>${cmsEsc(t.name)} · ${cmsEsc(t.email || "—")}</div>
+            <div style="margin-top:0.35rem;color:#4b5563">${emailLine}</div>
+            <p class="cms-muted" style="font-size:0.8rem;margin:0.5rem 0 0">Emails are sent by the Brevo / transaction email system — not marked manually in CMS.</p>
+          `;
+          document.getElementById("detailPre").textContent = JSON.stringify(t, null, 2);
+        })
+      );
     }
 
     document.getElementById("btnCsv").addEventListener("click", () => {
       const list = filtered();
-      const headers = ["id", "createdAt", "type", "name", "email", "userId", "amount", "currency", "method", "status", "periodStart", "periodEnd", "details"];
+      const headers = [
+        "id",
+        "createdAt",
+        "type",
+        "name",
+        "email",
+        "userId",
+        "amount",
+        "currency",
+        "method",
+        "status",
+        "emailProvider",
+        "emailStatus",
+        "emailTemplate",
+        "emailSentAt",
+        "periodStart",
+        "periodEnd",
+        "details",
+      ];
       const rows = [headers.join(",")].concat(
         list.map((t) =>
           headers
@@ -97,7 +190,15 @@
       cmsToast("CSV exported");
     });
     document.getElementById("q").addEventListener("input", render);
-    document.getElementById("filterType").addEventListener("change", render);
+    document.getElementById("filterType").addEventListener("change", () => {
+      const ty = document.getElementById("filterType").value;
+      const url = new URL(location.href);
+      if (ty === "all") url.searchParams.delete("type");
+      else url.searchParams.set("type", ty);
+      history.replaceState(null, "", url);
+      render();
+    });
+    renderStats();
     render();
   </script>
 </body>

@@ -1001,12 +1001,45 @@ TW.getGroupHikes = function () {
   }
 };
 
+/** Official TrailWatch group hikes from CMS (staff-organised). */
+TW.getOfficialGroupHikes = function () {
+  if (typeof CMS === "undefined" || !CMS.getStore) return [];
+  return (CMS.getStore().officialGroupHikes || []).filter((g) => g && !g.removed && g.published !== false);
+};
+
+TW.isOfficialGroupHike = function (g) {
+  if (!g) return false;
+  if (g.official === true || g.source === "cms") return true;
+  const host = String(g.organizerName || g.host || g.organizer || "").toLowerCase();
+  if (host.indexOf("trailwatch") >= 0) return true;
+  const email = String(g.organizerEmail || "").toLowerCase();
+  if (email.indexOf("@trailwatch") >= 0 || email === "staff@trailwatch.hk") return true;
+  if (typeof CMS !== "undefined" && CMS.getStore) {
+    return (CMS.getStore().officialGroupHikes || []).some((x) => x && x.id === g.id && !x.removed);
+  }
+  return false;
+};
+
+TW.isOfficialRoute = function (t) {
+  if (!t) return false;
+  if (t.official === true) return true;
+  if (t.official === false) return false;
+  const author = String(t.author || "").trim().toLowerCase();
+  if (author === "trailwatch" || author === "parks and trails") return true;
+  if (t.editorChoice && (!t.author || author === "trailwatch")) return true;
+  return false;
+};
+
 TW.setGroupHikes = function (list) {
   localStorage.setItem(TW.GROUP_HIKES_KEY, JSON.stringify(list || []));
 };
 
 TW.getGroupHike = function (id) {
-  return TW.getGroupHikes().find((g) => g.id === id) || null;
+  const custom = TW.getGroupHikes().find((g) => g.id === id);
+  if (custom) return custom;
+  const official = TW.getOfficialGroupHikes().find((g) => g.id === id);
+  if (official) return Object.assign({}, official, { official: true, source: "cms" });
+  return typeof TW.findPreviewGroupHike === "function" ? TW.findPreviewGroupHike(id) : null;
 };
 
 TW.saveGroupHike = function (hike) {
@@ -1434,12 +1467,47 @@ function twMeHubHash() {
 TW.demoNotifications = function () {
   const t = TW.t;
   const zh = TW.getLang() === "zh";
-  return [
+  const inbox = [];
+  if (typeof CMS !== "undefined" && CMS.getStore) {
+    const me =
+      ((TW.user && (TW.user.name || TW.user.email)) ||
+        (typeof TW.memberDisplayName === "function" && TW.memberDisplayName()) ||
+        "")
+        .toString()
+        .trim()
+        .toLowerCase();
+    (CMS.getStore().userInboxNotifications || []).forEach((n) => {
+      if (!n) return;
+      const forUser = String(n.user || "").trim().toLowerCase();
+      const forId = String(n.userId || "").trim();
+      const myId = (TW.user && TW.user.id) || "";
+      // Demo: show if matches logged-in user, or no session (staff preview of latest).
+      if (me || myId) {
+        const nameHit =
+          forUser && (forUser === me || forUser.indexOf(me) >= 0 || me.indexOf(forUser) >= 0);
+        const idHit = forId && myId && forId === myId;
+        if (!nameHit && !idHit && forUser) return;
+      }
+      const ctaLabel = zh ? n.ctaLabelZh || n.ctaLabel : n.ctaLabel || n.ctaLabelZh;
+      inbox.push({
+        icon: n.icon || "speaker",
+        title: zh ? n.titleZh || n.title || n.bodyZh || n.body : n.title || n.body || n.titleZh || n.bodyZh,
+        body: zh ? n.bodyZh || n.body : n.body || n.bodyZh,
+        time: n.createdAt ? new Date(n.createdAt).toLocaleString() : "",
+        href: n.ctaHref || n.href || "feed.html",
+        ctaLabel: ctaLabel || "",
+        ctaHref: n.ctaHref || n.href || "",
+      });
+    });
+  }
+  return inbox.concat([
     {
       icon: "groupHikes",
       title: t("notif_invite").replace("{name}", "Sarah Chen").replace("{hike}", zh ? "蚺蛇尖日出" : "Sunrise on Sharp Peak"),
       time: zh ? "2 小時前" : "2h ago",
       href: "group-hikes.html",
+      ctaLabel: zh ? "查看聯誼" : "View hike",
+      ctaHref: "group-hikes.html",
     },
     {
       icon: "speaker",
@@ -1458,17 +1526,27 @@ TW.demoNotifications = function () {
       title: t("notif_group").replace("{hike}", zh ? "親子大潭行" : "Family-Friendly Tai Tam"),
       time: zh ? "本週" : "This week",
       href: "group-hikes.html",
+      ctaLabel: zh ? "報名" : "Join event",
+      ctaHref: "group-hikes.html",
     },
-  ];
+  ]);
 };
 
 function renderNotifItem(n) {
   const iconName = n.icon || "bell";
-  return `<a class="nav-notif-item" href="${twEsc(n.href || "#")}">
+  const href = n.ctaHref || n.href || "#";
+  const cta =
+    n.ctaLabel
+      ? `<span class="nav-notif-cta">${twEsc(n.ctaLabel)}</span>`
+      : "";
+  const body = n.body ? `<span class="nav-notif-body">${twEsc(n.body)}</span>` : "";
+  return `<a class="nav-notif-item" href="${twEsc(href)}">
     <span class="nav-notif-item-icon" aria-hidden="true">${twIcon(iconName)}</span>
     <span class="nav-notif-item-body">
       <strong>${twEsc(n.title)}</strong>
+      ${body}
       <span>${twEsc(n.time || "")}</span>
+      ${cta}
     </span>
   </a>`;
 }
@@ -1881,7 +1959,93 @@ function initShell(active) {
   });
 
   if (typeof TW.applyCmsCopy === "function") TW.applyCmsCopy();
+  if (typeof TW.mountCmsPopup === "function") TW.mountCmsPopup();
 }
+
+/** Show the first active CMS site/app popup (image + custom CTAs). Once per popup id. */
+TW.mountCmsPopup = function () {
+  if (document.getElementById("twCmsPopup")) return;
+  if (typeof CMS === "undefined" || !CMS.getActivePopups) return;
+  const inApp = /\/app(?:\/|$)/.test((location.pathname || "").replace(/\\/g, "/"));
+  const list = CMS.getActivePopups({ channel: inApp ? "app" : "web" });
+  if (!list.length) return;
+  const p = list[0];
+  const key = "tw_cms_popup_seen_" + p.id;
+  try {
+    if (localStorage.getItem(key) === "1") return;
+  } catch (e) {}
+
+  const zh = TW.getLang && TW.getLang() === "zh";
+  const title = zh ? p.titleZh || p.title : p.title;
+  const body = zh ? p.bodyZh || p.body : p.body;
+  const img = p.image || p.graphic || "";
+  const ctaLabel = zh ? p.ctaLabelZh || p.ctaLabel : p.ctaLabel || p.ctaLabelZh;
+  const ctaHref = p.ctaHref || "";
+  const cta2Label = zh ? p.cta2LabelZh || p.cta2Label : p.cta2Label || p.cta2LabelZh;
+  const cta2Href = p.cta2Href || "";
+
+  const modal = document.createElement("div");
+  modal.id = "twCmsPopup";
+  modal.className = "tw-cms-popup";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  const imgHtml = img
+    ? `<div class="tw-cms-popup-media"><img src="${TW.escapeHtml(img)}" alt="" /></div>`
+    : "";
+  const primary =
+    ctaLabel && ctaHref
+      ? `<a class="btn btn-primary" href="${TW.escapeHtml(ctaHref)}"${/^https?:/i.test(ctaHref) ? ' target="_blank" rel="noopener"' : ""}>${TW.escapeHtml(ctaLabel)}</a>`
+      : "";
+  const secondary =
+    cta2Label && cta2Href
+      ? `<a class="btn btn-secondary" href="${TW.escapeHtml(cta2Href)}"${/^https?:/i.test(cta2Href) ? ' target="_blank" rel="noopener"' : ""}>${TW.escapeHtml(cta2Label)}</a>`
+      : `<button type="button" class="btn btn-secondary" data-cms-pop="dismiss">${TW.escapeHtml(zh ? "關閉" : "Close")}</button>`;
+
+  modal.innerHTML =
+    `<div class="tw-cms-popup-sheet">` +
+    imgHtml +
+    `<div class="tw-cms-popup-body">` +
+    `<strong class="tw-cms-popup-title">${TW.escapeHtml(title || "")}</strong>` +
+    (body ? `<p class="tw-cms-popup-text">${TW.escapeHtml(body)}</p>` : "") +
+    `<div class="tw-cms-popup-actions">${primary}${secondary}</div>` +
+    `</div></div>`;
+
+  if (!document.getElementById("twCmsPopupStyle")) {
+    const style = document.createElement("style");
+    style.id = "twCmsPopupStyle";
+    style.textContent =
+      ".tw-cms-popup{position:fixed;inset:0;z-index:12010;display:flex;align-items:center;justify-content:center;" +
+      "background:rgba(15,23,15,.5);padding:1rem;box-sizing:border-box}" +
+      ".tw-cms-popup-sheet{width:100%;max-width:420px;background:#fff;border-radius:16px;overflow:hidden;" +
+      "box-shadow:0 16px 48px rgba(0,0,0,.22)}" +
+      ".tw-cms-popup-media{background:#f3f4f6;max-height:220px;display:flex;align-items:center;justify-content:center}" +
+      ".tw-cms-popup-media img{display:block;max-width:100%;max-height:220px;object-fit:contain}" +
+      ".tw-cms-popup-body{padding:1.1rem 1.15rem 1.2rem}" +
+      ".tw-cms-popup-title{display:block;font-size:1.08rem;color:var(--green-900,#0b421a);margin:0 0 .45rem}" +
+      ".tw-cms-popup-text{margin:0 0 1rem;font-size:.88rem;line-height:1.5;color:var(--text-muted,#6b7280);white-space:pre-wrap}" +
+      ".tw-cms-popup-actions{display:flex;flex-wrap:wrap;gap:.5rem}.tw-cms-popup-actions .btn{flex:1;min-width:120px;text-align:center}";
+    document.head.appendChild(style);
+  }
+
+  const dismiss = () => {
+    try {
+      localStorage.setItem(key, "1");
+    } catch (e) {}
+    modal.remove();
+  };
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) dismiss();
+  });
+  modal.querySelectorAll("[data-cms-pop=dismiss]").forEach((b) => b.addEventListener("click", dismiss));
+  modal.querySelectorAll("a.btn").forEach((a) =>
+    a.addEventListener("click", () => {
+      try {
+        localStorage.setItem(key, "1");
+      } catch (e) {}
+    })
+  );
+  document.body.appendChild(modal);
+};
 
 function tagClass(tag) {
   const map = {
@@ -1904,9 +2068,16 @@ function tagClass(tag) {
     推廣: "tag-sponsored",
     "PnT Event": "tag-community",
     活動: "tag-community",
+    Announcement: "tag-announcement",
+    announcement: "tag-announcement",
+    公告: "tag-announcement",
   };
   return map[tag] || "tag-community";
 }
+
+TW.officialBrandAvatarSrc = function () {
+  return typeof twAppBrandSrc === "function" ? twAppBrandSrc("icon.svg") : "assets/brand/icon.svg";
+};
 
 TW.FEED_USER_KEY = "tw_user_feed";
 TW.FEED_SOCIAL_KEY = "tw_feed_social";
@@ -2008,31 +2179,67 @@ TW.cmsFeedAsPosts = function () {
   if (typeof CMS === "undefined" || !CMS.getStore) return [];
   const zh = TW.getLang && TW.getLang() === "zh";
   return (CMS.getStore().feedPosts || [])
-    .filter((p) => p && !p.removed)
-    .map((p) => ({
-      id: p.id,
-      type: "announcement",
-      channel: "official",
-      source: "cms",
-      pinned: !!p.pinned,
-      user: "TrailWatch",
-      avatar: null,
-      dateISO: String(p.createdAt || "").slice(0, 10),
-      createdAt: p.createdAt,
-      time: zh ? "職員" : "Staff",
-      timeZh: "職員",
-      tag: "Announcement",
-      tagZh: "公告",
-      title: p.title || "",
-      titleZh: p.titleZh || p.title || "",
-      body: p.blurb || p.body || "",
-      bodyZh: p.blurbZh || p.bodyZh || p.blurb || p.body || "",
-      more: p.body || "",
-      moreZh: p.bodyZh || p.body || "",
-      image: p.graphic || "",
-      likes: 0,
-      comments: 0,
-    }));
+    .filter((p) => p && !p.removed && p.draft !== true && p.status !== "draft")
+    .map((p) => {
+      const isAd = p.kind === "native_ad" || p.kind === "ad" || p.type === "native_ad";
+      const sponsor = (zh ? p.sponsorZh || p.sponsor : p.sponsor || p.sponsorZh) || "";
+      if (isAd) {
+        return {
+          id: p.id,
+          type: "promo",
+          channel: "ad",
+          source: "cms",
+          kind: "native_ad",
+          pinned: !!p.pinned,
+          user: sponsor || "Sponsored",
+          avatar: p.sponsorLogo || null,
+          dateISO: String(p.createdAt || "").slice(0, 10),
+          createdAt: p.createdAt,
+          time: zh ? "贊助" : "Sponsored",
+          timeZh: "贊助",
+          tag: "Sponsored",
+          tagZh: "贊助",
+          title: p.title || "",
+          titleZh: p.titleZh || p.title || "",
+          body: p.blurb || p.body || "",
+          bodyZh: p.blurbZh || p.bodyZh || p.blurb || p.body || "",
+          more: p.body || "",
+          moreZh: p.bodyZh || p.body || "",
+          image: p.graphic || "",
+          url: p.ctaHref || p.url || "",
+          urlLabel: p.ctaLabel || p.urlLabel || (zh ? "了解更多" : "Learn more"),
+          urlLabelZh: p.ctaLabelZh || p.ctaLabel || p.urlLabelZh || "了解更多",
+          likes: 0,
+          comments: 0,
+        };
+      }
+      return {
+        id: p.id,
+        type: "announcement",
+        channel: "official",
+        source: "cms",
+        kind: "announcement",
+        pinned: !!p.pinned,
+        user: p.user || "TrailWatch",
+        avatar: p.avatar || (typeof TW.officialBrandAvatarSrc === "function" ? TW.officialBrandAvatarSrc() : null),
+        official: true,
+        dateISO: String(p.createdAt || "").slice(0, 10),
+        createdAt: p.createdAt,
+        time: zh ? "職員" : "Staff",
+        timeZh: "職員",
+        tag: p.tag || "Announcement",
+        tagZh: p.tagZh || "公告",
+        title: p.title || "",
+        titleZh: p.titleZh || p.title || "",
+        body: p.blurb || p.body || "",
+        bodyZh: p.blurbZh || p.bodyZh || p.blurb || p.body || "",
+        more: p.body || "",
+        moreZh: p.bodyZh || p.body || "",
+        image: p.graphic || "",
+        likes: 0,
+        comments: 0,
+      };
+    });
 };
 
 TW.applyFeedPinOverrides = function (post) {
@@ -2041,31 +2248,74 @@ TW.applyFeedPinOverrides = function (post) {
   const id = TW.feedPostKey(post);
   const pins = store.feedPinIds || [];
   const unpins = store.feedUnpinIds || [];
+  const order = store.feedPinOrder || [];
   let pinned = !!post.pinned;
-  if (pins.indexOf(id) >= 0) pinned = true;
+  if (pins.indexOf(id) >= 0 || order.indexOf(id) >= 0) pinned = true;
   if (unpins.indexOf(id) >= 0) pinned = false;
-  if (pinned === !!post.pinned) return post;
-  return Object.assign({}, post, { pinned: pinned });
+  const idx = order.indexOf(id);
+  return Object.assign({}, post, {
+    pinned: pinned,
+    pinRank: idx >= 0 ? idx : pinned ? 9999 : -1,
+  });
+};
+
+TW.communityFeedAsPosts = function () {
+  if (typeof CMS === "undefined" || !CMS.getStore) return [];
+  return (CMS.getStore().communityFeedPosts || [])
+    .filter((p) => p && !p.removed && p.draft !== true)
+    .map((p) =>
+      Object.assign({}, p, {
+        id: p.id,
+        source: "cms-community",
+        channel: p.channel || "friends",
+        dateISO: p.dateISO || String(p.createdAt || "").slice(0, 10),
+      })
+    );
 };
 
 TW.allFeedPosts = function () {
   const cms = TW.cmsFeedAsPosts ? TW.cmsFeedAsPosts() : [];
+  const community = TW.communityFeedAsPosts ? TW.communityFeedAsPosts() : [];
   const cmsIds = {};
-  cms.forEach((p) => {
+  cms.concat(community).forEach((p) => {
     cmsIds[TW.feedPostKey(p)] = true;
   });
   const catalog = (TW.feed || []).filter((p) => !cmsIds[TW.feedPostKey(p)]);
-  return TW.getUserFeedPosts()
+  const all = TW.getUserFeedPosts()
     .concat(cms)
+    .concat(community)
     .concat(catalog)
     .map((p) => (TW.applyFeedPinOverrides ? TW.applyFeedPinOverrides(p) : p));
+  return all.filter((p) => {
+    const id = TW.feedPostKey(p);
+    if (typeof CMS !== "undefined" && CMS.isFeedPostHidden && CMS.isFeedPostHidden(id)) return false;
+    return true;
+  });
+};
+
+TW.sortFeedPosts = function (items) {
+  return (items || []).slice().sort((a, b) => {
+    if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+    if (a.pinned && b.pinned) {
+      const ra = a.pinRank != null && a.pinRank >= 0 ? a.pinRank : 9999;
+      const rb = b.pinRank != null && b.pinRank >= 0 ? b.pinRank : 9999;
+      if (ra !== rb) return ra - rb;
+    }
+    const da = a.dateISO ? Date.parse(a.dateISO) : a.createdAt ? Date.parse(a.createdAt) : 0;
+    const db = b.dateISO ? Date.parse(b.dateISO) : b.createdAt ? Date.parse(b.createdAt) : 0;
+    return (Number.isFinite(db) ? db : 0) - (Number.isFinite(da) ? da : 0);
+  });
 };
 
 TW.isFeedOfficial = function (post) {
   if (!post) return false;
-  if (post.channel === "official" || post.source === "cms") return true;
-  if (post.user === "TrailWatch") return true;
-  return /Announcement/i.test(post.tag || "") && !/Sponsored|Ad|Promo/i.test(post.tag || "");
+  if (post.channel === "ad" || post.kind === "native_ad" || post.type === "promo") return false;
+  if (/Sponsored|Ad|Promo/i.test(post.tag || "")) return false;
+  if (post.official) return true;
+  if (post.channel === "official") return true;
+  if (post.source === "cms" && post.kind !== "native_ad") return true;
+  if (post.user === "TrailWatch" || /^trailwatch$/i.test(post.user || "")) return true;
+  return /Announcement/i.test(post.tag || "");
 };
 
 TW.getFeedSocial = function () {
@@ -2171,9 +2421,18 @@ function renderFeedCard(post, opts) {
         ? " feed-card--ad"
         : " feed-card--friends";
   const pinBadge = post.pinned ? `<span class="feed-pin" title="${TW.escapeHtml(TW.t("feed_pinned"))}">📌</span>` : "";
+  const displayUser = isOfficial ? post.user || "TrailWatch" : post.user || "";
+  const officialMark = isOfficial
+    ? `<span class="feed-official-mark" title="${TW.escapeHtml(TW.t("badge_official"))}" aria-label="${TW.escapeHtml(TW.t("badge_official"))}">✓</span>`
+    : "";
+  const brandLogo = typeof TW.officialBrandAvatarSrc === "function" ? TW.officialBrandAvatarSrc() : twAppBrandSrc("icon.svg");
   const avatarHtml = isOfficial
-    ? `<img class="avatar-sm feed-tw-logo" src="${twAppBrandSrc("icon.svg")}" alt="TrailWatch" width="36" height="36" />`
+    ? `<img class="avatar-sm feed-tw-logo" src="${brandLogo}" alt="TrailWatch" width="36" height="36" />`
     : twAvatarHtml(post.avatar, "avatar-sm", "", post.user);
+  const tagPill =
+    tag
+      ? `<span class="tag ${tagClass(tag)}">${TW.escapeHtml(tag)}</span>`
+      : "";
   const extraHtml = opts.hideComments
     ? ""
     : extras
@@ -2230,9 +2489,10 @@ function renderFeedCard(post, opts) {
     const headerHtml = `<div class="feed-card-header">
       ${avatarHtml}
       <div class="user-info">
-        <div class="name">${TW.escapeHtml(post.user || "")}${pinBadge}</div>
-        <div class="time">${TW.escapeHtml(time || "")}${tag ? ` · ${TW.escapeHtml(tag)}` : ""}</div>
+        <div class="name">${TW.escapeHtml(displayUser)}${officialMark}${pinBadge}</div>
+        <div class="time">${TW.escapeHtml(time || "")}</div>
       </div>
+      ${tagPill}
     </div>`;
     const actionsHtml = `<div class="feed-actions feed-ig-actions">
       <button type="button" class="like-btn${liked ? " liked" : ""}" data-likes="${post.likes || 0}" data-feed-like="${TW.escapeHtml(key)}" aria-label="Like">♥</button>
@@ -2263,10 +2523,10 @@ function renderFeedCard(post, opts) {
     <div class="feed-card-header">
       ${avatarHtml}
       <div class="user-info">
-        <div class="name">${TW.escapeHtml(post.user || "")}${pinBadge}</div>
+        <div class="name">${TW.escapeHtml(displayUser)}${officialMark}${pinBadge}</div>
         <div class="time">${TW.escapeHtml(time || "")}</div>
       </div>
-      <span class="tag ${tagClass(tag)}">${TW.escapeHtml(tag || "")}</span>
+      ${tagPill}
     </div>
     <div class="feed-card-body">
       ${title ? `<strong class="feed-card-title">${TW.escapeHtml(title)}</strong>` : ""}
@@ -2359,19 +2619,25 @@ function renderTrailCard(t, opts) {
   const bookmarkBtn = opts.hideBookmark
     ? ""
     : `<button type="button" class="trail-bookmark bookmark-btn${bookmarked ? " active" : ""}" data-trail="${t.id}" aria-pressed="${bookmarked ? "true" : "false"}" title="${TW.t("rec_bookmark")}">${twIcon("bookmarks")}</button>`;
+  const official = typeof TW.isOfficialRoute === "function" && TW.isOfficialRoute(t);
+  const officialBadge = official
+    ? `<span class="trail-official-badge">${TW.escapeHtml(TW.t("badge_official"))}</span>`
+    : "";
 
   return `
-  <article class="trail-card media-card" id="${t.id}">
+  <article class="trail-card media-card${official ? " trail-card--official" : ""}" id="${t.id}">
     <div class="trail-card-img">
       <a class="trail-card-media-link" href="${detailHref}" aria-label="${TW.escapeHtml(title)}">
         <img src="${t.image}" alt="${title}" loading="lazy" />
       </a>
       ${bookmarkBtn}
+      ${officialBadge}
       <span class="rating">${twIcon("star")} ${t.rating}</span>
     </div>
     <div class="trail-card-body">
       <div class="feature-icons">
         <span class="district-chip">${TW.districtName(t.district)}</span>
+        ${official ? `<span class="district-chip district-chip--official">${TW.escapeHtml(TW.t("badge_official"))}</span>` : ""}
       </div>
       <div class="trail-diff-row" title="L${t.difficulty}">
         ${difficultyPips(t.difficulty)}
@@ -2392,6 +2658,42 @@ function renderTrailCard(t, opts) {
   </article>`;
 }
 
+/** Cover image for a user route / record — prefer first photo over map-style placeholders. */
+TW.recordCoverSrc = function (r) {
+  if (!r) return "";
+  const first = r.photos && r.photos.length ? r.photos[0] : "";
+  const src = first || r.image || "";
+  return typeof TW.recordPhotoSrc === "function" ? TW.recordPhotoSrc(src) : src;
+};
+
+/** Search haystack for user routes / records (title, author, region, GPS). */
+TW.recordSearchText = function (r) {
+  if (!r) return "";
+  const parts = [
+    TW.tt(r, "title"),
+    TW.tt(r, "titleZh"),
+    TW.tt(r, "snippet"),
+    TW.tt(r, "desc"),
+    r.user,
+    r.author,
+    r.region,
+    r.regionZh,
+    r.district,
+    typeof TW.districtName === "function" ? TW.districtName(r.district) : "",
+    (r.tags || r.categories || []).join(" "),
+    r.lat,
+    r.lng,
+    r.gps,
+  ];
+  if (r.path && r.path.length) {
+    const start = r.path[0];
+    const end = r.path[r.path.length - 1];
+    if (start) parts.push(Number(start[0]).toFixed(4), Number(start[1]).toFixed(4));
+    if (end) parts.push(Number(end[0]).toFixed(4), Number(end[1]).toFixed(4));
+  }
+  return parts.filter(Boolean).join(" ").toLowerCase();
+};
+
 function renderRecordItem(r, detailHref) {
   const id = r.id || "";
   const href =
@@ -2402,9 +2704,10 @@ function renderRecordItem(r, detailHref) {
         : "user-route.html?id=" + encodeURIComponent(id)
       : "#");
   const date = TW.getLang() === "zh" && r.dateZh ? r.dateZh : r.date;
+  const cover = TW.recordCoverSrc(r);
   return `
   <a class="record-item media-card" href="${href}">
-    <img src="${TW.recordPhotoSrc ? TW.recordPhotoSrc(r.image) : r.image}" alt="${TW.escapeHtml(TW.tt(r, "title"))}" loading="lazy" />
+    <img src="${cover}" alt="${TW.escapeHtml(TW.tt(r, "title"))}" loading="lazy" />
     <div class="body">
       <div class="top"><span>${date || ""}</span><span>★ ${r.rating != null ? r.rating : "—"}</span></div>
       <h4>${TW.tt(r, "title")}</h4>

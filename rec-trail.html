@@ -77,7 +77,11 @@
       document.getElementById("recDesc").textContent = TW.tt(r, "desc") || "";
       const it = TW.getLang() === "zh" ? r.itineraryZh || r.itinerary : r.itinerary || r.itineraryZh;
       document.getElementById("recItinerary").textContent = it ? t("rec_itinerary") + "：" + it : "";
-      document.getElementById("recAuthor").textContent = r.author || "TrailWatch";
+      const author = r.author || "TrailWatch";
+      const official = typeof TW.isOfficialRoute === "function" && TW.isOfficialRoute(r);
+      document.getElementById("recAuthor").textContent = official
+        ? t("badge_official") + " · " + author
+        : author;
       document.getElementById("recDate").textContent = r.date || "";
 
       const dist = r.distanceKm != null ? Number(r.distanceKm).toFixed(2) : (r.distance || "—");

@@ -7,11 +7,41 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/cms.css" />
+  <style>
+    .inc-cat-counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.55rem 0 0;
+      font-size: 0.8rem;
+    }
+    .inc-cat-counts button {
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      cursor: pointer;
+      color: #374151;
+    }
+    .inc-cat-counts button.on {
+      background: #ecfdf3;
+      border-color: #bbf7d0;
+      color: #166534;
+      font-weight: 700;
+    }
+    .inc-cat-counts .inc-cat-summary {
+      color: #6b7280;
+      align-self: center;
+      margin-right: 0.25rem;
+    }
+    #replyPanel { display: none; }
+    #replyPanel.is-open { display: block; }
+  </style>
 </head>
 <body class="cms-body">
   <div id="cmsShell">
     <h1>Incident Reports</h1>
-    <p class="sub">Change status, update details, and manage report categories (name + icon). Preview a report on the public site before you publish.</p>
+    <p class="sub">Filter by category or status, reply with a status update, and export selected or date-range reports as CSV. Preview on the public site before publishing.</p>
 
     <div class="cms-card" style="margin-bottom:1rem">
       <div class="cms-toolbar">
@@ -24,18 +54,32 @@
       <div id="catList" class="cms-toolbar" style="flex-wrap:wrap"></div>
     </div>
 
-    <div class="cms-toolbar">
-      <select id="filterStatus">
-        <option value="all">All statuses</option>
-      </select>
-      <label style="font-size:0.85rem"><input type="checkbox" id="onlyPending" /> Pending only</label>
+    <div class="cms-card" style="margin-bottom:1rem">
+      <div class="cms-toolbar" style="flex-wrap:wrap;gap:0.5rem">
+        <select id="filterStatus">
+          <option value="all">All statuses</option>
+        </select>
+        <select id="filterCategory">
+          <option value="all">All categories</option>
+        </select>
+        <label style="font-size:0.85rem"><input type="checkbox" id="onlyPending" /> Pending only</label>
+        <label style="font-size:0.85rem">From <input type="date" id="exportFrom" /></label>
+        <label style="font-size:0.85rem">To <input type="date" id="exportTo" /></label>
+        <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportSelected">Export selected (CSV)</button>
+        <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportRange">Export date range (CSV)</button>
+      </div>
+      <div id="catCounts" class="inc-cat-counts" aria-live="polite"></div>
     </div>
 
     <div class="cms-row">
       <div class="cms-card" style="flex:1.2">
+        <div class="cms-toolbar" style="margin-bottom:0.5rem">
+          <label style="font-size:0.85rem"><input type="checkbox" id="selectAll" /> Select all in list</label>
+          <span class="cms-muted" id="selectedCount" style="font-size:0.8rem">0 selected</span>
+        </div>
         <table class="cms-table">
           <thead>
-            <tr><th>Report</th><th>Status</th><th>Public</th><th></th></tr>
+            <tr><th></th><th>Report</th><th>Category</th><th>Status</th><th>Public</th><th></th></tr>
           </thead>
           <tbody id="list"></tbody>
         </table>
@@ -43,25 +87,33 @@
       <div class="cms-card" id="detailPanel" style="display:none;flex:1">
         <h3 style="margin-top:0" id="dTitle">—</h3>
         <img id="dImg" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-bottom:0.75rem" />
-        <p id="dDesc" style="font-size:0.9rem;color:#4b5563"></p>
+        <p id="dDesc" style="font-size:0.9rem;color:#4b5563;white-space:pre-wrap"></p>
         <p style="font-size:0.8rem;color:#6b7280" id="dMeta"></p>
         <div id="detailMap" class="cms-map" style="height:200px"></div>
-        <form class="cms-form" id="incForm">
-          <input type="hidden" id="incId" />
-          <label>Staff decision / status</label>
-          <select id="status"></select>
-          <label><input type="checkbox" id="published" /> Publish on frontend (visible to hikers)</label>
-          <label>Staff update note (EN) — shown when published</label>
-          <textarea id="staffNote" placeholder="e.g. Reported to AFCD on 12/07/2026. Team cleared debris…"></textarea>
-          <label>Staff update note (繁)</label>
-          <textarea id="staffNoteZh"></textarea>
-          <div class="cms-toolbar" style="margin-top:0.75rem">
-            <button type="submit" class="cms-btn cms-btn-primary">Save update</button>
-            <a class="cms-btn cms-btn-secondary" id="btnPreviewInc" href="../reports.html" target="_blank" rel="noopener">View website</a>
-            <button type="button" class="cms-btn cms-btn-primary" id="btnPublish">Mark published</button>
-            <button type="button" class="cms-btn cms-btn-warn" id="btnReject">Reject</button>
-          </div>
-        </form>
+        <div class="cms-toolbar" style="margin-top:0.75rem">
+          <button type="button" class="cms-btn cms-btn-primary" id="btnOpenReply">Reply</button>
+          <a class="cms-btn cms-btn-secondary" id="btnPreviewInc" href="../reports.html" target="_blank" rel="noopener">View website</a>
+        </div>
+
+        <div id="replyPanel" class="cms-card" style="margin-top:1rem;background:#f8faf9;border:1px solid #d1e7dd;padding:0.85rem">
+          <h3 style="margin-top:0;font-size:1rem">Reply / update</h3>
+          <form class="cms-form" id="incForm">
+            <input type="hidden" id="incId" />
+            <label>Status</label>
+            <select id="status"></select>
+            <label><input type="checkbox" id="published" /> Publish on frontend (visible to hikers)</label>
+            <label>Staff reply / text update</label>
+            <textarea id="staffReply" rows="4" placeholder="Update for the reporter / public note…"></textarea>
+            <label>Staff reply (繁) <span style="font-weight:400;color:#6b7280">optional</span></label>
+            <textarea id="staffReplyZh" rows="3"></textarea>
+            <div class="cms-toolbar" style="margin-top:0.75rem">
+              <button type="submit" class="cms-btn cms-btn-primary">Save reply</button>
+              <button type="button" class="cms-btn cms-btn-primary" id="btnPublish">Mark published</button>
+              <button type="button" class="cms-btn cms-btn-warn" id="btnReject">Reject</button>
+              <button type="button" class="cms-btn cms-btn-secondary" id="btnCloseReply">Close</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -74,6 +126,29 @@
   <script src="js/cms-ui.js"></script>
   <script>
     cmsInitShell("incidents");
+
+    const selectedIds = new Set();
+
+    function catMeta(id) {
+      const cats = CMS.getStore().incidentCategories || [];
+      return cats.find((c) => c.id === id) || { id: id || "others", name: id || "Others", icon: "•" };
+    }
+
+    function catLabel(id) {
+      const c = catMeta(id);
+      return ((c.icon ? c.icon + " " : "") + (c.name || id || "—")).trim();
+    }
+
+    function parseIncDate(i) {
+      const raw = i && (i.createdAt || i.updatedAt || i.date);
+      if (!raw) return null;
+      if (typeof TW !== "undefined" && TW.parseReportDate) return TW.parseReportDate(raw);
+      const d = new Date(raw);
+      if (!isNaN(d.getTime())) return d;
+      const m = String(raw).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      return null;
+    }
 
     function renderCats() {
       const cats = CMS.getStore().incidentCategories || [];
@@ -97,6 +172,8 @@
           s.incidentCategories = (s.incidentCategories || []).filter((x) => x.id !== b.dataset.crm);
           CMS.setStore(s);
           renderCats();
+          fillCategoryFilter();
+          renderList();
         })
       );
       document.querySelectorAll("[data-cup]").forEach((b) =>
@@ -123,23 +200,30 @@
         b.addEventListener("click", () => {
           const c = (CMS.getStore().incidentCategories || []).find((x) => x.id === b.dataset.ced);
           if (!c) return;
-          cmsOpenDrawer("Edit category", [
-            { id: "name", label: "Name (EN)", value: c.name },
-            { id: "nameZh", label: "Name (繁)", value: c.nameZh || "" },
-            { id: "icon", label: "Icon", value: c.icon || "" },
-          ], (v) => {
-            const s = CMS.getStore();
-            s.incidentCategories = (s.incidentCategories || []).map((x) =>
-              x.id === c.id
-                ? Object.assign({}, x, { name: v.name.trim() || c.name, nameZh: v.nameZh, icon: v.icon })
-                : x
-            );
-            CMS.setStore(s);
-            renderCats();
-          });
+          cmsOpenDrawer(
+            "Edit category",
+            [
+              { id: "name", label: "Name (EN)", value: c.name },
+              { id: "nameZh", label: "Name (繁)", value: c.nameZh || "" },
+              { id: "icon", label: "Icon", value: c.icon || "" },
+            ],
+            (v) => {
+              const s = CMS.getStore();
+              s.incidentCategories = (s.incidentCategories || []).map((x) =>
+                x.id === c.id
+                  ? Object.assign({}, x, { name: v.name.trim() || c.name, nameZh: v.nameZh, icon: v.icon })
+                  : x
+              );
+              CMS.setStore(s);
+              renderCats();
+              fillCategoryFilter();
+              renderList();
+            }
+          );
         })
       );
     }
+
     document.getElementById("btnAddCat").addEventListener("click", () => {
       const name = document.getElementById("catName").value.trim();
       if (!name) return cmsToast("Enter a category name");
@@ -157,6 +241,8 @@
       document.getElementById("catName").value = "";
       document.getElementById("catNameZh").value = "";
       renderCats();
+      fillCategoryFilter();
+      renderList();
     });
     renderCats();
 
@@ -167,57 +253,178 @@
       (s) => `<option value="${s.id}">${s.label}</option>`
     ).join("");
 
+    function fillCategoryFilter() {
+      const sel = document.getElementById("filterCategory");
+      const cur = sel.value || "all";
+      const cats = (CMS.getStore().incidentCategories || [])
+        .slice()
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
+      sel.innerHTML =
+        '<option value="all">All categories</option>' +
+        cats.map((c) => `<option value="${cmsEsc(c.id)}">${cmsEsc((c.icon || "") + " " + c.name)}</option>`).join("");
+      sel.value = cats.some((c) => c.id === cur) ? cur : "all";
+    }
+    fillCategoryFilter();
+
+    const incParams = new URLSearchParams(location.search);
+    if (incParams.get("status")) {
+      document.getElementById("filterStatus").value = incParams.get("status");
+    }
+    if (incParams.get("category")) {
+      document.getElementById("filterCategory").value = incParams.get("category");
+    }
+
     let detailMap, detailMarker;
 
     function statusBadge(st) {
-      if (st === "published" || st === "handled") return "pub";
+      if (st === "published" || st === "handled" || st === "closed") return "pub";
       if (st === "rejected") return "rej";
       if (st === "reported_govt") return "gov";
       return "draft";
     }
 
-    function renderList() {
+    function filteredIncidents(opts) {
+      opts = opts || {};
       const filter = document.getElementById("filterStatus").value;
+      const cat = document.getElementById("filterCategory").value;
       const pendingOnly = document.getElementById("onlyPending").checked;
-      let list = CMS.getStore().incidents.slice();
+      let list = (CMS.getStore().incidents || []).slice();
       if (filter !== "all") list = list.filter((i) => i.status === filter);
-      if (pendingOnly) list = list.filter((i) => i.status === "received" || i.status === "under_review");
-
-      document.getElementById("list").innerHTML = list
-        .map((i) => `
-        <tr>
-          <td>
-            <strong>${i.title}</strong><br/>
-            <span style="font-size:0.75rem;color:#6b7280">${i.date || ""}</span>
-          </td>
-          <td><span class="cms-badge ${statusBadge(i.status)}">${CMS.statusLabel(i.status)}</span></td>
-          <td>${i.published ? "Yes" : "No"}</td>
-          <td style="white-space:nowrap">
-            <button class="cms-btn cms-btn-secondary cms-btn-sm" data-open="${i.id}">Edit</button>
-            ${cmsPreviewBtn("incident", i.id, "View website")}
-          </td>
-        </tr>`)
-        .join("") || '<tr><td colspan="4">No incidents.</td></tr>';
-
-      document.querySelectorAll("[data-open]").forEach((b) =>
-        b.addEventListener("click", () => openDetail(b.dataset.open))
-      );
+      if (cat !== "all") list = list.filter((i) => (i.category || "others") === cat);
+      if (pendingOnly) {
+        list = list.filter(
+          (i) =>
+            i.status === "received" ||
+            i.status === "under_review" ||
+            i.status === "new" ||
+            i.status === "update"
+        );
+      }
+      if (opts.from || opts.to) {
+        list = list.filter((i) => {
+          const d = parseIncDate(i);
+          if (!d) return true;
+          if (opts.from && d < opts.from) return false;
+          if (opts.to) {
+            const end = new Date(opts.to.getTime());
+            end.setHours(23, 59, 59, 999);
+            if (d > end) return false;
+          }
+          return true;
+        });
+      }
+      return list.sort((a, b) => {
+        const da = parseIncDate(a) || new Date(0);
+        const db = parseIncDate(b) || new Date(0);
+        return db - da;
+      });
     }
 
-    function openDetail(id) {
-      const i = CMS.getStore().incidents.find((x) => x.id === id);
+    function renderCatCounts(list) {
+      const root = document.getElementById("catCounts");
+      const active = document.getElementById("filterCategory").value;
+      const counts = {};
+      list.forEach((i) => {
+        const id = i.category || "others";
+        counts[id] = (counts[id] || 0) + 1;
+      });
+      const ids = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+      const distinct = ids.length;
+      if (!list.length) {
+        root.innerHTML = '<span class="inc-cat-summary">No reports in this filter</span>';
+        return;
+      }
+      const summary =
+        active === "all"
+          ? `<span class="inc-cat-summary">${list.length} reports · ${distinct} categor${distinct === 1 ? "y" : "ies"}</span>`
+          : `<span class="inc-cat-summary">${list.length} in ${cmsEsc(catLabel(active))} · filter on</span>`;
+      root.innerHTML =
+        summary +
+        ids
+          .map((id) => {
+            const on = active === id ? " on" : "";
+            return `<button type="button" class="${on.trim()}" data-cat-filter="${cmsEsc(id)}">${cmsEsc(
+              catLabel(id)
+            )} (${counts[id]})</button>`;
+          })
+          .join("");
+      root.querySelectorAll("[data-cat-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.catFilter;
+          const sel = document.getElementById("filterCategory");
+          sel.value = sel.value === id ? "all" : id;
+          renderList();
+        });
+      });
+    }
+
+    function updateSelectedCount() {
+      document.getElementById("selectedCount").textContent = selectedIds.size + " selected";
+      const boxes = document.querySelectorAll("#list [data-pick]");
+      const allOn = boxes.length > 0 && [...boxes].every((b) => selectedIds.has(b.value));
+      document.getElementById("selectAll").checked = allOn;
+    }
+
+    function renderList() {
+      const list = filteredIncidents();
+      renderCatCounts(list);
+      document.getElementById("list").innerHTML =
+        list
+          .map((i) => {
+            const checked = selectedIds.has(i.id) ? " checked" : "";
+            return `
+        <tr>
+          <td><input type="checkbox" data-pick="${cmsEsc(i.id)}"${checked} /></td>
+          <td>
+            <strong>${cmsEsc(i.title || "Untitled")}</strong><br/>
+            <span style="font-size:0.75rem;color:#6b7280">${cmsEsc(i.date || "")}</span>
+          </td>
+          <td style="font-size:0.8rem">${cmsEsc(catLabel(i.category))}</td>
+          <td><span class="cms-badge ${statusBadge(i.status)}">${cmsEsc(CMS.statusLabel(i.status))}</span></td>
+          <td>${i.published ? "Yes" : "No"}</td>
+          <td style="white-space:nowrap">
+            <button class="cms-btn cms-btn-secondary cms-btn-sm" data-open="${cmsEsc(i.id)}">Reply</button>
+            ${cmsPreviewBtn("incident", i.id, "View website")}
+          </td>
+        </tr>`;
+          })
+          .join("") || '<tr><td colspan="6">No incidents.</td></tr>';
+
+      document.querySelectorAll("[data-open]").forEach((b) =>
+        b.addEventListener("click", () => openDetail(b.dataset.open, true))
+      );
+      document.querySelectorAll("[data-pick]").forEach((b) =>
+        b.addEventListener("change", () => {
+          if (b.checked) selectedIds.add(b.value);
+          else selectedIds.delete(b.value);
+          updateSelectedCount();
+        })
+      );
+      updateSelectedCount();
+    }
+
+    function setReplyOpen(on) {
+      document.getElementById("replyPanel").classList.toggle("is-open", !!on);
+    }
+
+    function openDetail(id, openReply) {
+      const i = (CMS.getStore().incidents || []).find((x) => x.id === id);
       if (!i) return;
       const panel = document.getElementById("detailPanel");
       panel.style.display = "block";
       document.getElementById("incId").value = i.id;
-      document.getElementById("dTitle").textContent = i.title;
+      document.getElementById("dTitle").textContent = i.title || "Untitled";
       document.getElementById("dDesc").textContent = (i.desc || "") + (i.descZh ? "\n" + i.descZh : "");
-      document.getElementById("dMeta").textContent = (i.coords || "") + " · " + (i.category || "");
+      document.getElementById("dMeta").textContent =
+        (i.coords || "") + " · " + catLabel(i.category) + (i.reporter ? " · " + i.reporter : "");
       document.getElementById("dImg").src = i.image || "";
+      document.getElementById("dImg").style.display = i.image ? "block" : "none";
       document.getElementById("status").value = i.status;
       document.getElementById("published").checked = !!i.published;
-      document.getElementById("staffNote").value = i.staffNote || "";
-      document.getElementById("staffNoteZh").value = i.staffNoteZh || "";
+      document.getElementById("staffReply").value = i.staffReply || i.staffNote || "";
+      document.getElementById("staffReplyZh").value = i.staffReplyZh || i.staffNoteZh || "";
+      document.getElementById("btnPreviewInc").href = cmsPreviewHref("incident", i.id);
+      setReplyOpen(!!openReply);
 
       const lat = i.lat || 22.32;
       const lng = i.lng || 114.17;
@@ -239,17 +446,88 @@
       const store = CMS.getStore();
       const idx = store.incidents.findIndex((x) => x.id === id);
       if (idx < 0) return;
+      const reply = document.getElementById("staffReply").value.trim();
+      const replyZh = document.getElementById("staffReplyZh").value.trim();
       store.incidents[idx] = Object.assign({}, store.incidents[idx], {
         status: document.getElementById("status").value,
         published: document.getElementById("published").checked,
-        staffNote: document.getElementById("staffNote").value.trim(),
-        staffNoteZh: document.getElementById("staffNoteZh").value.trim(),
+        staffReply: reply,
+        staffReplyZh: replyZh,
+        staffNote: reply,
+        staffNoteZh: replyZh,
         updatedAt: new Date().toISOString(),
       }, patch || {});
       CMS.setStore(store);
       renderList();
-      cmsToast("Incident updated");
+      cmsToast("Reply saved");
     }
+
+    function csvEscape(v) {
+      return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    }
+
+    function exportIncidentsCsv(rows, filename) {
+      if (!rows.length) return cmsToast("Nothing to export");
+      const headers = [
+        "id",
+        "title",
+        "category",
+        "status",
+        "published",
+        "date",
+        "createdAt",
+        "updatedAt",
+        "reporter",
+        "coords",
+        "lat",
+        "lng",
+        "staffReply",
+        "desc",
+      ];
+      const lines = [headers.join(",")].concat(
+        rows.map((i) =>
+          headers
+            .map((h) => {
+              if (h === "category") return csvEscape(i.category || "");
+              if (h === "staffReply") return csvEscape(i.staffReply || i.staffNote || "");
+              return csvEscape(i[h]);
+            })
+            .join(",")
+        )
+      );
+      cmsDownloadText(filename || "trailwatch-incidents.csv", lines.join("\n"), "text/csv;charset=utf-8");
+      cmsToast("CSV exported (" + rows.length + ")");
+    }
+
+    document.getElementById("selectAll").addEventListener("change", () => {
+      const on = document.getElementById("selectAll").checked;
+      document.querySelectorAll("#list [data-pick]").forEach((b) => {
+        b.checked = on;
+        if (on) selectedIds.add(b.value);
+        else selectedIds.delete(b.value);
+      });
+      updateSelectedCount();
+    });
+
+    document.getElementById("btnExportSelected").addEventListener("click", () => {
+      const all = CMS.getStore().incidents || [];
+      const rows = all.filter((i) => selectedIds.has(i.id));
+      if (!rows.length) return cmsToast("Select one or more reports first");
+      exportIncidentsCsv(rows, "trailwatch-incidents-selected.csv");
+    });
+
+    document.getElementById("btnExportRange").addEventListener("click", () => {
+      const fromVal = document.getElementById("exportFrom").value;
+      const toVal = document.getElementById("exportTo").value;
+      if (!fromVal && !toVal) return cmsToast("Pick a from and/or to date");
+      const from = fromVal ? new Date(fromVal + "T00:00:00") : null;
+      const to = toVal ? new Date(toVal + "T00:00:00") : null;
+      const rows = filteredIncidents({ from, to });
+      exportIncidentsCsv(rows, "trailwatch-incidents-range.csv");
+    });
+
+    document.getElementById("btnOpenReply").addEventListener("click", () => setReplyOpen(true));
+    document.getElementById("btnCloseReply").addEventListener("click", () => setReplyOpen(false));
 
     document.getElementById("incForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -266,6 +544,7 @@
       saveIncident({ status: "rejected", published: false });
     });
     document.getElementById("filterStatus").addEventListener("change", renderList);
+    document.getElementById("filterCategory").addEventListener("change", renderList);
     document.getElementById("onlyPending").addEventListener("change", renderList);
     renderList();
   </script>

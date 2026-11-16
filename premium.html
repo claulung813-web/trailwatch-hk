@@ -162,68 +162,27 @@
       subscribe(wanted);
     }
 
-    const premiumImages = [
-      "assets/brand/homepage-hero.jpeg",
-      "assets/brand/img-hiking.jpg",
-      "assets/brand/img-route.webp",
-    ];
-
-    const benefits = [
-      {
-        icon: "insights",
-        titleKey: "premium_feat_insights_title",
-        bodyKey: "premium_feat_insights_body",
-        image: premiumImages[0],
-      },
-      {
-        icon: "download",
-        titleKey: "premium_feat_offline_title",
-        bodyKey: "premium_feat_offline_body",
-        image: premiumImages[1],
-      },
-      {
-        icon: "hikes",
-        titleKey: "premium_feat_footprint_title",
-        bodyKey: "premium_feat_footprint_body",
-        image: premiumImages[2],
-      },
-      {
-        icon: "groupHikes",
-        titleKey: "premium_feat_groups_title",
-        bodyKey: "premium_feat_groups_body",
-        image: premiumImages[0],
-      },
-      {
-        icon: "live",
-        titleKey: "premium_feat_live_title",
-        bodyKey: "premium_feat_live_body",
-        image: premiumImages[1],
-      },
-      {
-        icon: "hikes",
-        titleKey: "premium_feat_offtrack_title",
-        bodyKey: "premium_feat_offtrack_body",
-        image: premiumImages[0],
-      },
-      {
-        icon: "badges",
-        titleKey: "premium_feat_badges_title",
-        bodyKey: "premium_feat_badges_body",
-        image: premiumImages[2],
-      },
-    ];
+    const zh = TW.getLang() === "zh";
+    const benefits =
+      typeof TW.getPremiumFeatures === "function"
+        ? TW.getPremiumFeatures()
+        : [];
 
     document.getElementById("premiumBenefits").innerHTML = benefits
-      .map(
-        (b) => `<article class="premium-benefit-card">
-          <div class="premium-benefit-media"><img src="${b.image}" alt="" loading="lazy" /></div>
+      .map((b) => {
+        const title = zh ? b.titleZh || b.title : b.title || b.titleZh;
+        const body = zh ? b.bodyZh || b.body : b.body || b.bodyZh;
+        const image = b.image || "assets/brand/homepage-hero.jpeg";
+        const icon = b.icon || "insights";
+        return `<article class="premium-benefit-card">
+          <div class="premium-benefit-media"><img src="${TW.escapeHtml(image)}" alt="" loading="lazy" /></div>
           <div class="premium-benefit-body">
-            <span class="premium-benefit-icon" aria-hidden="true">${twIcon(b.icon)}</span>
-            <h3>${TW.escapeHtml(TW.t(b.titleKey))}</h3>
-            <p>${TW.escapeHtml(TW.t(b.bodyKey))}</p>
+            <span class="premium-benefit-icon" aria-hidden="true">${typeof twIcon === "function" ? twIcon(icon) : ""}</span>
+            <h3>${TW.escapeHtml(title || "")}</h3>
+            <p>${TW.escapeHtml(body || "")}</p>
           </div>
-        </article>`
-      )
+        </article>`;
+      })
       .join("");
   </script>
 </body>

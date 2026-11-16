@@ -362,6 +362,12 @@ TW.createRouteMapEditor = function (opts) {
     getPath() {
       return spinePoints();
     },
+    getFullPath() {
+      return displayPath();
+    },
+    getMap() {
+      return map;
+    },
     getDraftId() {
       return draftId;
     },

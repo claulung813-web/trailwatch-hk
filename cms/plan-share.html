@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CMS — Plan share pages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/cms.css" />
+  <style>
+    .ps-opt {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+      background: #f3f4f6;
+      color: #6b7280;
+      margin-left: 0.35rem;
+      vertical-align: middle;
+    }
+    .ps-req {
+      background: #ecfdf3;
+      color: #166534;
+    }
+    .ps-section-label {
+      margin: 1.1rem 0 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+    }
+    .ps-extra-row {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.65rem;
+      margin-bottom: 0.5rem;
+      background: #fafafa;
+    }
+    .ps-extra-row .cms-toolbar { margin-top: 0.4rem; }
+    #psMap { height: 280px; border-radius: 12px; border: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body class="cms-body">
+  <div id="cmsShell">
+    <h1>Plan share pages</h1>
+    <p class="sub">
+      Staff fields for official plan-share pages (same layout as
+      <a href="https://www.trailwatch.hk/plan-share/286219" target="_blank" rel="noopener">trailwatch.hk/plan-share/286219</a>).
+      Marked <span class="ps-opt">optional</span> can be left blank; the website hides empty blocks.
+      Use <strong>extra sections</strong> for flexible content (kit list, closures, ferry tips, etc.).
+    </p>
+
+    <div class="cms-row">
+      <div class="cms-card">
+        <h3 style="margin-top:0" id="formTitle">Edit plan share</h3>
+        <form class="cms-form" id="psForm">
+          <input type="hidden" id="editId" />
+
+          <p class="ps-section-label">Basics</p>
+          <label>Title (EN) <span class="ps-opt ps-req">required</span></label>
+          <input id="title" required />
+          <label>Title (繁) <span class="ps-opt">optional</span></label>
+          <input id="titleZh" />
+          <label>Author <span class="ps-opt">optional</span></label>
+          <input id="author" value="TrailWatch" />
+          <label>Published date <span class="ps-opt">optional</span></label>
+          <input id="pubDate" placeholder="04/11/2026" />
+          <label>District <span class="ps-opt">optional</span></label>
+          <select id="district"></select>
+
+          <p class="ps-section-label">Story</p>
+          <label>Description (EN) <span class="ps-opt">optional</span></label>
+          <textarea id="desc" rows="5"></textarea>
+          <label>Description (繁) <span class="ps-opt">optional</span></label>
+          <textarea id="descZh" rows="5"></textarea>
+          <label>Itinerary (EN) <span class="ps-opt">optional</span></label>
+          <input id="itinerary" placeholder="Start > via > end" />
+          <label>Itinerary (繁) <span class="ps-opt">optional</span></label>
+          <input id="itineraryZh" />
+
+          <p class="ps-section-label">Stats</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem">
+            <div>
+              <label>Distance km <span class="ps-opt">optional</span></label>
+              <input id="distanceKm" placeholder="5.15" />
+            </div>
+            <div>
+              <label>Duration clock <span class="ps-opt">optional</span></label>
+              <input id="durationClock" placeholder="1:58:51" />
+            </div>
+            <div>
+              <label>Duration text <span class="ps-opt">optional</span></label>
+              <input id="duration" placeholder="约 2 hours" />
+            </div>
+          </div>
+          <label>Duration text (繁) <span class="ps-opt">optional</span></label>
+          <input id="durationZh" placeholder="約 2 小時" />
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0.5rem">
+            <div>
+              <label>Difficulty 1–5 <span class="ps-opt">optional</span></label>
+              <input id="difficulty" type="number" min="1" max="5" />
+            </div>
+            <div>
+              <label>Elev. change m <span class="ps-opt">optional</span></label>
+              <input id="elevChange" />
+            </div>
+            <div>
+              <label>Elev max m <span class="ps-opt">optional</span></label>
+              <input id="elevMax" />
+            </div>
+            <div>
+              <label>Elev min m <span class="ps-opt">optional</span></label>
+              <input id="elevMin" />
+            </div>
+          </div>
+          <label>Difficulty note (EN) <span class="ps-opt">optional</span></label>
+          <textarea id="difficultyNote" rows="2"></textarea>
+          <label>Difficulty note (繁) <span class="ps-opt">optional</span></label>
+          <textarea id="difficultyNoteZh" rows="2"></textarea>
+
+          <p class="ps-section-label">Transportation + Google Maps</p>
+          <label>Start name (EN) <span class="ps-opt">optional</span></label>
+          <input id="transportStartName" placeholder="Wu Kau Tang" />
+          <label>Start name (繁) <span class="ps-opt">optional</span></label>
+          <input id="transportStartNameZh" />
+          <label>How to get to start (EN) <span class="ps-opt">optional</span></label>
+          <textarea id="transportStart" rows="2" placeholder="Green Minibus 20R · …"></textarea>
+          <label>How to get to start (繁) <span class="ps-opt">optional</span></label>
+          <textarea id="transportStartZh" rows="2"></textarea>
+          <label>Google Maps link — start <span class="ps-opt">optional</span></label>
+          <input id="transportStartMaps" placeholder="https://maps.google.com/?q=…" />
+
+          <label>End name (EN) <span class="ps-opt">optional</span></label>
+          <input id="transportEndName" placeholder="Sam A Village" />
+          <label>End name (繁) <span class="ps-opt">optional</span></label>
+          <input id="transportEndNameZh" />
+          <label>How to leave / finish (EN) <span class="ps-opt">optional</span></label>
+          <textarea id="transportEnd" rows="2"></textarea>
+          <label>How to leave / finish (繁) <span class="ps-opt">optional</span></label>
+          <textarea id="transportEndZh" rows="2"></textarea>
+          <label>Google Maps link — end <span class="ps-opt">optional</span></label>
+          <input id="transportEndMaps" placeholder="https://maps.google.com/?q=…" />
+
+          <p class="ps-section-label">Notes &amp; media</p>
+          <label>Safety / AFCD notes (EN) <span class="ps-opt">optional</span></label>
+          <textarea id="notes" rows="3"></textarea>
+          <label>Safety / AFCD notes (繁) <span class="ps-opt">optional</span></label>
+          <textarea id="notesZh" rows="3"></textarea>
+          <label>Cover image URL <span class="ps-opt">optional</span></label>
+          <input id="image" placeholder="https://…" />
+          <label>Photo URLs (one per line) <span class="ps-opt">optional</span></label>
+          <textarea id="photos" rows="3"></textarea>
+
+          <p class="ps-section-label">Extra sections <span class="ps-opt">optional</span> — flexible blocks</p>
+          <div id="extraList"></div>
+          <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnAddExtra">+ Add section</button>
+
+          <p class="ps-section-label">Map path <span class="ps-opt">optional</span></p>
+          <div class="cms-toolbar">
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="clearPath">Clear path</button>
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="undoPoint">Undo point</button>
+            <span id="pathCount" style="font-size:0.8rem;color:#6b7280">0 points</span>
+          </div>
+          <div id="psMap"></div>
+
+          <div class="cms-checks" style="margin-top:0.85rem">
+            <label><input type="checkbox" id="published" checked /> Published on frontend</label>
+            <label><input type="checkbox" id="official" checked /> Official TrailWatch plan</label>
+          </div>
+
+          <div class="cms-toolbar" style="margin-top:0.85rem">
+            <button type="submit" class="cms-btn cms-btn-primary">Save plan share</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="resetForm">New</button>
+            <a class="cms-btn cms-btn-secondary" id="btnPreview" href="../plan-share.html" target="_blank" rel="noopener">View website</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="cms-card">
+        <h3 style="margin-top:0">Plan shares</h3>
+        <table class="cms-table">
+          <thead>
+            <tr><th>Title</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/live-routes.js"></script>
+  <script src="../js/cms-store.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="js/cms-ui.js"></script>
+  <script>
+    cmsInitShell("plan-share");
+
+    let pathPts = [];
+    let map, lineLayer, markers = [];
+
+    function districtOptions() {
+      const sel = document.getElementById("district");
+      const districts = (typeof TW !== "undefined" && TW.districts) || [
+        { id: "north", label: "North" },
+        { id: "sai-kung", label: "Sai Kung" },
+        { id: "lantau", label: "Lantau" },
+        { id: "hk-island", label: "HK Island" },
+        { id: "kowloon", label: "Kowloon" },
+      ];
+      sel.innerHTML =
+        '<option value="">—</option>' +
+        districts
+          .map((d) => `<option value="${cmsEsc(d.id || d)}">${cmsEsc(d.label || d.name || d.id || d)}</option>`)
+          .join("");
+    }
+
+    function refreshPathUi() {
+      document.getElementById("pathCount").textContent = pathPts.length + " points";
+      if (!map) return;
+      if (lineLayer) map.removeLayer(lineLayer);
+      markers.forEach((m) => map.removeLayer(m));
+      markers = [];
+      if (pathPts.length) {
+        lineLayer = L.polyline(pathPts, { color: "#2563eb", weight: 4 }).addTo(map);
+        pathPts.forEach((p) => {
+          markers.push(L.circleMarker(p, { radius: 4, color: "#166534" }).addTo(map));
+        });
+        if (pathPts.length > 1) map.fitBounds(lineLayer.getBounds().pad(0.15));
+        else map.setView(pathPts[0], 13);
+      }
+    }
+
+    function initMap() {
+      map = L.map("psMap").setView([22.4, 114.15], 11);
+      if (typeof TW !== "undefined" && TW.addMapTiles) TW.addMapTiles(map);
+      else {
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap",
+        }).addTo(map);
+      }
+      map.on("click", (e) => {
+        pathPts.push([e.latlng.lat, e.latlng.lng]);
+        refreshPathUi();
+      });
+      setTimeout(() => map.invalidateSize(), 80);
+    }
+
+    function emptyExtra() {
+      return { id: "ex_" + Date.now().toString(36), label: "", labelZh: "", body: "", bodyZh: "" };
+    }
+
+    function renderExtras(list) {
+      const root = document.getElementById("extraList");
+      const items = list && list.length ? list : [];
+      root.innerHTML = items
+        .map(
+          (ex, i) => `
+        <div class="ps-extra-row" data-i="${i}">
+          <label>Section label (EN)</label>
+          <input data-f="label" value="${cmsEsc(ex.label || "")}" placeholder="Suggested kit" />
+          <label>Section label (繁)</label>
+          <input data-f="labelZh" value="${cmsEsc(ex.labelZh || "")}" />
+          <label>Body (EN)</label>
+          <textarea data-f="body" rows="2">${cmsEsc(ex.body || "")}</textarea>
+          <label>Body (繁)</label>
+          <textarea data-f="bodyZh" rows="2">${cmsEsc(ex.bodyZh || "")}</textarea>
+          <div class="cms-toolbar">
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-rm="${i}">Remove</button>
+          </div>
+        </div>`
+        )
+        .join("");
+      root.querySelectorAll("[data-rm]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = readExtras();
+          next.splice(Number(btn.dataset.rm), 1);
+          renderExtras(next);
+        });
+      });
+    }
+
+    function readExtras() {
+      return [...document.querySelectorAll("#extraList .ps-extra-row")].map((row, i) => {
+        const get = (f) => (row.querySelector('[data-f="' + f + '"]') || {}).value || "";
+        return {
+          id: "ex_" + i + "_" + Date.now().toString(36).slice(-4),
+          label: get("label"),
+          labelZh: get("labelZh"),
+          body: get("body"),
+          bodyZh: get("bodyZh"),
+        };
+      }).filter((x) => x.label || x.labelZh || x.body || x.bodyZh);
+    }
+
+    function setPreview(id) {
+      const a = document.getElementById("btnPreview");
+      a.href = id ? cmsPreviewHref("planShare", id) : "../plan-share.html";
+    }
+
+    function fillForm(p) {
+      document.getElementById("editId").value = (p && p.id) || "";
+      document.getElementById("formTitle").textContent = p && p.id ? "Edit plan share" : "New plan share";
+      document.getElementById("title").value = (p && p.title) || "";
+      document.getElementById("titleZh").value = (p && p.titleZh) || "";
+      document.getElementById("author").value = (p && p.author) || "TrailWatch";
+      document.getElementById("pubDate").value = (p && p.date) || "";
+      document.getElementById("district").value = (p && p.district) || "";
+      document.getElementById("desc").value = (p && p.desc) || "";
+      document.getElementById("descZh").value = (p && p.descZh) || "";
+      document.getElementById("itinerary").value = (p && p.itinerary) || "";
+      document.getElementById("itineraryZh").value = (p && p.itineraryZh) || "";
+      document.getElementById("distanceKm").value = p && p.distanceKm != null ? p.distanceKm : "";
+      document.getElementById("durationClock").value = (p && p.durationClock) || "";
+      document.getElementById("duration").value = (p && p.duration) || "";
+      document.getElementById("durationZh").value = (p && p.durationZh) || "";
+      document.getElementById("difficulty").value = p && p.difficulty != null ? p.difficulty : "";
+      document.getElementById("elevChange").value = p && p.elevChange != null ? p.elevChange : "";
+      document.getElementById("elevMax").value = p && p.elevMax != null ? p.elevMax : "";
+      document.getElementById("elevMin").value = p && p.elevMin != null ? p.elevMin : "";
+      document.getElementById("difficultyNote").value = (p && p.difficultyNote) || "";
+      document.getElementById("difficultyNoteZh").value = (p && p.difficultyNoteZh) || "";
+      document.getElementById("transportStartName").value = (p && p.transportStartName) || "";
+      document.getElementById("transportStartNameZh").value = (p && p.transportStartNameZh) || "";
+      document.getElementById("transportStart").value = (p && p.transportStart) || "";
+      document.getElementById("transportStartZh").value = (p && p.transportStartZh) || "";
+      document.getElementById("transportStartMaps").value = (p && p.transportStartMaps) || "";
+      document.getElementById("transportEndName").value = (p && p.transportEndName) || "";
+      document.getElementById("transportEndNameZh").value = (p && p.transportEndNameZh) || "";
+      document.getElementById("transportEnd").value = (p && p.transportEnd) || "";
+      document.getElementById("transportEndZh").value = (p && p.transportEndZh) || "";
+      document.getElementById("transportEndMaps").value = (p && p.transportEndMaps) || "";
+      document.getElementById("notes").value = (p && p.notes) || "";
+      document.getElementById("notesZh").value = (p && p.notesZh) || "";
+      document.getElementById("image").value = (p && p.image) || "";
+      document.getElementById("photos").value = ((p && p.photos) || []).join("\n");
+      document.getElementById("published").checked = !p || p.published !== false;
+      document.getElementById("official").checked = !p || p.official !== false;
+      pathPts = ((p && p.path) || []).map((x) => [Number(x[0]), Number(x[1])]);
+      renderExtras((p && p.extraSections) || []);
+      refreshPathUi();
+      setPreview(p && p.id);
+    }
+
+    function readForm() {
+      const id = document.getElementById("editId").value || "ps_" + Date.now().toString(36);
+      const photos = document
+        .getElementById("photos")
+        .value.split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const num = (el) => {
+        const v = document.getElementById(el).value.trim();
+        if (v === "") return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : null;
+      };
+      return {
+        id,
+        title: document.getElementById("title").value.trim(),
+        titleZh: document.getElementById("titleZh").value.trim(),
+        author: document.getElementById("author").value.trim() || "TrailWatch",
+        date: document.getElementById("pubDate").value.trim(),
+        district: document.getElementById("district").value,
+        desc: document.getElementById("desc").value.trim(),
+        descZh: document.getElementById("descZh").value.trim(),
+        itinerary: document.getElementById("itinerary").value.trim(),
+        itineraryZh: document.getElementById("itineraryZh").value.trim(),
+        distanceKm: num("distanceKm"),
+        durationClock: document.getElementById("durationClock").value.trim(),
+        duration: document.getElementById("duration").value.trim(),
+        durationZh: document.getElementById("durationZh").value.trim(),
+        difficulty: num("difficulty"),
+        elevChange: num("elevChange"),
+        elevMax: num("elevMax"),
+        elevMin: num("elevMin"),
+        difficultyNote: document.getElementById("difficultyNote").value.trim(),
+        difficultyNoteZh: document.getElementById("difficultyNoteZh").value.trim(),
+        transportStartName: document.getElementById("transportStartName").value.trim(),
+        transportStartNameZh: document.getElementById("transportStartNameZh").value.trim(),
+        transportStart: document.getElementById("transportStart").value.trim(),
+        transportStartZh: document.getElementById("transportStartZh").value.trim(),
+        transportStartMaps: document.getElementById("transportStartMaps").value.trim(),
+        transportEndName: document.getElementById("transportEndName").value.trim(),
+        transportEndNameZh: document.getElementById("transportEndNameZh").value.trim(),
+        transportEnd: document.getElementById("transportEnd").value.trim(),
+        transportEndZh: document.getElementById("transportEndZh").value.trim(),
+        transportEndMaps: document.getElementById("transportEndMaps").value.trim(),
+        notes: document.getElementById("notes").value.trim(),
+        notesZh: document.getElementById("notesZh").value.trim(),
+        image: document.getElementById("image").value.trim(),
+        photos,
+        extraSections: readExtras(),
+        path: pathPts.slice(),
+        published: document.getElementById("published").checked,
+        official: document.getElementById("official").checked,
+      };
+    }
+
+    function renderList() {
+      const rows = CMS.getPlanShares()
+        .slice()
+        .sort((a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")));
+      document.getElementById("list").innerHTML = rows
+        .map((p) => {
+          const title = cmsEsc(p.titleZh || p.title || p.id);
+          const st = p.published === false ? "Draft" : "Live";
+          return `<tr>
+            <td>${title}${p.official ? ' <span class="ps-opt ps-req">Official</span>' : ""}</td>
+            <td>${st}</td>
+            <td class="cms-toolbar" style="justify-content:flex-end">
+              ${cmsPreviewBtn("planShare", p.id, "View")}
+              <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-edit="${cmsEsc(p.id)}">Edit</button>
+            </td>
+          </tr>`;
+        })
+        .join("") || `<tr><td colspan="3" class="cms-muted">No plan shares yet</td></tr>`;
+      document.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = CMS.getPlanShare(btn.dataset.edit);
+          if (p) {
+            fillForm(p);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      });
+    }
+
+    document.getElementById("btnAddExtra").addEventListener("click", () => {
+      const next = readExtras();
+      next.push(emptyExtra());
+      renderExtras(next);
+    });
+    document.getElementById("clearPath").addEventListener("click", () => {
+      pathPts = [];
+      refreshPathUi();
+    });
+    document.getElementById("undoPoint").addEventListener("click", () => {
+      pathPts.pop();
+      refreshPathUi();
+    });
+    document.getElementById("resetForm").addEventListener("click", () => fillForm(null));
+    document.getElementById("psForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = readForm();
+      if (!data.title) {
+        cmsToast("Title is required");
+        return;
+      }
+      CMS.savePlanShare(data);
+      cmsToast("Plan share saved");
+      fillForm(CMS.getPlanShare(data.id));
+      renderList();
+    });
+
+    districtOptions();
+    initMap();
+    const seed = CMS.getPlanShare("ps_286219") || CMS.getPlanShares()[0] || null;
+    fillForm(seed);
+    renderList();
+  </script>
+</body>
+</html>

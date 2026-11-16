@@ -10,25 +10,73 @@
 <body class="cms-body">
   <div id="cmsShell">
     <h1>Group hikes</h1>
-    <p class="sub">Pin community group hikes, or disable / remove a user-organized hike with a reason (participants notified in demo).</p>
+    <p class="sub">Organise official TrailWatch group hikes (shown as Official on the website), review community hikes, filter public/private, search by title or host, and disable/remove with a reason. CSV export is available here for staff; a later API can feed the same fields into BI tools.</p>
 
-    <div class="cms-card">
-      <table class="cms-table">
-        <thead>
-          <tr><th>Group hike</th><th>Host</th><th>Status</th><th>Pinned</th><th></th></tr>
-        </thead>
-        <tbody id="list"></tbody>
-      </table>
+    <div class="cms-row">
+      <div class="cms-card" style="flex:1;min-width:280px">
+        <h3 style="margin-top:0" id="formTitle">Organise official group hike</h3>
+        <form class="cms-form" id="offForm">
+          <input type="hidden" id="editId" />
+          <label>Title (EN)</label>
+          <input id="title" required placeholder="TrailWatch Sai Kung clean-up hike" />
+          <label>Title (繁)</label>
+          <input id="titleZh" />
+          <label>Date (ISO)</label>
+          <input id="dateISO" type="date" required />
+          <label>Place (EN)</label>
+          <input id="place" placeholder="Sai Kung East" />
+          <label>Place (繁)</label>
+          <input id="placeZh" />
+          <label>Gather point</label>
+          <input id="gatherPoint" />
+          <label>Gather time</label>
+          <input id="gatherTime" placeholder="08:30" />
+          <label>Participant limit</label>
+          <input id="participantLimit" type="number" min="2" value="20" />
+          <label>Cover image URL</label>
+          <input id="image" />
+          <label>Description</label>
+          <textarea id="description" rows="3"></textarea>
+          <label class="cms-checks"><input type="checkbox" id="official" checked /> Official TrailWatch event</label>
+          <label class="cms-checks"><input type="checkbox" id="published" checked /> Published on frontend</label>
+          <div class="cms-toolbar">
+            <button type="submit" class="cms-btn cms-btn-primary">Save official hike</button>
+            <button type="button" class="cms-btn cms-btn-secondary" id="btnReset">Clear</button>
+          </div>
+        </form>
+      </div>
+      <div class="cms-card" style="flex:1.3;min-width:280px">
+        <div class="cms-toolbar" style="flex-wrap:wrap;gap:0.45rem">
+          <select id="filterView">
+            <option value="all">All group hikes</option>
+            <option value="official">Official (TrailWatch)</option>
+            <option value="new-public">New public (not yet reviewed)</option>
+          </select>
+          <select id="filterPrivacy" title="Public / private">
+            <option value="all">All visibility</option>
+            <option value="public">Public</option>
+            <option value="private">Private</option>
+          </select>
+          <input id="listSearch" type="search" placeholder="Search title or host…" style="min-width:160px;flex:1" />
+          <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="btnExportCsv">Export CSV</button>
+        </div>
+        <table class="cms-table">
+          <thead>
+            <tr><th>Group hike</th><th>Host</th><th>Public / private</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="cms-modal-backdrop" id="modal" role="dialog" aria-modal="true">
       <div class="cms-modal">
-        <h3>Disable / remove group hike</h3>
+        <h3 id="modalTitle">Disable / remove group hike</h3>
         <p class="cms-modal-sub" id="modalSub"></p>
         <div class="cms-form">
-          <label>Reason (sent to participants)</label>
-          <textarea id="reason" rows="3" placeholder="e.g. Safety concern / policy violation…"></textarea>
-          <label class="cms-checks"><input type="checkbox" id="notify" checked /> Notify participants</label>
+          <label>Reason for disabling <span style="font-weight:400;color:#6b7280">(required — sent to host / participants)</span></label>
+          <textarea id="reason" rows="3" placeholder="e.g. Safety concern / policy violation / duplicate listing…"></textarea>
+          <label class="cms-checks"><input type="checkbox" id="notify" checked /> Notify host &amp; participants</label>
         </div>
         <div class="cms-modal-actions">
           <button type="button" class="cms-btn cms-btn-danger" id="confirmDisable">Disable &amp; notify</button>
@@ -40,22 +88,86 @@
   <script src="../js/data.js"></script>
   <script src="../js/live-routes.js"></script>
   <script src="../js/cms-store.js"></script>
+  <script src="../js/app.js"></script>
   <script src="js/cms-ui.js"></script>
   <script>
     cmsInitShell("group-hikes");
     let pendingId = null;
+    let pendingMode = "disable"; // disable | remove
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("filter") === "new-public") {
+      document.getElementById("filterView").value = "new-public";
+    } else if (params.get("filter") === "official") {
+      document.getElementById("filterView").value = "official";
+    }
+    if (params.get("privacy") === "private" || params.get("privacy") === "public") {
+      document.getElementById("filterPrivacy").value = params.get("privacy");
+    }
+
+    function isPublicGroup(g) {
+      const v = String((g && (g.visibility || g.privacy)) || "public").toLowerCase();
+      return v !== "private" && v !== "friends";
+    }
+
+    function isOfficialGroup(g) {
+      if (!g) return false;
+      if (g.official === true || g.source === "cms") return true;
+      const host = String(g.host || g.organizerName || g.organizer || "").toLowerCase();
+      if (host.indexOf("trailwatch") >= 0) return true;
+      const email = String(g.organizerEmail || "").toLowerCase();
+      return email.indexOf("@trailwatch") >= 0 || email === "staff@trailwatch.hk";
+    }
+
+    function officialList() {
+      return (CMS.getStore().officialGroupHikes || []).filter((g) => g && !g.removed);
+    }
 
     function groups() {
-      const fromTw = (TW.groupHikes || TW.demoGroupHikes || []).map((g) => ({
-        id: g.id,
-        title: g.title || g.name || g.id,
-        host: g.host || g.organizer || g.user || "—",
-      }));
-      if (fromTw.length) return fromTw;
-      return [
-        { id: "meetup_0", title: "Wilson Trail Section 4 meetup", host: "Alex Wong" },
-        { id: "meetup_1", title: "Dragon's Back sunrise hike", host: "Community host" },
-      ];
+      const byId = {};
+      officialList().forEach((g) => {
+        byId[g.id] = {
+          id: g.id,
+          title: g.title || g.name || g.id,
+          titleZh: g.titleZh || "",
+          host: g.organizerName || "TrailWatch",
+          dateISO: g.dateISO || g.date || "",
+          place: g.place || "",
+          visibility: g.visibility || "public",
+          source: "cms",
+          official: true,
+          published: g.published !== false,
+        };
+      });
+      (typeof TW.getGroupHikes === "function" ? TW.getGroupHikes() : []).forEach((g) => {
+        if (!g || !g.id || byId[g.id]) return;
+        byId[g.id] = {
+          id: g.id,
+          title: g.title || g.name || g.id,
+          titleZh: g.titleZh || "",
+          host: g.host || g.organizer || g.organizerName || g.user || "—",
+          dateISO: g.dateISO || g.date || "",
+          place: g.place || "",
+          visibility: g.visibility || g.privacy || "public",
+          source: "user",
+          official: isOfficialGroup(g),
+        };
+      });
+      (TW.previewGroupHikes || []).forEach((g) => {
+        if (!g || !g.id || byId[g.id]) return;
+        byId[g.id] = {
+          id: g.id,
+          title: g.title || g.name || g.id,
+          titleZh: g.titleZh || "",
+          host: g.host || g.organizer || g.organizerName || g.user || "—",
+          dateISO: g.dateISO || g.date || "",
+          place: g.place || "",
+          visibility: g.visibility || g.privacy || "public",
+          source: "preview",
+          official: isOfficialGroup(g),
+        };
+      });
+      return Object.keys(byId).map((id) => byId[id]);
     }
 
     function modMap() {
@@ -64,41 +176,166 @@
       return m;
     }
 
+    function filteredGroups() {
+      const view = document.getElementById("filterView").value;
+      const privacy = document.getElementById("filterPrivacy").value;
+      const q = document.getElementById("listSearch").value.trim().toLowerCase();
+      const mods = modMap();
+      return groups().filter((g) => {
+        const mod = mods[g.id] || {};
+        const pub = isPublicGroup(g);
+        if (view === "official" && !g.official) return false;
+        if (view === "new-public" && !(pub && !g.official && !mod.acked && !mod.disabled)) return false;
+        if (privacy === "public" && !pub) return false;
+        if (privacy === "private" && pub) return false;
+        if (q) {
+          const hay = [g.title, g.titleZh, g.host, g.id].join(" ").toLowerCase();
+          if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+      });
+    }
+
+    function openDisableModal(id, mode) {
+      pendingId = id;
+      pendingMode = mode || "disable";
+      const g = groups().find((x) => x.id === pendingId);
+      document.getElementById("modalTitle").textContent =
+        pendingMode === "remove" ? "Remove official group hike" : "Disable group hike";
+      document.getElementById("modalSub").textContent = g ? g.title + " · " + (g.host || "") : pendingId;
+      document.getElementById("reason").value = "";
+      document.getElementById("notify").checked = true;
+      document.getElementById("confirmDisable").textContent =
+        pendingMode === "remove" ? "Remove & notify" : "Disable & notify";
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function csvEscape(v) {
+      return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    }
+
+    function exportCsv() {
+      const mods = modMap();
+      const rows = filteredGroups();
+      if (!rows.length) return cmsToast("Nothing to export");
+      const headers = ["id", "title", "host", "visibility", "official", "status", "date", "place", "source", "disableReason"];
+      const lines = [headers.join(",")].concat(
+        rows.map((g) => {
+          const mod = mods[g.id] || {};
+          const pub = isPublicGroup(g);
+          let status = "live";
+          if (mod.disabled) status = "disabled";
+          else if (g.official && g.published === false) status = "draft";
+          else if (g.official) status = "official";
+          else if (mod.acked) status = "reviewed";
+          return [
+            g.id,
+            g.title,
+            g.host,
+            pub ? "public" : "private",
+            g.official ? "yes" : "no",
+            status,
+            g.dateISO || "",
+            g.place || "",
+            g.source || "",
+            mod.reason || "",
+          ]
+            .map(csvEscape)
+            .join(",");
+        })
+      );
+      cmsDownloadText("trailwatch-group-hikes.csv", lines.join("\n"), "text/csv;charset=utf-8");
+      cmsToast("CSV exported (" + rows.length + ")");
+    }
+
+    function resetForm() {
+      document.getElementById("offForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "Organise official group hike";
+      document.getElementById("official").checked = true;
+      document.getElementById("published").checked = true;
+      document.getElementById("participantLimit").value = "20";
+    }
+
+    function fillForm(g) {
+      document.getElementById("editId").value = g.id;
+      document.getElementById("formTitle").textContent = "Edit official group hike";
+      document.getElementById("title").value = g.title || "";
+      document.getElementById("titleZh").value = g.titleZh || "";
+      document.getElementById("dateISO").value = g.dateISO || "";
+      document.getElementById("place").value = g.place || "";
+      document.getElementById("placeZh").value = g.placeZh || "";
+      document.getElementById("gatherPoint").value = g.gatherPoint || "";
+      document.getElementById("gatherTime").value = g.gatherTime || "";
+      document.getElementById("participantLimit").value = g.participantLimit || 20;
+      document.getElementById("image").value = g.image || "";
+      document.getElementById("description").value = g.description || "";
+      document.getElementById("official").checked = g.official !== false;
+      document.getElementById("published").checked = g.published !== false;
+    }
+
     function render() {
       const mods = modMap();
-      document.getElementById("list").innerHTML = groups().map((g) => {
+      const list = filteredGroups();
+      document.getElementById("list").innerHTML = list.map((g) => {
         const mod = mods[g.id] || {};
+        const pub = isPublicGroup(g);
+        const needsReview = pub && !g.official && !mod.acked && !mod.disabled;
         return `<tr>
-          <td><strong>${cmsEsc(g.title)}</strong><br/><span class="cms-muted">${cmsEsc(g.id)}</span></td>
-          <td>${cmsEsc(g.host)}</td>
-          <td>${mod.disabled ? `<span class="cms-badge draft">Disabled</span><br/><span class="cms-muted">${cmsEsc(mod.reason || "")}</span>` : '<span class="cms-badge pub">Live</span>'}</td>
-          <td>${mod.pinned ? '<span class="cms-badge pub">Pinned</span>' : "—"}</td>
           <td>
+            <strong>${cmsEsc(g.title)}</strong>
+            ${g.official ? ' <span class="cms-badge gov">Official</span>' : ""}
+            ${needsReview ? ' <span class="cms-badge draft">New</span>' : ""}
+            <br/><span class="cms-muted">${cmsEsc(g.id)}</span>
+          </td>
+          <td>${cmsEsc(g.host)}</td>
+          <td>${pub
+            ? '<span class="cms-badge pub">Public</span>'
+            : '<span class="cms-badge draft">Private</span>'}</td>
+          <td>${mod.disabled
+            ? `<span class="cms-badge draft">Disabled</span><br/><span class="cms-muted">${cmsEsc(mod.reason || "")}</span>`
+            : g.official
+              ? (g.published === false ? '<span class="cms-badge draft">Draft</span>' : '<span class="cms-badge pub">Official live</span>')
+              : mod.acked
+                ? '<span class="cms-badge pub">Reviewed</span>'
+                : '<span class="cms-badge pub">Live</span>'}${mod.pinned ? '<br/><span class="cms-badge pub">Pinned</span>' : ""}</td>
+          <td style="white-space:nowrap">
+            ${g.official ? `<button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-oedit="${cmsEsc(g.id)}">Edit</button>` : ""}
+            ${needsReview ? `<button type="button" class="cms-btn cms-btn-primary cms-btn-sm" data-ack="${cmsEsc(g.id)}">Mark reviewed</button>` : ""}
             <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-pin="${cmsEsc(g.id)}">${mod.pinned ? "Unpin" : "Pin"}</button>
             ${cmsPreviewBtn("group", g.id, "View website")}
-            ${mod.disabled
-              ? `<button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-restore="${cmsEsc(g.id)}">Restore</button>`
-              : `<button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-disable="${cmsEsc(g.id)}" data-cms-no-confirm="1">Disable</button>`}
+            ${g.official
+              ? `<button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-cms-no-confirm="1" data-orm="${cmsEsc(g.id)}">Remove</button>`
+              : mod.disabled
+                ? `<button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" data-restore="${cmsEsc(g.id)}">Restore</button>`
+                : `<button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-disable="${cmsEsc(g.id)}" data-cms-no-confirm="1">Disable</button>`}
           </td>
         </tr>`;
-      }).join("");
+      }).join("") || '<tr><td colspan="5" class="cms-muted">No group hikes match this filter.</td></tr>';
+
+      document.querySelectorAll("[data-oedit]").forEach((b) => b.addEventListener("click", () => {
+        const g = officialList().find((x) => x.id === b.dataset.oedit);
+        if (g) fillForm(g);
+      }));
+      document.querySelectorAll("[data-orm]").forEach((b) =>
+        b.addEventListener("click", () => openDisableModal(b.dataset.orm, "remove"))
+      );
+      document.querySelectorAll("[data-ack]").forEach((b) => b.addEventListener("click", () => {
+        upsert(b.dataset.ack, { acked: true, ackedAt: new Date().toISOString() });
+        cmsToast("Marked as reviewed");
+      }));
       document.querySelectorAll("[data-pin]").forEach((b) => b.addEventListener("click", () => upsert(b.dataset.pin, { pinned: !(modMap()[b.dataset.pin] || {}).pinned })));
       document.querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", () => upsert(b.dataset.restore, { disabled: false, reason: "", notified: false })));
-      document.querySelectorAll("[data-disable]").forEach((b) => b.addEventListener("click", () => {
-        pendingId = b.dataset.disable;
-        const g = groups().find((x) => x.id === pendingId);
-        document.getElementById("modalSub").textContent = g ? g.title : pendingId;
-        document.getElementById("reason").value = "";
-        document.getElementById("notify").checked = true;
-        document.getElementById("modal").classList.add("open");
-      }));
+      document.querySelectorAll("[data-disable]").forEach((b) =>
+        b.addEventListener("click", () => openDisableModal(b.dataset.disable, "disable"))
+      );
     }
 
     function upsert(id, patch) {
       const s = CMS.getStore();
       const list = (s.groupHikeModeration || []).slice();
       const i = list.findIndex((x) => x.id === id);
-      const base = i >= 0 ? list[i] : { id, pinned: false, disabled: false, reason: "", notified: false };
+      const base = i >= 0 ? list[i] : { id, pinned: false, disabled: false, acked: false, reason: "", notified: false };
       const next = Object.assign({}, base, patch, { updatedAt: new Date().toISOString() });
       if (i >= 0) list[i] = next; else list.push(next);
       s.groupHikeModeration = list;
@@ -106,21 +343,87 @@
       render();
     }
 
+    document.getElementById("filterView").addEventListener("change", render);
+    document.getElementById("filterPrivacy").addEventListener("change", render);
+    document.getElementById("listSearch").addEventListener("input", render);
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+    document.getElementById("btnReset").addEventListener("click", resetForm);
+    document.getElementById("offForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const s = CMS.getStore();
+      const id = document.getElementById("editId").value || "ogh_" + Date.now().toString(36);
+      const existing = (s.officialGroupHikes || []).find((x) => x.id === id);
+      const dateISO = document.getElementById("dateISO").value;
+      const entry = {
+        id,
+        official: document.getElementById("official").checked,
+        published: document.getElementById("published").checked,
+        removed: false,
+        visibility: "public",
+        source: "cms",
+        title: document.getElementById("title").value.trim(),
+        titleZh: document.getElementById("titleZh").value.trim(),
+        dateISO,
+        date: dateISO,
+        place: document.getElementById("place").value.trim(),
+        placeZh: document.getElementById("placeZh").value.trim(),
+        gatherPoint: document.getElementById("gatherPoint").value.trim(),
+        gatherTime: document.getElementById("gatherTime").value.trim(),
+        participantLimit: Number(document.getElementById("participantLimit").value) || 20,
+        image: document.getElementById("image").value.trim() ||
+          "https://images.unsplash.com/photo-1551632811-561732d1e5ec?w=600&q=60",
+        description: document.getElementById("description").value.trim(),
+        organizerName: "TrailWatch",
+        organizerEmail: "staff@trailwatch.hk",
+        createdAt: existing ? existing.createdAt : new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      const list = (s.officialGroupHikes || []).slice();
+      const i = list.findIndex((x) => x.id === id);
+      if (i >= 0) list[i] = Object.assign({}, list[i], entry);
+      else list.unshift(entry);
+      s.officialGroupHikes = list;
+      CMS.setStore(s);
+      cmsToast("Official group hike saved — visible on website");
+      resetForm();
+      render();
+    });
+
     document.getElementById("cancelDisable").addEventListener("click", () => {
       document.getElementById("modal").classList.remove("open");
       pendingId = null;
+      pendingMode = "disable";
     });
     document.getElementById("confirmDisable").addEventListener("click", () => {
       if (!pendingId) return;
       const reason = document.getElementById("reason").value.trim();
-      if (!reason) return cmsToast("Please enter a reason");
+      if (!reason) return cmsToast("Please enter a reason for disabling");
       const notify = document.getElementById("notify").checked;
-      upsert(pendingId, { disabled: true, reason, notified: notify });
+      if (pendingMode === "remove") {
+        const s = CMS.getStore();
+        s.officialGroupHikes = (s.officialGroupHikes || []).map((x) =>
+          x.id === pendingId
+            ? Object.assign({}, x, {
+                removed: true,
+                removedReason: reason,
+                removedAt: new Date().toISOString(),
+              })
+            : x
+        );
+        CMS.setStore(s);
+        upsert(pendingId, { disabled: true, reason, notified: notify, acked: true });
+        cmsToast(notify ? "Removed — notified (demo)" : "Official hike removed");
+      } else {
+        upsert(pendingId, { disabled: true, reason, notified: notify, acked: true });
+        cmsToast(notify ? "Disabled — participants notified (demo)" : "Group hike disabled");
+      }
       document.getElementById("modal").classList.remove("open");
-      cmsToast(notify ? "Disabled — participants notified (demo)" : "Group hike disabled");
       pendingId = null;
+      pendingMode = "disable";
+      render();
     });
 
+    resetForm();
     render();
   </script>
 </body>

@@ -185,7 +185,15 @@
     document.getElementById("filterReset").textContent = t("app_filter_reset");
     document.getElementById("filterApply").textContent = t("app_filter_apply");
     document.getElementById("btnFilters").textContent = t("app_filters");
-    document.getElementById("exploreSearch").placeholder = t("search_placeholder");
+    function syncSearchPlaceholder() {
+      document.getElementById("exploreSearch").placeholder =
+        tab === "records"
+          ? t("records_search_placeholder")
+          : tab === "incidents"
+            ? t("reports_title")
+            : t("search_placeholder");
+    }
+    syncSearchPlaceholder();
     twMountAppNav("explore");
 
     let tab = new URLSearchParams(location.search).get("tab") || "routes";
@@ -437,9 +445,20 @@
     function filteredRecords() {
       const q = query.trim().toLowerCase();
       return (TW.getUserRoutes ? TW.getUserRoutes() : []).concat(TW.records || []).filter((r) => {
-        const hay = (
-          TW.tt(r, "title") + " " + TW.tt(r, "snippet") + " " + (r.user || "") + " " + (r.region || "") + " " + recordTags(r).join(" ")
-        ).toLowerCase();
+        const hay =
+          typeof TW.recordSearchText === "function"
+            ? TW.recordSearchText(r)
+            : (
+                TW.tt(r, "title") +
+                " " +
+                TW.tt(r, "snippet") +
+                " " +
+                (r.user || "") +
+                " " +
+                (r.region || "") +
+                " " +
+                recordTags(r).join(" ")
+              ).toLowerCase();
         if (q && !hay.includes(q)) return false;
         const privacy = String(r.privacy || "Public").toLowerCase();
         if (recPeople === "public") {
@@ -793,6 +812,7 @@
         history.replaceState(null, "", u.pathname + u.search);
       } catch (err) {}
       closeFilterOverlay();
+      syncSearchPlaceholder();
       render();
     });
 

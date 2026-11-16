@@ -405,12 +405,12 @@
   </main>
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js?v=20260829c"></script>
+  <script src="js/i18n.js?v=20261116b"></script>
   <script src="js/data.js?v=20260829b"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/plan-route.js"></script>
-  <script src="js/cms-store.js"></script>
-  <script src="js/app.js?v=20261017a"></script>
+  <script src="js/cms-store.js?v=20261116b"></script>
+  <script src="js/app.js?v=20261116b"></script>
   <script src="js/route-map.js"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
@@ -564,13 +564,20 @@
         if (g.organizerEmail && g.organizerEmail === email) return true;
         return TW.canViewGroupHike(g);
       });
-      return builtInMeetups()
+      const official = (typeof TW.getOfficialGroupHikes === "function" ? TW.getOfficialGroupHikes() : []).map((g) =>
+        Object.assign({}, g, { official: true, source: "cms", builtIn: false })
+      );
+      const byId = {};
+      official.concat(builtInMeetups(), custom).forEach((g) => {
+        if (g && g.id && !byId[g.id]) byId[g.id] = g;
+      });
+      return Object.keys(byId)
+        .map((id) => byId[id])
         .filter((g) => {
           if (g.visibility !== "private") return true;
           if (g.demoInvited) return TW.isLoggedIn();
           return TW.canViewGroupHike(g);
-        })
-        .concat(custom);
+        });
     }
 
     function isInvited(g) {
@@ -757,7 +764,9 @@
               const img = m.image || "https://images.unsplash.com/photo-1551632811-561732d1e5ec?w=600&q=60";
               const vis = m.visibility === "private" ? "private" : "public";
               const friend = (TW.demoFriends || []).find((f) => f.id === m.organizerFriendId);
+              const isOfficial = typeof TW.isOfficialGroupHike === "function" && TW.isOfficialGroupHike(m);
               const badges =
+                (isOfficial ? `<span class="gh-badge gh-official">${TW.t("badge_official")}</span>` : "") +
                 `<span class="gh-badge ${vis === "private" ? "gh-private" : "gh-public"}">${TW.t(vis === "private" ? "groups_badge_private" : "groups_badge_public")}</span>` +
                 (m.past ? `<span class="gh-badge gh-invited">${TW.t("groups_past")}</span>` : `<span class="gh-badge gh-public">${TW.t("groups_upcoming")}</span>`) +
                 (isInvited(m) ? `<span class="gh-badge gh-invited">${TW.t("groups_badge_invited")}</span>` : "") +
@@ -777,16 +786,22 @@
                   : typeof TW.formatGroupHikeSpots === "function"
                     ? TW.formatGroupHikeSpots(m)
                     : "";
-              return `<article class="trail-card">
+              const hostLabel = isOfficial
+                ? TW.t("badge_official") + " · TrailWatch"
+                : friend
+                  ? friend.name
+                  : m.organizerName || "";
+              return `<article class="trail-card${isOfficial ? " trail-card--official" : ""}">
               <div class="trail-card-img">
                 <a class="trail-card-media-link" href="${href}" aria-label="${twEsc(title)}">
                   <img src="${img}" alt="" loading="lazy" />
                 </a>
+                ${isOfficial ? `<span class="trail-official-badge">${twEsc(TW.t("badge_official"))}</span>` : ""}
               </div>
               <div class="trail-card-body">
                 <div style="margin-bottom:0.35rem">${badges}</div>
                 <strong>${twEsc(title)}</strong>
-                <p class="meta">${twEsc(date)} · ${twEsc(place)}${friend ? " · " + twEsc(friend.name) : ""}</p>
+                <p class="meta">${twEsc(date)} · ${twEsc(place)}${hostLabel ? " · " + twEsc(hostLabel) : ""}</p>
                 ${gather ? `<p class="gh-card-gather">${twEsc(gather)}</p>` : ""}
                 ${desc ? `<p class="gh-card-desc">${twEsc(desc)}</p>` : ""}
                 <div class="gh-card-foot">
