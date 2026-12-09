@@ -185,6 +185,8 @@
     document.getElementById("filterReset").textContent = t("app_filter_reset");
     document.getElementById("filterApply").textContent = t("app_filter_apply");
     document.getElementById("btnFilters").textContent = t("app_filters");
+    let tab = new URLSearchParams(location.search).get("tab") || "routes";
+    if (!["routes", "records", "incidents"].includes(tab)) tab = "routes";
     function syncSearchPlaceholder() {
       document.getElementById("exploreSearch").placeholder =
         tab === "records"
@@ -195,9 +197,6 @@
     }
     syncSearchPlaceholder();
     twMountAppNav("explore");
-
-    let tab = new URLSearchParams(location.search).get("tab") || "routes";
-    if (!["routes", "records", "incidents"].includes(tab)) tab = "routes";
     document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
 
     let query = "";
