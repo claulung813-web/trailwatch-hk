@@ -6,96 +6,28 @@
   <title>Profile — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20260829e" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body>
   <div id="app-header"></div>
 
-  <main class="page topo-bg">
-    <div class="container profile-container">
+  <main class="page">
+    <div class="container">
 
       <!-- Main profile hub -->
       <div id="profileHub">
-        <div class="profile-hero">
-          <img class="profile-avatar" id="avatar" alt="" />
-          <div class="profile-hero-main">
-            <h1 id="name"></h1>
-            <div id="profilePremiumCta"></div>
-          </div>
-          <button type="button" class="icon-btn profile-settings-btn" id="openSettings">
-            <span id="settingsIcon"></span>
-          </button>
-        </div>
-
-        <div class="profile-badge-strip card">
-          <div class="profile-badge-strip-label" data-i18n="dash_selected_badge"></div>
-          <div class="profile-badge-strip-row">
-            <strong id="selectedBadge"></strong>
-            <a class="link-more" href="#badges" id="changeBadgeLink" data-i18n="dash_change_badge"></a>
-          </div>
-        </div>
-
-        <section class="profile-lifetime">
-          <div class="section-head">
-            <h2 data-i18n="dash_lifetime"></h2>
-          </div>
-          <div class="home-figures profile-lifetime-stats">
-            <div class="stat-box">
-              <div class="value" id="lifeKm">—</div>
-              <div class="label" data-i18n="km_hiked"></div>
-            </div>
-            <div class="stat-box">
-              <div class="value" id="lifeRecords">—</div>
-              <div class="label" data-i18n="records"></div>
-            </div>
-            <div class="stat-box">
-              <div class="value" id="lifeElevation">—</div>
-              <div class="label" data-i18n="profile_lifetime_elevation"></div>
-            </div>
-          </div>
-          <a href="insights.html" class="btn btn-secondary dash-more-btn" id="dashMoreBtn" data-i18n="dash_unlock_insights"></a>
-        </section>
-
-        <section class="profile-preview-section">
-          <div class="section-head">
-            <h2 data-i18n="nav_my_plans"></h2>
-            <a class="link-more" href="#plans" data-i18n="profile_view_more"></a>
-          </div>
-          <div id="plansPreview" class="profile-preview-grid"></div>
-        </section>
-
-        <section class="profile-preview-section">
-          <div class="section-head">
-            <h2 data-i18n="app_my_friends"></h2>
-          </div>
-          <ul id="friendsPreview" class="profile-friends-list"></ul>
-        </section>
-
-        <section class="profile-preview-section">
-          <div class="section-head">
-            <h2 data-i18n="nav_my_records"></h2>
-            <a class="link-more" href="#records" data-i18n="profile_view_more"></a>
-          </div>
-          <div id="recordsPreview" class="profile-preview-grid"></div>
-        </section>
-
-        <section class="profile-preview-section">
-          <div class="section-head">
-            <h2 data-i18n="nav_my_groups"></h2>
-            <a class="link-more" href="#groups" data-i18n="profile_view_more"></a>
-          </div>
-          <div id="groupsPreview" class="profile-preview-grid"></div>
-        </section>
-
-        <section class="profile-preview-section">
-          <div class="section-head">
-            <h2 data-i18n="nav_my_reports"></h2>
-            <a class="link-more" href="#reports" data-i18n="profile_view_more"></a>
-          </div>
-          <div id="reportsPreview" class="profile-preview-grid"></div>
-        </section>
+        <section class="v3-prof"><div class="cover" id="cover"></div>
+          <div class="who"><img class="profile-avatar" id="avatar" alt="" />
+            <div class="main"><h1 id="name"></h1><p>Hong Kong · TrailWatch</p><div class="pills"><span id="profilePremiumCta"></span><a class="v3-badgepill" href="#badges" id="changeBadgeLink"><span id="selectedBadge"></span></a></div></div>
+            <a class="nums" href="insights.html" id="dashMoreLink" data-i18n-aria="v3_stats_h"><span><b id="lifeKm">—</b><span data-i18n="v3_climbed"></span></span><span><b id="lifeElevation">—</b><span data-i18n="v3_elevs"></span></span><span><b id="lifeRecords">—</b><span data-i18n="v3_hikes"></span></span></a>
+            <button type="button" class="btn btn-grey" id="openSettings" data-i18n="v3_edit_profile"></button></div></section>
+        <div class="v3-chips" id="hubTabs"><button type="button" class="chip active" data-tab="hikes" data-i18n="v3_my_hikes"></button><button type="button" class="chip" data-tab="socials" data-i18n="v3_socials"></button><button type="button" class="chip" data-tab="saved" data-i18n="v3_saved"></button><a class="chip" href="insights.html" id="dashMoreBtn"></a></div>
+        <div class="v3-list" data-panel="hikes"><section><div class="section-head"><h2 data-i18n="v3_p_plans"></h2><a class="link-more" href="#plans" data-i18n="view_all"></a></div><div id="plansPreview"></div></section><section><div class="section-head"><h2 data-i18n="v3_p_groups"></h2><a class="link-more" href="#groups" data-i18n="view_all"></a></div><div id="groupsPreview"></div></section><section><div class="section-head"><h2 data-i18n="v3_p_inc"></h2><a class="link-more" href="#reports" data-i18n="view_all"></a></div><div id="reportsPreview"></div></section><section><div class="section-head"><h2 data-i18n="v3_p_rec"></h2><a class="link-more" href="#records" data-i18n="view_all"></a></div><div id="recordsPreview"></div></section></div>
+        <div class="v3-list" data-panel="socials" hidden><section><div class="section-head"><h2 data-i18n="v3_friends"></h2></div><div id="friendsPreview"></div></section><section><div class="section-head"><h2 data-i18n="v3_my_posts"></h2><a class="link-more" href="feed.html" data-i18n="view_all"></a></div><div id="postsPreview"></div></section></div>
+        <div class="v3-list" data-panel="saved" hidden><section><div class="section-head"><h2 data-i18n="v3_saved_routes"></h2></div><div id="savedRoutes"></div></section><section><div class="section-head"><h2 data-i18n="v3_saved_posts"></h2></div><div id="savedPosts"></div></section></div>
       </div>
 
       <!-- Full: plans -->
@@ -134,7 +66,7 @@
           <p style="color:var(--text-muted);margin-bottom:1rem" data-i18n="profile_groups_empty"></p>
           <a class="btn btn-primary" href="group-hikes.html" data-i18n="nav_join"></a>
         </div>
-        <div class="profile-preview-grid" id="groupList" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
+        <div class="profile-preview-grid" id="groupList" ></div>
       </section>
 
       <!-- Full: reports -->
@@ -150,45 +82,23 @@
       <!-- Badges picker -->
       <section class="profile-subview" id="viewBadges" hidden>
         <div class="profile-subview-head">
-          <a class="profile-back link-more" href="#" data-profile-back data-i18n="profile_back"></a>
-          <h2 data-i18n="nav_badges"></h2>
+          <h2 data-i18n="v3_badges"></h2>
+          <a class="link-more" href="#" data-profile-back data-i18n="v3_close"></a>
         </div>
         <div id="badgePicker"></div>
       </section>
 
       <!-- Settings -->
       <section class="profile-subview" id="viewSettings" hidden>
-        <div class="profile-subview-head">
-          <a class="profile-back link-more" href="#" data-profile-back data-i18n="profile_back"></a>
-          <h2 data-i18n="nav_settings"></h2>
-        </div>
-        <div style="max-width:560px;margin:0 auto">
-          <div style="text-align:center;margin-bottom:1.5rem">
-            <img class="profile-avatar" id="settingsAvatar" alt="" style="margin:0 auto 0.75rem;width:112px;height:112px" />
-          </div>
-          <form id="profileForm" onsubmit="event.preventDefault();showToast(TW.t('toast_saved'))">
-            <div class="form-group">
-              <label for="settingsName" data-i18n="profile_name"></label>
-              <input class="form-input" id="settingsName" type="text" />
-            </div>
-            <div class="form-group">
-              <label for="settingsEmail" data-i18n="profile_email"></label>
-              <input class="form-input" id="settingsEmail" type="email" />
-            </div>
-            <div class="form-group">
-              <label for="settingsNickname" data-i18n="profile_nickname"></label>
-              <input class="form-input" id="settingsNickname" type="text" />
-            </div>
-            <label class="checkbox-row">
-              <input type="checkbox" checked />
-              <span data-i18n="profile_newsletter"></span>
-            </label>
-            <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="profile_save"></button>
-          </form>
-          <p style="text-align:center;margin-top:1.5rem">
-            <button type="button" class="btn btn-secondary" id="settingsLogout" data-i18n="nav_logout"></button>
-          </p>
-        </div>
+        <div class="v3-edit"><a class="profile-back link-more" href="#" data-profile-back data-i18n="profile_back"></a>
+          <h1 data-i18n="v3_edit_profile"></h1>
+          <div class="cover" id="editCover"><label class="btn btn-grey"><span data-i18n="v3_change_cover"></span><input type="file" id="coverFile" accept="image/*" hidden /></label></div>
+          <form class="v3-form" id="profileForm" novalidate>
+            <p class="l" data-i18n="v3_profile_photo"></p><div class="ph"><img class="profile-avatar" id="settingsAvatar" alt="" /><label class="btn btn-grey"><span data-i18n="v3_change_photo"></span><input type="file" id="avatarFile" accept="image/*" hidden /></label></div>
+            <label class="l" for="settingsName" data-i18n="v3_disp_name"></label><input class="form-input" id="settingsName" type="text" data-req autocomplete="name" />
+            <p class="l" data-i18n="v3_disp_badge"></p><div class="bdg"><span><b id="settingsBadge"></b><small data-i18n="v3_badge_note"></small></span><a class="link-more" href="#badges" data-i18n="v3_change"></a></div>
+            <button type="submit" class="btn btn-primary v3-wide" data-i18n="v3_save_changes"></button></form>
+          <p style="text-align:center;margin-top:18px"><button type="button" class="link-more" id="settingsLogout" data-i18n="nav_logout"></button></p></div>
       </section>
 
     </div>
@@ -205,17 +115,21 @@
   <script src="js/hikes.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/app.js?v=20261017a"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("profile");
 
     const PROFILE_VIEWS = ["hub", "plans", "records", "groups", "reports", "badges", "settings"];
 
-    TW.setAvatar(document.getElementById("avatar"), TW.user.avatar);
-    TW.setAvatar(document.getElementById("settingsAvatar"), TW.user.avatar);
-    document.getElementById("name").textContent = TW.user.name;
-    document.getElementById("settingsIcon").innerHTML = twIcon("settings");
-    document.getElementById("openSettings").setAttribute("aria-label", TW.t("nav_settings"));
+    const myName = TW.memberDisplayName() || TW.user.name;
+    const readPref = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const setCover = (src) => { if (src) ["cover", "editCover"].forEach((id) => (document.getElementById(id).style.backgroundImage = `url("${src}")`)); };
+    setCover(readPref("tw_v3_cover"));
+    ["avatar", "settingsAvatar"].forEach((id) => document.getElementById(id).setAttribute("data-name", myName));
+    TW.setAvatar(document.getElementById("avatar"), TW.user.avatar, myName);
+    TW.setAvatar(document.getElementById("settingsAvatar"), TW.user.avatar, myName);
+    document.getElementById("name").textContent = myName;
 
     function renderProfilePremiumCta() {
       const el = document.getElementById("profilePremiumCta");
@@ -224,18 +138,25 @@
       const onFamily = !!(TW.getMyFamilyPlan && TW.getMyFamilyPlan());
       if (prem) {
         el.innerHTML =
-          `<span class="dash-premium-pill">${TW.escapeHtml(TW.t(onFamily ? "premium_plan_family" : "dash_premium_active"))}</span>` +
+          `<span class="v3-prem">${TW.escapeHtml(TW.t(onFamily ? "premium_plan_family" : "dash_premium_active"))}</span>` +
           (onFamily
-            ? ` <a href="family.html" class="btn btn-secondary profile-premium-btn">${TW.escapeHtml(TW.t("family_manage"))}</a>`
+            ? ` <a href="family.html" class="link-more">${TW.escapeHtml(TW.t("family_manage"))}</a>`
             : "");
       } else {
-        el.innerHTML = `<a href="premium.html" class="btn btn-secondary profile-premium-btn">${TW.escapeHtml(TW.t("dash_unlock"))}</a>`;
+        el.innerHTML = `<a href="premium.html" class="v3-prem">${TW.escapeHtml(TW.t("dash_unlock"))}</a>`;
       }
     }
     renderProfilePremiumCta();
 
     TW.renderSelectedBadgeCard(null, document.getElementById("selectedBadge"));
-    TW.applyPremiumMoreGate();
+    TW.renderSelectedBadgeCard(null, document.getElementById("settingsBadge"));
+    document.getElementById("dashMoreBtn").textContent = TW.t("v3_statistics");
+    document.getElementById("hubTabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tab]");
+      if (!b) return;
+      document.querySelectorAll("#hubTabs [data-tab]").forEach((c) => c.classList.toggle("active", c === b));
+      document.querySelectorAll("#profileHub [data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
+    });
 
     const recCount = (TW.records || []).length + (TW.getHikes ? TW.getHikes().length : 0);
     document.getElementById("lifeKm").textContent = (TW.stats.distanceKm || 0).toLocaleString() + " km";
@@ -275,6 +196,7 @@
     function showProfileView(viewOrParsed, pushHash) {
       let view = typeof viewOrParsed === "string" ? viewOrParsed : viewOrParsed.view;
       if (!PROFILE_VIEWS.includes(view)) view = "hub";
+      if (view === "hub" && window.renderHubBadge) window.renderHubBadge();
 
       document.getElementById("profileHub").hidden = view !== "hub";
       document.getElementById("viewPlans").hidden = view !== "plans";
@@ -346,21 +268,15 @@
         : renderRecordItem(item);
     }
 
-    function renderProfilePreviewTile(title, meta, href, img, fallbackEmoji) {
-      const thumb = img
-        ? `<img src="${TW.escapeHtml(img)}" alt="" loading="lazy" />`
-        : `<div class="profile-preview-thumb">${fallbackEmoji || "🗺"}</div>`;
-      return `<a class="profile-preview-tile" href="${href}">
-        ${thumb}
-        <div class="profile-preview-tile-body">
-          <strong>${TW.escapeHtml(title)}</strong>
-          ${meta ? `<span class="meta">${TW.escapeHtml(meta)}</span>` : ""}
-        </div>
-      </a>`;
+    window.renderHubBadge = () => ["selectedBadge", "settingsBadge"].forEach((id) => TW.renderSelectedBadgeCard(null, document.getElementById(id)));
+    function renderProfilePreviewTile(title, meta, href, img, fallbackEmoji, tag) {
+      const inner = `${img ? `<img src="${TW.escapeHtml(img)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/v3/green-hills.webp'" />` : ""}
+        <span>${tag ? `<span class="tag-up">${TW.escapeHtml(tag)}</span>` : ""}<strong>${TW.escapeHtml(title)}</strong>${meta ? `<span>${TW.escapeHtml(meta)}</span>` : ""}</span>`;
+      return href ? `<a class="v3-row" href="${TW.escapeHtml(href)}">${inner}</a>` : `<div class="v3-row">${inner}</div>`;
     }
 
     function renderRecordsPreview() {
-      const list = allMyRecords().slice(0, 4);
+      const list = allMyRecords().slice(0, 3);
       document.getElementById("recordsPreview").innerHTML = list.length
         ? list
             .map((item) => {
@@ -389,15 +305,28 @@
         : `<p style="color:var(--text-muted);padding:1.5rem 0">${TW.t("hikes_empty")}</p>`;
     }
 
+    const trailRow = (t) => renderProfilePreviewTile(TW.tt(t, "title") || TW.tt(t, "name") || t.title || "", [t.distanceKm != null ? t.distanceKm + " km" : t.distance, t.duration, TW.districtName(t.district)].filter(Boolean).join(" · "), TW.routeDetailHref(t), t.image || (t.photos || [])[0]);
+    const none = (k) => `<p class="profile-preview-empty">${TW.t(k)}</p>`;
+    function renderSaved() {
+      const marks = JSON.parse(readPref(TW.BOOKMARK_KEY) || "[]").map((b) => (typeof b === "string" ? b : b.id));
+      const trails = marks.map((id) => TW.trails.find((t) => t.id === id)).filter(Boolean);
+      document.getElementById("savedRoutes").innerHTML = trails.map(trailRow).join("") || none("v3_nothing_saved");
+      const all = TW.allFeedPosts ? TW.allFeedPosts() : TW.feed || [];
+      const postRow = (p) => renderProfilePreviewTile(TW.tt(p, "title") || p.user || "", String(TW.tt(p, "body") || "").slice(0, 110), "feed.html", p.image);
+      const keys = TW.v3.savedPosts();
+      document.getElementById("savedPosts").innerHTML = all.filter((p) => keys.includes(TW.feedPostKey(p))).map(postRow).join("") || none("v3_nothing_saved");
+      document.getElementById("postsPreview").innerHTML = all.filter((p) => p.user && p.user === myName).slice(0, 4).map(postRow).join("") || none("v3_no_posts");
+    }
+
     function renderPlansPreview() {
       const ids = TW.getPlans();
-      const trails = ids.map((id) => TW.trails.find((t) => t.id === id)).filter(Boolean).slice(0, 4);
+      const trails = ids.map((id) => TW.trails.find((t) => t.id === id)).filter(Boolean).slice(0, 3);
       const el = document.getElementById("plansPreview");
       if (!trails.length) {
         el.innerHTML = `<p class="profile-preview-empty">${TW.t("plan_empty")}</p>`;
         return;
       }
-      el.innerHTML = trails.map((t) => renderTrailCard(t, { hidePlan: true, hideDuplicate: true })).join("");
+      el.innerHTML = trails.map(trailRow).join("");
     }
 
     function renderPlansFull() {
@@ -431,7 +360,7 @@
     }
 
     function renderReportsPreview() {
-      const list = (TW.reports || []).slice(0, 4);
+      const list = (TW.reports || []).slice(0, 3);
       document.getElementById("reportsPreview").innerHTML = list.length
         ? list
             .map((r) => {
@@ -461,7 +390,7 @@
     }
 
     function renderGroupsPreview() {
-      const list = (typeof TW.getMyProfileGroupHikes === "function" ? TW.getMyProfileGroupHikes() : []).slice(0, 4);
+      const list = (typeof TW.getMyProfileGroupHikes === "function" ? TW.getMyProfileGroupHikes() : []).slice(0, 3);
       const el = document.getElementById("groupsPreview");
       if (!el) return;
       el.innerHTML = list.length
@@ -469,7 +398,7 @@
             .map((g) => {
               const href = "group-hike-detail.html?id=" + encodeURIComponent(g.id);
               const title = TW.tt(g, "title") || g.title || "";
-              return renderProfilePreviewTile(title, groupHikeMeta(g), href, g.image, "👥");
+              return renderProfilePreviewTile(title, groupHikeMeta(g), href, g.image || "assets/v3/lake.webp", "", g.dateISO ? TW.t(Date.parse(g.dateISO) >= Date.now() - 864e5 ? "v3_upcoming" : "v3_past") : "");
             })
             .join("")
         : `<p class="profile-preview-empty">${TW.t("profile_groups_empty")}</p>`;
@@ -489,7 +418,7 @@
         .map((g) => {
           const href = "group-hike-detail.html?id=" + encodeURIComponent(g.id);
           const title = TW.tt(g, "title") || g.title || "";
-          return renderProfilePreviewTile(title, groupHikeMeta(g), href, g.image, "👥");
+          return renderProfilePreviewTile(title, groupHikeMeta(g), href, g.image || "assets/v3/lake.webp", "", g.dateISO ? TW.t(Date.parse(g.dateISO) >= Date.now() - 864e5 ? "v3_upcoming" : "v3_past") : "");
         })
         .join("");
     }
@@ -501,13 +430,10 @@
       el.innerHTML = list.length
         ? list
             .map(
-              (f) => `<li class="profile-friend-row">
-            ${TW.avatarHtml(f.avatar, "avatar-sm")}
-            <span class="profile-friend-name">${TW.escapeHtml(f.name)}</span>
-          </li>`
+              (f) => `<div class="v3-row">${TW.avatarHtml(f.avatar, "avatar-sm")}<span><strong>${TW.escapeHtml(f.name)}</strong></span></div>`
             )
             .join("")
-        : `<li class="profile-preview-empty">${TW.t("hikes_empty")}</li>`;
+        : none("hikes_empty");
     }
 
     function renderReportsFull() {
@@ -525,8 +451,9 @@
     renderReportsPreview();
     renderReportsFull();
     renderFriendsPreview();
+    renderSaved();
 
-    let footprintMap;
+    var footprintMap; // var: showProfileView("records") can run before this line
     function initFootprintMap() {
       const mapEl = document.getElementById("footprintMap");
       const gate = document.getElementById("footprintGate");
@@ -549,7 +476,7 @@
       allMyRecords().forEach((item) => {
         const path = item.path;
         if (!path || path.length < 2) return;
-        const line = L.polyline(path, { color: "#1a6b32", weight: 3, opacity: 0.75 }).addTo(footprintMap);
+        const line = L.polyline(path, { color: "#0f806e", weight: 3, opacity: 0.75 }).addTo(footprintMap);
         bounds.push(line.getBounds());
       });
       if (bounds.length) {
@@ -560,10 +487,29 @@
       setTimeout(() => footprintMap.invalidateSize(), 150);
     }
 
-    const member = TW.getMemberAuth && TW.getMemberAuth();
-    document.getElementById("settingsName").value = (member && (member.name || member.displayName)) || TW.user.name;
-    document.getElementById("settingsEmail").value = (member && member.email) || TW.user.email;
-    document.getElementById("settingsNickname").value = TW.user.nickname || "";
+    document.getElementById("settingsName").value = myName;
+    let newAvatar = null, newCover = null;
+    const pick = (id, done) => document.getElementById(id).addEventListener("change", (e) => {
+      if (!e.target.files[0]) return;
+      TW.v3.readPhoto(e.target.files[0], (src) => (src ? done(src) : TW.v3.toast(TW.t("v3_photo_bad"), true)));
+    });
+    pick("avatarFile", (src) => { newAvatar = src; TW.setAvatar(document.getElementById("settingsAvatar"), src); });
+    pick("coverFile", (src) => { newCover = src; document.getElementById("editCover").style.backgroundImage = `url("${src}")`; });
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!TW.v3.validate(e.target)) return;
+      const auth = TW.getMemberAuth();
+      const name = document.getElementById("settingsName").value.trim();
+      try {
+        if (auth) localStorage.setItem(TW.MEMBER_AUTH_KEY, JSON.stringify(Object.assign({}, auth, { name: name, displayName: name })));
+        if (newAvatar) localStorage.setItem("tw_v3_avatar", newAvatar);
+        if (newCover) localStorage.setItem("tw_v3_cover", newCover);
+      } catch (err) {
+        return TW.v3.toast(TW.t("v3_photo_bad"), true);
+      }
+      TW.v3.toast(TW.t("toast_saved"));
+      setTimeout(() => { location.href = "profile.html"; }, 700);
+    });
 
     document.getElementById("settingsLogout").addEventListener("click", () => {
       TW.logoutMember();

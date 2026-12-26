@@ -6,20 +6,23 @@
     <title>Community Feed — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=20261116b" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body class="page-feed">
   <div id="app-header"></div>
-  <main class="page">
+  <main class="page has-hero page-feed">
+    <section class="v3-hero" style="background-image:url('assets/v3/lion-rock.webp')"><div class="container"><h1 data-i18n="v3_community"></h1><p data-i18n="v3_com_sub"></p></div></section>
     <div class="container">
-      <h1 class="page-title" data-i18n="feed_title"></h1>
-
-      <div class="tw-toolbar">
-        <div class="search-bar">
-          <input type="search" id="feedSearch" data-i18n-placeholder="feed_search_ph" />
-        </div>
-        <div class="chip-row filters" id="feedFilters" role="toolbar">
+      <div class="v3-search"><form role="search" onsubmit="event.preventDefault();this.querySelector('input').blur()"><input type="search" id="feedSearch" data-i18n-placeholder="v3_com_ph" data-i18n-aria="v3_com_ph" /><button type="submit" class="btn btn-primary" data-i18n="v3_search"></button></form><button type="button" class="btn btn-primary" data-open-adv data-i18n-aria="v3_advanced"><span data-i18n="v3_advanced"></span><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg></span></button></div>
+      <div class="v3-tools"><div class="v3-chips">
+        <a class="chip active" href="feed.html" data-i18n="v3_posts"></a><a class="chip" href="group-hikes.html" data-i18n="v3_group_hikes"></a><a class="chip" href="gallery.html" data-i18n="v3_gallery"></a></div></div>
+      <div class="v3-posts" id="feedList"></div>
+      <div id="feedEmpty" hidden></div>
+    </div>
+    <dialog class="v3-dlg" id="advDlg" aria-labelledby="advDlgH"><header><h2 id="advDlgH" data-i18n="v3_advanced"></h2><button type="button" class="link" data-close data-i18n="v3_close"></button></header>
+<p class="l" data-i18n="filter_category"></p><div class="chip-row filters" id="feedFilters" role="toolbar">
           <button type="button" class="chip active" data-f="all" data-i18n="feed_filter_all"></button>
           <button type="button" class="chip" data-f="record" data-i18n="feed_filter_records"></button>
           <button type="button" class="chip" data-f="route" data-i18n="feed_filter_routes"></button>
@@ -27,22 +30,8 @@
           <button type="button" class="chip" data-f="group" data-i18n="feed_filter_groups"></button>
           <button type="button" class="chip" data-f="announcement" data-i18n="feed_filter_announce"></button>
           <button type="button" class="chip" data-f="promo" data-i18n="feed_filter_promo"></button>
-        </div>
-        <div class="tw-advanced-body feed-dates">
-          <div class="gallery-filter-field">
-            <label for="feedDateFrom" data-i18n="gallery_date_from"></label>
-            <input class="form-input" type="date" id="feedDateFrom" />
-          </div>
-          <div class="gallery-filter-field">
-            <label for="feedDateTo" data-i18n="gallery_date_to"></label>
-            <input class="form-input" type="date" id="feedDateTo" />
-          </div>
-        </div>
-      </div>
-
-      <div id="feedList" class="feed-list"></div>
-      <div id="feedEmpty" hidden></div>
-    </div>
+        </div><label class="l" for="feedDateFrom" data-i18n="gallery_date_from"></label><input class="form-input" type="date" id="feedDateFrom" /><label class="l" for="feedDateTo" data-i18n="gallery_date_to"></label><input class="form-input" type="date" id="feedDateTo" />
+<footer><button type="button" class="btn btn-grey" id="advDlgClear" data-i18n="v3_clear"></button><button type="button" class="btn btn-primary" data-close data-i18n="v3_show_results"></button></footer></dialog>
   </main>
   <div id="app-footer"></div>
   <script src="js/i18n.js"></script>
@@ -51,6 +40,7 @@
   <script src="js/hikes.js"></script>
   <script src="js/cms-store.js?v=20261116c"></script>
   <script src="js/app.js?v=20261116c"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("feed");
@@ -118,7 +108,11 @@
         empty.innerHTML = TW.emptyStateHtml(TW.t("feed_empty"), TW.t("feed_clear_filters"), 'id="feedClearBtn"');
         const clear = document.getElementById("feedClearBtn");
         if (clear) {
-          clear.addEventListener("click", () => {
+          clear.addEventListener("click", clearFeed);
+        }
+      } else empty.hidden = true;
+    }
+    function clearFeed() {
             q = "";
             filter = "all";
             document.getElementById("feedSearch").value = "";
@@ -126,11 +120,9 @@
             document.getElementById("feedDateTo").value = "";
             document.querySelectorAll("#feedFilters .chip").forEach((c) => c.classList.toggle("active", c.dataset.f === "all"));
             render();
-          });
-        }
-      } else empty.hidden = true;
-      bindLikes();
     }
+    TW.v3.bindDialog("[data-open-adv]", "#advDlg");
+    document.getElementById("advDlgClear").addEventListener("click", clearFeed);
 
     document.getElementById("feedFilters").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-f]");

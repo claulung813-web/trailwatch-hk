@@ -6,196 +6,49 @@
   <title>Support — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=20260828j" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body>
   <div id="app-header"></div>
 
-  <main class="page page-support">
+  <main class="page has-hero page-support">
+    <section class="v3-hero" style="background-image:url('assets/v3/lake.webp')"><div class="container"><h1 id="supTitle"></h1><p id="supSub"></p></div></section>
     <div class="container">
-      <h1 class="page-title" data-i18n="support_title"></h1>
-
-      <div class="support-tabs chip-row" id="supportTabs" role="tablist" aria-label="Support options">
-        <button type="button" class="chip active" data-tab="donate" role="tab" aria-selected="true" aria-controls="panel-donate" id="tab-donate">
-          <span aria-hidden="true">♥</span>
-          <span data-i18n="support_tab_donate"></span>
-        </button>
-        <button type="button" class="chip" data-tab="gift" role="tab" aria-selected="false" aria-controls="panel-gift" id="tab-gift">
-          <span aria-hidden="true">🎁</span>
-          <span data-i18n="support_tab_gift"></span>
-        </button>
-        <button type="button" class="chip" data-tab="volunteer" role="tab" aria-selected="false" aria-controls="panel-volunteer" id="tab-volunteer">
-          <span aria-hidden="true">🤝</span>
-          <span data-i18n="support_tab_volunteer"></span>
-        </button>
-      </div>
-
-      <section class="support-panel" id="panel-donate" role="tabpanel" aria-labelledby="tab-donate">
-        <h2 class="donate-panel-title" data-i18n="support_tab_donate"></h2>
-        <div class="support-option-intro" id="intro-donate"></div>
-
-        <div class="donate-layout">
-          <div class="donate-main">
-            <form class="donate-checkout" id="donateForm" novalidate>
-              <section class="donate-panel">
-                <h3 class="donate-panel-title" data-i18n="donate_section"></h3>
-                <div class="form-group">
-                  <label for="donName" data-i18n="donate_name"></label>
-                  <input class="form-input" id="donName" type="text" autocomplete="name" required />
-                </div>
-                <label class="donate-label" data-i18n="donate_amount"></label>
-                <div class="diff-chips" id="amtChips">
-                  <button type="button" class="chip active" data-amt="100">$100</button>
-                  <button type="button" class="chip" data-amt="200">$200</button>
-                  <button type="button" class="chip" data-amt="500">$500</button>
-                  <button type="button" class="chip" data-amt="1000">$1,000</button>
-                </div>
-                <div class="form-group">
-                  <label for="customAmt" data-i18n="donate_custom"></label>
-                  <div class="donate-amt-row">
-                    <span class="donate-currency">HKD</span>
-                    <input class="form-input" type="number" id="customAmt" min="1" step="1" placeholder="0" />
-                  </div>
-                </div>
-                <div class="toggle-pills" id="freqToggle">
-                  <button type="button" class="active" data-freq="once" data-i18n="donate_once"></button>
-                  <button type="button" data-freq="monthly" data-i18n="donate_monthly"></button>
-                </div>
-              </section>
-
-              <section class="donate-panel">
-                <h3 class="donate-panel-title" data-i18n="donate_tax_title"></h3>
-                <p class="donate-hint" data-i18n="donate_tax_note"></p>
-                <div class="form-group">
-                  <label for="receiptName" data-i18n="donate_receipt_name"></label>
-                  <input class="form-input" id="receiptName" type="text" autocomplete="name" />
-                </div>
-                <div class="form-group">
-                  <label for="receiptEmail" data-i18n="donate_receipt_email"></label>
-                  <input class="form-input" id="receiptEmail" type="email" autocomplete="email" />
-                </div>
-              </section>
-
-              <section class="donate-panel">
-                <h3 class="donate-panel-title" data-i18n="donate_pay_title"></h3>
-                <div class="pay-methods" id="payMethods" role="radiogroup">
-                  <button type="button" class="pay-method active" data-pay="card" aria-pressed="true">
-                    <span class="pay-method-name" data-i18n="donate_pay_card"></span>
-                    <span class="pay-method-icons" aria-hidden="true">Visa · Mastercard</span>
-                  </button>
-                  <button type="button" class="pay-method" data-pay="fps" aria-pressed="false">
-                    <span class="pay-method-name" data-i18n="donate_pay_fps"></span>
-                    <span class="pay-method-icons" aria-hidden="true">FPS</span>
-                  </button>
-                  <button type="button" class="pay-method" data-pay="payme" aria-pressed="false">
-                    <span class="pay-method-name" data-i18n="donate_pay_payme"></span>
-                    <span class="pay-method-icons" aria-hidden="true">PayMe</span>
-                  </button>
-                </div>
-                <div id="cardFields" class="pay-card-fields">
-                  <div class="form-group">
-                    <label for="cardNumber" data-i18n="donate_card_number"></label>
-                    <input class="form-input" id="cardNumber" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="19" />
-                  </div>
-                  <div class="donate-card-row">
-                    <div class="form-group">
-                      <label for="cardExpiry" data-i18n="donate_card_expiry"></label>
-                      <input class="form-input" id="cardExpiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5" />
-                    </div>
-                    <div class="form-group">
-                      <label for="cardCvc" data-i18n="donate_card_cvc"></label>
-                      <input class="form-input" id="cardCvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" />
-                    </div>
-                  </div>
-                </div>
-                <p class="donate-secure" data-i18n="donate_secure"></p>
-              </section>
-            </form>
-          </div>
-
-          <aside class="donate-side">
-            <div class="donate-summary card">
-              <h3 class="donate-panel-title" data-i18n="donate_summary"></h3>
-              <div class="donate-summary-row">
-                <span data-i18n="donate_section"></span>
-                <strong id="sumDonation">HKD 100</strong>
-              </div>
-              <div class="donate-summary-row donate-summary-total">
-                <span data-i18n="donate_total"></span>
-                <strong id="sumTotal">HKD 100</strong>
-              </div>
-              <button class="btn btn-primary btn-block btn-lg" type="submit" form="donateForm" id="donateBtn" data-i18n="donate_cta"></button>
-              <p class="donate-note" data-i18n="donate_note"></p>
-              <p class="trust-note" data-i18n="donate_after_submit"></p>
-            </div>
-
-            <div class="donate-contact card">
-              <h3 class="donate-panel-title" data-i18n="donate_contact_title"></h3>
-              <p data-i18n="donate_contact_body"></p>
-              <ul class="donate-contact-list" id="donateContactList"></ul>
-            </div>
-
-            <div class="donate-impact">
-              <h3 class="donate-panel-title" data-i18n="donate_impact_title"></h3>
-              <ul class="highlight-list">
-                <li><span class="hl-icon">⚠</span><span class="hl-label" data-i18n="donate_impact_1"></span></li>
-                <li><span class="hl-icon">🌳</span><span class="hl-label" data-i18n="donate_impact_2"></span></li>
-                <li><span class="hl-icon">🌿</span><span class="hl-label" data-i18n="donate_impact_3"></span></li>
-                <li><span class="hl-icon">🧹</span><span class="hl-label" data-i18n="donate_impact_4"></span></li>
-              </ul>
-            </div>
-          </aside>
+      <section class="support-panel" id="panel-donate">
+        <h2 class="v3-h2 sm" data-i18n="v3_don_h"></h2><p class="lede" id="intro-donate" data-i18n="v3_d_p"></p>
+        <div class="v3-formgrid"><img id="img-donate" src="assets/v3/tai-mo-shan.webp" alt="" />
+          <form class="v3-form" id="donateForm" novalidate>
+            <div class="v3-chips" id="freqToggle"><button type="button" class="chip active" data-freq="once" data-i18n="v3_once"></button><button type="button" class="chip" data-freq="monthly" data-i18n="v3_monthly"></button></div>
+            <p class="l" data-i18n="v3_amount"></p>
+            <div class="v3-chips" id="amtChips"><button type="button" class="chip" data-amt="100">HK$100</button><button type="button" class="chip active" data-amt="300">HK$300</button><button type="button" class="chip" data-amt="500">HK$500</button><button type="button" class="chip" data-amt="1000">HK$1,000</button></div>
+            <input class="form-input" id="receiptName" type="text" data-i18n-placeholder="v3_receipt" data-i18n-aria="v3_receipt" autocomplete="name" data-req /><input class="form-input" id="receiptEmail" type="email" data-i18n-placeholder="v3_email" data-i18n-aria="v3_email" autocomplete="email" data-req />
+            <p class="l" data-i18n="v3_pay"></p>
+            <div class="v3-chips" id="payMethods"><button type="button" class="chip active" data-pay="card" data-i18n="v3_card"></button><button type="button" class="chip" data-pay="fps" data-i18n="donate_pay_fps"></button><button type="button" class="chip" data-pay="payme" data-i18n="donate_pay_payme"></button></div>
+            <button class="btn btn-primary v3-wide" type="submit" id="donateBtn" data-i18n="v3_confirm"></button><p class="v3-small" style="margin:0" data-i18n="v3_don_tax"></p>
+          </form></div>
+      </section>
+      <section class="support-panel" id="panel-volunteer" hidden>
+        <h2 class="v3-h2 sm" data-i18n="v3_vol"></h2><p class="lede" id="intro-volunteer" data-i18n="v3_v_sub2"></p>
+        <div class="v3-formgrid"><img id="img-volunteer" src="assets/v3/volunteers.webp" alt="" />
+          <form class="v3-form" id="volunteerForm" novalidate><p class="v3-desc" style="margin:0" data-i18n="v3_vlead"></p>
+            <div class="v3-chips" id="volType"><button type="button" class="chip active" data-v="Trail clean-up" data-i18n="v3_v1"></button><button type="button" class="chip" data-v="Outreach" data-i18n="v3_v2"></button><button type="button" class="chip" data-v="Citizen science" data-i18n="v3_v3"></button></div>
+            <p class="v3-small" style="margin:0" data-i18n="v3_v1p"></p><p class="v3-small" style="margin:0" data-i18n="v3_v2p"></p><p class="v3-small" style="margin:0" data-i18n="v3_v3p"></p>
+            <div class="row"><div><input class="form-input" id="volName" type="text" data-i18n-placeholder="v3_fullname" data-i18n-aria="v3_fullname" autocomplete="name" data-req /></div><div><input class="form-input" id="volEmail" type="email" data-i18n-placeholder="v3_email" data-i18n-aria="v3_email" autocomplete="email" data-req /></div></div>
+            <textarea class="form-input" id="volMessage" rows="3" data-req data-i18n-placeholder="v3_avail_ph" data-i18n-aria="v3_avail"></textarea>
+            <button type="submit" class="btn btn-primary v3-wide" data-i18n="v3_apply"></button></form></div>
+      </section>
+      <section class="support-panel" id="panel-gift" hidden>
+        <h2 class="v3-h2 sm" data-i18n="v3_gift"></h2><p class="lede" id="intro-gift" data-i18n="v3_g_p"></p>
+        <div class="v3-grid2">
+          <form class="v3-form" id="giftForm" novalidate><h3 data-i18n="v3_g1"></h3><p class="v3-small" style="margin:0" data-i18n="v3_g1q"></p><input class="form-input" id="giftFrom" type="text" data-i18n-placeholder="v3_yourname" data-i18n-aria="v3_yourname" autocomplete="name" data-req /><input class="form-input" id="giftRecipient" type="text" data-i18n-placeholder="v3_rname" data-i18n-aria="v3_rname" data-req /><input class="form-input" id="giftEmail" type="email" data-i18n-placeholder="v3_remail" data-i18n-aria="v3_remail" data-req /><textarea class="form-input" id="giftNote" rows="3" data-i18n-placeholder="v3_gnote2" data-i18n-aria="v3_gnote2"></textarea><button type="submit" class="btn btn-primary v3-wide" data-i18n="v3_gsend"></button></form>
+          <form class="v3-form" id="giftPayForm" novalidate><h3 data-i18n="v3_g2"></h3><p class="v3-small" style="margin:0" data-i18n="v3_g2q"></p>
+            <div class="v3-chips" id="giftPlan"><button type="button" class="chip active" data-v="Individual HK$300"><span data-i18n="v3_ind"></span>&nbsp;· HK$300</button><button type="button" class="chip" data-v="Family HK$950"><span data-i18n="v3_fam"></span>&nbsp;· HK$950</button></div>
+            <input class="form-input" id="giftPayName" type="text" data-i18n-placeholder="v3_rname" data-i18n-aria="v3_rname" data-req /><input class="form-input" id="giftPayEmail" type="email" data-i18n-placeholder="v3_remail" data-i18n-aria="v3_remail" data-req /><button type="submit" class="btn btn-primary v3-wide" data-i18n="v3_checkout"></button></form>
         </div>
       </section>
-
-      <section class="support-panel support-simple-panel" id="panel-gift" role="tabpanel" aria-labelledby="tab-gift" hidden>
-        <h2 class="donate-panel-title" data-i18n="support_tab_gift"></h2>
-        <div class="support-option-intro" id="intro-gift"></div>
-        <div class="support-action-card">
-          <p class="support-option-desc" data-i18n="support_gift_note"></p>
-          <form id="giftForm" class="cms-form" style="margin-top:1rem">
-            <div class="form-group">
-              <label for="giftFrom" data-i18n="donate_name"></label>
-              <input class="form-input" id="giftFrom" type="text" required />
-            </div>
-            <div class="form-group">
-              <label for="giftEmail" data-i18n="donate_receipt_email"></label>
-              <input class="form-input" id="giftEmail" type="email" required />
-            </div>
-            <div class="form-group">
-              <label for="giftRecipient" data-i18n="support_gift_recipient"></label>
-              <input class="form-input" id="giftRecipient" type="text" data-i18n-placeholder="support_gift_recipient" />
-            </div>
-            <button type="submit" class="btn btn-primary" data-i18n="support_gift_cta"></button>
-          </form>
-        </div>
-      </section>
-
-      <section class="support-panel support-simple-panel" id="panel-volunteer" role="tabpanel" aria-labelledby="tab-volunteer" hidden>
-        <h2 class="donate-panel-title" data-i18n="support_tab_volunteer"></h2>
-        <div class="support-option-intro" id="intro-volunteer"></div>
-        <div class="support-action-card">
-          <p class="support-option-desc" data-i18n="support_volunteer_note"></p>
-          <form id="volunteerForm" style="margin-top:1rem">
-            <div class="form-group">
-              <label for="volName" data-i18n="donate_name"></label>
-              <input class="form-input" id="volName" type="text" required />
-            </div>
-            <div class="form-group">
-              <label for="volEmail" data-i18n="donate_receipt_email"></label>
-              <input class="form-input" id="volEmail" type="email" required />
-            </div>
-            <div class="form-group">
-              <label for="volMessage" data-i18n="feedback_message"></label>
-              <textarea class="form-input" id="volMessage" rows="4" required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary" data-i18n="support_volunteer_cta"></button>
-          </form>
-        </div>
-      </section>
-    </div>
-  </main>
+    </div></main>
 
   <div id="app-footer"></div>
 
@@ -204,168 +57,69 @@
   <script src="js/live-routes.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js?v=20261017a"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
-    initShell("donate");
-
-    function esc(s) {
-      return TW.escapeHtml ? TW.escapeHtml(s) : String(s == null ? "" : s);
-    }
-
-    function renderSupportIntro(id, targetId) {
-      const el = document.getElementById(targetId);
-      if (!el || typeof TW.getSupportOption !== "function") return;
-      const opt = TW.getSupportOption(id);
-      const bits = [];
-      if (opt.image) {
-        bits.push(`<div class="support-option-media"><img src="${esc(opt.image)}" alt="" loading="lazy" /></div>`);
-      }
-      if (opt.description) {
-        bits.push(`<p class="support-option-desc">${esc(opt.description)}</p>`);
-      }
-      el.innerHTML = bits.join("");
-    }
-
-    ["donate", "gift", "volunteer"].forEach((id) => renderSupportIntro(id, "intro-" + id));
-
-    let activeTab = "donate";
+    const TITLES = { donate: ["v3_d_h", "v3_d_sub"], volunteer: ["v3_vol", "v3_v_sub2"], gift: ["v3_gift", "v3_g_sub"] };
+    const tabFromHash = () => (TITLES[location.hash.slice(1)] ? location.hash.slice(1) : "donate");
+    initShell(tabFromHash() === "donate" ? "donate" : "support");
     function setSupportTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll("#supportTabs [data-tab]").forEach((btn) => {
-        const on = btn.dataset.tab === tab;
-        btn.classList.toggle("active", on);
-        btn.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      document.querySelectorAll(".support-panel").forEach((panel) => {
-        panel.hidden = panel.id !== "panel-" + tab;
+      document.querySelectorAll(".support-panel").forEach((p) => (p.hidden = p.id !== "panel-" + tab));
+      document.getElementById("supTitle").textContent = TW.t(TITLES[tab][0]);
+      document.getElementById("supSub").textContent = TW.t(TITLES[tab][1]);
+      document.title = TW.t(TITLES[tab][0]) + " — TrailWatch HK";
+    }
+    setSupportTab(tabFromHash());
+    window.addEventListener("hashchange", () => location.reload());
+
+    /* Photos and descriptions set in the CMS win over the design's defaults. */
+    ["donate", "gift", "volunteer"].forEach((id) => {
+      const opt = typeof TW.getSupportOption === "function" ? TW.getSupportOption(id) : {};
+      if (opt.description && opt.description !== TW.t("support_" + id + "_desc")) document.getElementById("intro-" + id).textContent = opt.description;
+      const img = document.getElementById("img-" + id);
+      if (opt.image && img) img.src = opt.image;
+    });
+
+    const val = (id) => document.getElementById(id).value.trim();
+    function chips(id, attr, set) {
+      const box = document.getElementById(id);
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest(".chip");
+        if (!b) return;
+        box.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === b));
+        set(b.dataset[attr]);
       });
     }
-    document.getElementById("supportTabs").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-tab]");
-      if (!btn) return;
-      setSupportTab(btn.dataset.tab);
-    });
-    const hashTab = (location.hash || "").replace("#", "");
-    if (["donate", "gift", "volunteer"].indexOf(hashTab) >= 0) setSupportTab(hashTab);
-
-    let amount = 100;
-    let freq = "once";
-    let payMethod = "card";
-
-    const site = (typeof TW.getSiteContent === "function" && TW.getSiteContent()) || {};
-    const email = site.contactEmail || "hello@trailwatch.hk";
-    const phone = site.contactPhone || "";
-    const contactList = document.getElementById("donateContactList");
-    contactList.innerHTML =
-      `<li><a href="mailto:${esc(email)}">${esc(email)}</a></li>` +
-      (phone ? `<li><a href="tel:${phone.replace(/\s/g, "")}">${esc(phone)}</a></li>` : "") +
-      `<li><a href="https://www.trailwatch.hk/donate" target="_blank" rel="noopener">trailwatch.hk/donate</a></li>`;
-
-    const nameInput = document.getElementById("donName");
-    const receiptName = document.getElementById("receiptName");
-    const receiptEmail = document.getElementById("receiptEmail");
-    if (TW.user) {
-      nameInput.value = TW.user.name || "";
-      receiptName.value = TW.user.name || "";
-      receiptEmail.value = TW.user.email || "";
-      document.getElementById("giftFrom").value = TW.user.name || "";
-      document.getElementById("giftEmail").value = TW.user.email || "";
-      document.getElementById("volName").value = TW.user.name || "";
-      document.getElementById("volEmail").value = TW.user.email || "";
+    let amount = 300, freq = "once", payMethod = "card", volType = "Trail clean-up", plan = "Individual HK$300";
+    chips("amtChips", "amt", (v) => { amount = +v; });
+    chips("freqToggle", "freq", (v) => (freq = v));
+    chips("payMethods", "pay", (v) => (payMethod = v));
+    chips("volType", "v", (v) => (volType = v));
+    chips("giftPlan", "v", (v) => (plan = v));
+    if (TW.isLoggedIn() && TW.user) {
+      ["receiptName", "volName", "giftFrom"].forEach((id) => (document.getElementById(id).value = TW.user.name || ""));
+      ["receiptEmail", "volEmail"].forEach((id) => (document.getElementById(id).value = TW.user.email || ""));
     }
-
-    function formatHkd(n) {
-      return "HKD " + Number(n || 0).toLocaleString("en-HK");
-    }
-    function syncSummary() {
-      document.getElementById("sumDonation").textContent = formatHkd(amount) + (freq === "monthly" ? " / mo" : "");
-      document.getElementById("sumTotal").textContent = formatHkd(amount) + (freq === "monthly" ? " / mo" : "");
-    }
-    syncSummary();
-
-    document.querySelectorAll("#amtChips .chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll("#amtChips .chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        amount = +chip.dataset.amt;
-        document.getElementById("customAmt").value = "";
-        syncSummary();
-      });
-    });
-    document.getElementById("customAmt").addEventListener("input", (e) => {
-      const v = parseInt(e.target.value, 10);
-      if (v > 0) {
-        amount = v;
-        document.querySelectorAll("#amtChips .chip").forEach((c) => c.classList.remove("active"));
-        syncSummary();
-      }
-    });
-    document.querySelectorAll("#freqToggle button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#freqToggle button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        freq = btn.dataset.freq;
-        syncSummary();
-      });
-    });
-    document.querySelectorAll("#payMethods .pay-method").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#payMethods .pay-method").forEach((b) => {
-          b.classList.remove("active");
-          b.setAttribute("aria-pressed", "false");
-        });
-        btn.classList.add("active");
-        btn.setAttribute("aria-pressed", "true");
-        payMethod = btn.dataset.pay;
-        document.getElementById("cardFields").hidden = payMethod !== "card";
-      });
-    });
 
     document.getElementById("donateForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = (nameInput.value || "").trim() || "Anonymous";
-      const rEmail = (receiptEmail.value || "").trim();
-      if (amount < 1) {
-        showToast(TW.t("donate_amount"));
-        return;
-      }
-      CMS.submitDonation({
-        name: name,
-        email: rEmail || (TW.user && TW.user.email) || "",
-        receiptName: (receiptName.value || "").trim() || name,
-        amount: amount,
-        frequency: freq,
-        paymentMethod: payMethod,
-        source: "web",
-      });
-      showToast(TW.t("donate_thanks") + " · " + formatHkd(amount) + (freq === "monthly" ? " / mo" : ""));
+      if (!TW.v3.validate(e.target)) return;
+      CMS.submitDonation({ name: val("receiptName"), email: val("receiptEmail"), receiptName: val("receiptName"), amount: amount, frequency: freq, paymentMethod: payMethod, source: "web" });
+      TW.v3.toast(TW.t("donate_thanks") + " · HK$" + amount.toLocaleString("en-HK") + (freq === "monthly" ? " / " + TW.t("v3_monthly") : ""));
     });
-
-    document.getElementById("giftForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      CMS.submitFeedback({
-        name: document.getElementById("giftFrom").value.trim(),
-        email: document.getElementById("giftEmail").value.trim(),
-        subject: "Gift subscription",
-        message:
-          "Gift subscription request\nRecipient: " +
-          (document.getElementById("giftRecipient").value.trim() || "—"),
+    function sendRequest(form, data, words) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!TW.v3.validate(form)) return;
+        CMS.submitFeedback(data());
+        TW.v3.toast(TW.t(words) + " · " + TW.t("feedback_thanks"));
+        form.reset();
       });
-      showToast(TW.t("support_gift_cta") + " · " + TW.t("feedback_thanks"));
-      e.target.reset();
-    });
-
-    document.getElementById("volunteerForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      CMS.submitFeedback({
-        name: document.getElementById("volName").value.trim(),
-        email: document.getElementById("volEmail").value.trim(),
-        subject: "Volunteer enquiry",
-        message: document.getElementById("volMessage").value.trim(),
-      });
-      showToast(TW.t("support_volunteer_cta") + " · " + TW.t("feedback_thanks"));
-      e.target.reset();
-    });
+    }
+    const me = () => (TW.isLoggedIn() ? { name: TW.memberDisplayName(), email: TW.memberEmail() } : { name: "", email: "" });
+    sendRequest(document.getElementById("giftForm"), () => ({ name: val("giftFrom"), email: me().email, subject: "Gift subscription", message: "Gift by email\nRecipient: " + val("giftRecipient") + " <" + val("giftEmail") + ">\nNote: " + (val("giftNote") || "—") }), "v3_g1");
+    sendRequest(document.getElementById("giftPayForm"), () => ({ name: me().name, email: me().email, subject: "Gift checkout", message: "Plan: " + plan + "\nRecipient: " + val("giftPayName") + " <" + val("giftPayEmail") + ">" }), "v3_g2");
+    sendRequest(document.getElementById("volunteerForm"), () => ({ name: val("volName"), email: val("volEmail"), subject: "Volunteer enquiry", message: volType + "\nAvailability: " + val("volMessage") }), "v3_vol");
   </script>
 </body>
 </html>

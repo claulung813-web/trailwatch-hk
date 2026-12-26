@@ -6,13 +6,15 @@
   <title>FAQ — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body>
   <div id="app-header"></div>
   <main class="page">
-    <div class="container" style="max-width:720px">
+    <div class="container v3-doc">
+      <nav class="crumbs grey" aria-label="Breadcrumb"><a href="index.html" data-i18n="v3_home"></a><span>/</span><span data-i18n="footer_faq"></span></nav>
       <h1 class="page-title" data-i18n="footer_faq"></h1>
       <div id="faqList" class="faq-list"></div>
       <p style="margin-top:1.5rem">
@@ -27,6 +29,7 @@
   <script src="js/live-routes.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("about");

@@ -485,6 +485,13 @@
                 <small id="hintAutoPause"></small>
               </span>
             </label>
+            <label class="auto-pause-toggle" id="keepScreenToggleWrap">
+              <input type="checkbox" id="keepScreenToggle" checked />
+              <span>
+                <strong id="lblKeepScreen"></strong>
+                <small id="hintKeepScreen"></small>
+              </span>
+            </label>
             <label class="auto-pause-toggle" id="offTrackToggleWrap">
               <input type="checkbox" id="offTrackToggle" />
               <span>
@@ -984,6 +991,8 @@
       document.getElementById("lblSave").textContent = t("app_save");
       document.getElementById("lblAutoPause").textContent = t("app_auto_pause");
       document.getElementById("hintAutoPause").textContent = t("app_auto_pause_hint");
+      document.getElementById("lblKeepScreen").textContent = t("app_keep_screen");
+      document.getElementById("hintKeepScreen").textContent = t("app_keep_screen_hint");
       document.getElementById("lblOffTrack").textContent = t("app_off_track");
       document.getElementById("hintOffTrack").textContent = t("app_off_track_hint");
       document.getElementById("offTrackPremPill").textContent = t("app_premium");
@@ -1137,6 +1146,62 @@
     const planPanel = document.getElementById("planPanel");
     const autoPauseToggle = document.getElementById("autoPauseToggle");
     if (autoPauseToggle) autoPauseToggle.checked = autoPauseEnabled;
+    /** Keep screen on while tracking (overrides system screen timeout when supported). */
+    let keepScreenOn = true;
+    try {
+      const ks = localStorage.getItem("tw_keep_screen");
+      if (ks === "0") keepScreenOn = false;
+      if (ks === "1") keepScreenOn = true;
+    } catch (e) {}
+    let wakeLockSentinel = null;
+
+    async function requestKeepAwake() {
+      if (!keepScreenOn || state !== "active") return;
+      if (!("wakeLock" in navigator) || !navigator.wakeLock) return;
+      if (document.visibilityState !== "visible") return;
+      try {
+        if (wakeLockSentinel) {
+          try {
+            await wakeLockSentinel.release();
+          } catch (e) {}
+          wakeLockSentinel = null;
+        }
+        wakeLockSentinel = await navigator.wakeLock.request("screen");
+        wakeLockSentinel.addEventListener("release", () => {
+          wakeLockSentinel = null;
+        });
+      } catch (err) {
+        wakeLockSentinel = null;
+      }
+    }
+
+    async function releaseKeepAwake() {
+      if (!wakeLockSentinel) return;
+      try {
+        await wakeLockSentinel.release();
+      } catch (e) {}
+      wakeLockSentinel = null;
+    }
+
+    function syncKeepAwake() {
+      if (keepScreenOn && state === "active") requestKeepAwake();
+      else releaseKeepAwake();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncKeepAwake();
+      else releaseKeepAwake();
+    });
+
+    const keepScreenToggle = document.getElementById("keepScreenToggle");
+    if (keepScreenToggle) {
+      keepScreenToggle.checked = keepScreenOn;
+      if (!("wakeLock" in navigator) || !navigator.wakeLock) {
+        keepScreenToggle.disabled = true;
+        const wrap = document.getElementById("keepScreenToggleWrap");
+        if (wrap) wrap.title = TW.t("app_keep_screen_unsupported");
+      }
+    }
 
     i18nUI();
     refreshEnvPill();
@@ -1292,6 +1357,7 @@
       gpsStatus(s);
       updateAutoPauseBanner();
       updateMapChrome();
+      syncKeepAwake();
     }
 
     function setDrawer(open) {
@@ -1834,6 +1900,23 @@
         } catch (e) {}
         if (!autoPauseEnabled) stopAutoResumeWatch();
         showToast(TW.t(autoPauseEnabled ? "app_auto_pause_on" : "app_auto_pause_off"));
+      });
+    }
+
+    if (keepScreenToggle) {
+      keepScreenToggle.addEventListener("change", () => {
+        if (keepScreenToggle.checked && (!("wakeLock" in navigator) || !navigator.wakeLock)) {
+          keepScreenToggle.checked = false;
+          keepScreenOn = false;
+          showToast(TW.t("app_keep_screen_unsupported"));
+          return;
+        }
+        keepScreenOn = !!keepScreenToggle.checked;
+        try {
+          localStorage.setItem("tw_keep_screen", keepScreenOn ? "1" : "0");
+        } catch (e) {}
+        syncKeepAwake();
+        showToast(TW.t(keepScreenOn ? "app_keep_screen_on" : "app_keep_screen_off"));
       });
     }
 

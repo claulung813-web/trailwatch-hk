@@ -6,105 +6,80 @@
   <title>Insights — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body>
   <div id="app-header"></div>
-  <main class="page insights-page" id="insightsPage">
-    <div class="container">
-      <a href="profile.html" class="link-more" style="display:inline-block;margin-bottom:1rem" data-i18n="profile_back"></a>
-      <h1 class="page-title" data-i18n="dash_insights"></h1>
-
-      <div class="section-head"><h2 data-i18n="mil_top_records"></h2></div>
-      <div class="top-records" id="dashTopRecords"></div>
-
-      <div class="section-head"><h2 data-i18n="mil_highlights"></h2></div>
-      <ul class="highlight-list" id="milHighlights"></ul>
-
-      <div class="section-head mt-2"><h2 data-i18n="dash_insights"></h2></div>
-
-      <div class="chart-card">
-        <h3 data-i18n="insights_pace"></h3>
-        <svg class="pace-chart" viewBox="0 0 480 160" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="paceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#3da855" stop-opacity="0.4"/>
-              <stop offset="100%" stop-color="#3da855" stop-opacity="0.05"/>
-            </linearGradient>
-          </defs>
-          <g stroke="#e5e7eb" stroke-width="1">
-            <line x1="40" y1="20" x2="460" y2="20"/><line x1="40" y1="50" x2="460" y2="50"/>
-            <line x1="40" y1="80" x2="460" y2="80"/><line x1="40" y1="110" x2="460" y2="110"/>
-            <line x1="40" y1="140" x2="460" y2="140"/>
-          </g>
-          <path fill="url(#paceFill)" d="M40,90 L110,85 L180,95 L250,80 L320,88 L390,75 L460,78 L460,140 L40,140 Z"/>
-          <path fill="none" stroke="#3da855" stroke-width="2.5" d="M40,90 L110,85 L180,95 L250,80 L320,88 L390,75 L460,78"/>
-          <path fill="none" stroke="#4a90c8" stroke-width="2.5" d="M40,110 L110,100 L180,105 L250,70 L320,85 L390,55 L460,60"/>
-        </svg>
-        <div class="chart-summary">
-          <div class="box"><div class="k" data-i18n="insights_overall"></div><div class="v" id="avgPace">—</div></div>
-          <div class="box"><div class="k" data-i18n="insights_alltime"></div><div class="v" id="bestPace">—</div></div>
-        </div>
-        <div style="display:flex;gap:1rem;font-size:0.78rem;color:var(--text-muted);margin-top:0.35rem">
-          <span><span style="color:#3da855">●</span> <span data-i18n="insights_avg"></span></span>
-          <span><span style="color:#4a90c8">●</span> <span data-i18n="insights_best"></span></span>
-        </div>
-      </div>
-
-      <div class="chart-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
-          <h3 style="margin:0" data-i18n="insights_activity"></h3>
-          <div class="toggle-pills" id="activityToggle" style="margin:0">
-            <button type="button" class="active" data-mode="yearly" data-i18n="insights_yearly"></button>
-            <button type="button" data-mode="monthly" data-i18n="insights_monthly"></button>
-          </div>
-        </div>
-        <div class="chart-bars" id="activityBars" style="margin-top:1rem"></div>
-      </div>
-
-      <div class="chart-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
-          <h3 style="margin:0" data-i18n="insights_distance"></h3>
-          <div class="toggle-pills" id="distToggle" style="margin:0">
-            <button type="button" class="active" data-mode="yearly" data-i18n="insights_yearly"></button>
-            <button type="button" data-mode="monthly" data-i18n="insights_monthly"></button>
-          </div>
-        </div>
-        <div class="chart-bars" id="distBars" style="margin-top:1rem"></div>
-      </div>
-
-      <div class="chart-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
-          <h3 style="margin:0" data-i18n="insights_elevation"></h3>
-          <div class="toggle-pills" id="elevToggle" style="margin:0">
-            <button type="button" class="active" data-mode="yearly" data-i18n="insights_yearly"></button>
-            <button type="button" data-mode="monthly" data-i18n="insights_monthly"></button>
-          </div>
-        </div>
-        <div class="chart-bars" id="elevBars" style="margin-top:1rem"></div>
-      </div>
-
-      <div class="chart-card">
-        <h3 data-i18n="insights_region"></h3>
-        <div id="regionPie"></div>
-      </div>
-
-      <div class="insights-upgrade card" id="insightsUpgrade" hidden>
-        <a class="btn btn-primary" href="premium.html" data-premium-link data-i18n="dash_unlock_insights"></a>
-      </div>
-    </div>
-  </main>
+  <main class="page insights-page" id="insightsPage"><div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="profile.html" data-i18n="v3_my_profile"></a><span>/</span><span data-i18n="v3_statistics"></span></nav>
+      <div class="v3-headrow"><h1 class="page-title" data-i18n="v3_stats_h"></h1><div class="v3-chips" id="statPeriod"><button type="button" class="chip active" data-p="all" data-i18n="v3_all_time"></button><button type="button" class="chip" data-p="year" data-i18n="v3_this_year"></button><button type="button" class="chip" data-p="month" data-i18n="v3_this_month"></button></div></div>
+      <div class="v3-stat6"><div><b id="st0">—</b><span data-i18n="v3_total_dist"></span></div><div><b id="st1">—</b><span data-i18n="v3_elev_gain"></span></div><div><b id="st2">—</b><span data-i18n="v3_total_hikes"></span></div><div><b id="st3">—</b><span data-i18n="v3_moving"></span></div><div><b id="st4">—</b><span data-i18n="v3_longest"></span></div><div><b id="st5">—</b><span data-i18n="v3_best_pace"></span></div></div>
+      <section class="v3-st"><h2 data-i18n="v3_overall_map"></h2><p data-i18n="v3_overall_p"></p><div class="v3-statmap"><div id="statMap"></div><div class="picks" id="statPicks"></div></div></section>
+      <section class="v3-st"><h2 data-i18n="v3_hl"></h2><p data-i18n="v3_hl_p"></p><div id="dashTopRecords"></div><ul class="highlight-list" id="milHighlights"></ul></section>
+      <section class="v3-st"><h2 data-i18n="v3_ins"></h2><p data-i18n="v3_ins_p"></p>
+        <div class="v3-ins">
+          <div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_pace_perf"></h3><p class="v3-legend"><span><i style="background:#0f806e"></i><span data-i18n="insights_avg"></span> <b class="insight-val" id="avgPace"></b></span><span><i style="background:#f5a623"></i><span data-i18n="v3_fastest"></span> <b class="insight-val" id="bestPace"></b></span></p></div><svg class="pace-chart" viewBox="0 0 500 170" aria-hidden="true"><g stroke="#e3e1d8"><path d="M20 30H480"/><path d="M20 75H480"/><path d="M20 120H480"/></g><polyline fill="none" stroke="#f5a623" stroke-width="2.5" stroke-dasharray="6 5" points="40,84 124,76 208,66 292,60 376,52 460,42"/><circle cx="40" cy="84" r="4" fill="#f5a623"/><circle cx="124" cy="76" r="4" fill="#f5a623"/><circle cx="208" cy="66" r="4" fill="#f5a623"/><circle cx="292" cy="60" r="4" fill="#f5a623"/><circle cx="376" cy="52" r="4" fill="#f5a623"/><circle cx="460" cy="42" r="4" fill="#f5a623"/><polyline fill="none" stroke="#0f806e" stroke-width="2.5" points="40,118 124,106 208,100 292,92 376,86 460,78"/><circle cx="40" cy="118" r="4" fill="#0f806e"/><circle cx="124" cy="106" r="4" fill="#0f806e"/><circle cx="208" cy="100" r="4" fill="#0f806e"/><circle cx="292" cy="92" r="4" fill="#0f806e"/><circle cx="376" cy="86" r="4" fill="#0f806e"/><circle cx="460" cy="78" r="4" fill="#0f806e"/><g font-size="12" fill="#6d6c67" text-anchor="middle"><text x="40" y="160">2020</text><text x="124" y="160">2021</text><text x="208" y="160">2022</text><text x="292" y="160">2023</text><text x="376" y="160">2024</text><text x="460" y="160">2025</text></g></svg></div>
+          <div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_act_trend"></h3><div class="toggle-pills" id="activityToggle"><button type="button" class="active" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="activityBars"></div></div><div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_dist_trend"></h3><div class="toggle-pills" id="distToggle"><button type="button" class="active" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="distBars"></div></div><div class="chart-card amber"><div class="v3-headrow"><h3 data-i18n="v3_elev_trend"></h3><div class="toggle-pills" id="elevToggle"><button type="button" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" class="active" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="elevBars"></div></div>
+          <div class="chart-card wide"><h3 data-i18n="v3_region_h"></h3><div id="regionPie"></div></div>
+        </div></section>
+      <div class="insights-upgrade card" id="insightsUpgrade" hidden><a class="btn btn-amber" href="premium.html" data-premium-link data-i18n="dash_unlock_insights"></a></div>
+    </div></main>
   <div id="app-footer"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
   <script src="js/live-routes.js"></script>
+  <script src="js/cms-store.js"></script>
+  <script src="js/env-badge.js"></script>
+  <script src="js/hikes.js"></script>
   <script src="js/dashboard.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=20261017a"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("profile");
     TW.initInsightsPage();
+
+    TW.ensureDemoHike();
+    const mine = (TW.getHikes() || []).map((h) => Object.assign({ _hike: true, km: +h.distanceKm || 0, hrs: (h.seconds || 0) / 3600, up: +h.elevGain || 0, when: h.isoDate || h.dateISO || h.finishedAt || h.createdAt || h.date }, h))
+      .concat((TW.records || []).map((r) => { const d = String(r.duration || "0:0").split(":"); return Object.assign({ km: parseFloat(r.distance) || 0, hrs: +d[0] + (+d[1] || 0) / 60, up: +r.elevGain || 0, when: r.isoDate }, r); }));
+    const put = (vals) => vals.forEach((v, i) => (document.getElementById("st" + i).textContent = v));
+    const n = (x, d) => x.toLocaleString("en-HK", { maximumFractionDigits: d || 0 });
+    function showPeriod(p) {
+      if (p === "all") {
+        const st = TW.stats;
+        return put([n(st.distanceKm) + " km", n(st.elevGain) + " m", n(st.records), n(st.movingHrs, 1) + " h", TW.getMilestonesDemo().topRecords[0].val, st.bestPace + " min/km"]);
+      }
+      const now = new Date();
+      const list = mine.filter((r) => { const d = new Date(r.when); return d.getFullYear() === now.getFullYear() && (p === "year" || d.getMonth() === now.getMonth()); });
+      const sum = (k) => list.reduce((a, r) => a + r[k], 0);
+      const paces = list.filter((r) => r.km > 0 && r.hrs > 0).map((r) => (r.hrs * 60) / r.km);
+      put([n(sum("km"), 1) + " km", n(sum("up")) + " m", n(list.length), n(sum("hrs"), 1) + " h", list.length ? n(Math.max(...list.map((r) => r.km)), 1) + " km" : "—", paces.length ? Math.min(...paces).toFixed(1) + " min/km" : "—"]);
+    }
+    showPeriod("all");
+    document.getElementById("statPeriod").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-p]");
+      if (!b) return;
+      document.querySelectorAll("#statPeriod .chip").forEach((c) => c.classList.toggle("active", c === b));
+      showPeriod(b.dataset.p);
+    });
+
+    const walked = mine.filter((r) => r.path && r.path.length > 1);
+    const map = L.map("statMap", { scrollWheelZoom: false, attributionControl: true }).setView([22.35, 114.15], 10);
+    TW.addMapTiles(map, { maxZoom: 18 });
+    const lines = walked.map((r) => L.polyline(r.path, { color: "#0f806e", weight: 4, opacity: 0.8 }).addTo(map));
+    const picks = document.getElementById("statPicks");
+    picks.innerHTML = walked.slice(0, 4).map((r, i) => `<button type="button" data-i="${i}">${r.image ? `<img src="${TW.escapeHtml(r.image)}" alt="" onerror="this.onerror=null;this.src='assets/v3/green-hills.webp'" />` : ""}<span><b>${TW.escapeHtml(TW.tt(r, "title") || r.title || "")}</b><small>${n(r.km, 1)} km · ${n(r.up)} m</small></span></button>`).join("");
+    function focusTrail(i) {
+      picks.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.i === i));
+      lines.forEach((l, k) => l.setStyle({ opacity: k === i ? 1 : 0.35 }));
+      map.fitBounds(lines[i].getBounds(), { paddingTopLeft: [40, 40], paddingBottomRight: [40, 130] });
+    }
+    picks.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) focusTrail(+b.dataset.i); });
+    if (lines.length) focusTrail(0);
   </script>
 </body>
 </html>

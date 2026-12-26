@@ -6,41 +6,33 @@
   <title>Incident report — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20260828d" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body>
   <div id="app-header"></div>
   <main class="page">
-    <div class="container route-share">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a href="explore.html?tab=incidents" data-i18n="incident_back"></a>
-        <span>›</span>
-        <span id="crumbTitle"></span>
-      </nav>
-      <div class="incident-detail-head">
-        <h1 class="page-title" id="incTitle"></h1>
-        <span class="status-badge status-inline" id="incStatus"></span>
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="feed.html" data-i18n="v3_community"></a><span>/</span><a href="explore.html?tab=incidents" data-i18n="v3_incidents"></a><span>/</span><span id="crumbTitle"></span></nav>
+      <div class="v3-dhead"><div><h1 class="page-title" id="incTitle" style="margin:0 0 10px"></h1>
+        <div class="v3-chips" style="align-items:center"><span class="v3-pill a" id="incCategory"></span><span class="v3-pill g" id="incStatus"></span><span class="v3-pill" id="incPhotos"></span><span class="v3-small"><span data-i18n="v3_by"></span> <span id="incReporter"></span> · <span id="incDate"></span></span></div></div>
+        <button type="button" class="v3-outred" id="incFlag"></button></div>
+      <div class="v3-side">
+        <section class="v3-panel v3-line"><div id="photoSection" hidden><div class="v3-photos one" id="photoGrid"></div></div>
+          <p class="v3-desc" id="incDesc"></p><p class="v3-small v3-loc" id="incLoc"></p>
+          <div id="staffSection" hidden><h3 data-i18n="staff_update"></h3><p class="v3-desc" id="incStaff"></p></div></section>
+        <aside class="v3-panel v3-line"><h3 style="margin:0 0 12px;font-size:16px" data-i18n="v3_inc_verify"></h3>
+          <div class="v3-verify"><div><b id="nStill">0</b><span data-i18n="v3_still"></span></div><div><b id="nGone">0</b><span data-i18n="v3_notthere"></span></div></div>
+          <p class="v3-small" id="incSeen" style="margin:0 0 12px"></p>
+          <button type="button" class="btn btn-amber v3-wide" data-seen="still" data-i18n="v3_still"></button><button type="button" class="btn btn-soft v3-wide" style="margin:12px 0" data-seen="gone" data-i18n="v3_notthere"></button>
+          <div class="v3-mapbox"><div id="incMap"></div></div></aside>
       </div>
-      <div class="route-share-byline">
-        <strong id="incReporter"></strong>
-        <span id="incDate"></span>
-        <span id="incCategory"></span>
-      </div>
-      <div id="incMap" class="route-share-map"></div>
-      <section class="route-share-block">
-        <h2 data-i18n="description"></h2>
-        <p class="route-share-story" id="incDesc"></p>
-      </section>
-      <section class="route-share-block" id="staffSection" hidden>
-        <h2 data-i18n="staff_update"></h2>
-        <p class="route-share-story" id="incStaff"></p>
-      </section>
-      <section class="route-share-block" id="photoSection" hidden>
-        <h2 data-i18n="rec_photos"></h2>
-        <div class="rec-photo-grid" id="photoGrid"></div>
-      </section>
+      <section class="v3-panel v3-line" style="margin-top:24px"><div class="v3-headrow"><h2><span data-i18n="v3_comments"></span> (<span id="nCom">0</span>)</h2><p class="v3-small" style="margin:0"><span data-i18n="v3_comments_p"></span> · <span data-i18n="v3_max1"></span></p></div>
+        <form class="v3-comment" id="comForm"><input class="v3-in" id="comText" maxlength="500" data-i18n-placeholder="v3_comment_ph" data-i18n-aria="v3_comment_ph" />
+          <div><span id="comPrev"></span><label class="v3-ghost sq" tabindex="0"><span id="comPhotoLbl" data-i18n="v3_add_photo"></span><input type="file" id="comPhoto" accept="image/*" hidden /></label><button type="submit" class="btn btn-primary" data-i18n="v3_post_comment"></button></div></form>
+        <div id="comList"></div></section>
     </div>
   </main>
   <div id="app-footer"></div>
@@ -50,9 +42,10 @@
   <script src="js/live-routes.js?v=20260828d"></script>
   <script src="js/cms-store.js?v=20260828d"></script>
   <script src="js/app.js?v=20261017a"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
-    initShell("explore");
+    initShell("feed");
 
     const id = new URLSearchParams(location.search).get("id");
     const r = typeof TW.getIncidentReport === "function" ? TW.getIncidentReport(id) : null;
@@ -65,7 +58,6 @@
       document.getElementById("crumbTitle").textContent = title;
       const statusEl = document.getElementById("incStatus");
       statusEl.textContent = statusLabel(r.status);
-      statusEl.className = "status-badge status-inline " + statusClass(r.status);
 
       const reporter = TW.getLang() === "zh" ? r.reporterZh || r.reporter : r.reporter || r.reporterZh;
       document.getElementById("incReporter").textContent = reporter || "TrailWatch";
@@ -91,17 +83,74 @@
       }
 
       const photos = r.photos && r.photos.length ? r.photos : r.image ? [r.image] : [];
+      document.getElementById("incPhotos").textContent = TW.t("v3_photos_n").replace("{n}", photos.length).replace("(s)", photos.length === 1 ? "" : "s");
       if (photos.length) {
         document.getElementById("photoSection").hidden = false;
-        document.getElementById("photoGrid").innerHTML = photos
-          .map((p) => `<img src="${p}" alt="" loading="lazy" />`)
-          .join("");
+        TW.v3.photos(document.getElementById("photoGrid"), photos, photos.length > 3 ? 3 : photos.length);
       }
+      const place = r.location || r.place || (r.district && TW.districtName ? TW.districtName(r.district) : "");
+      document.getElementById("incLoc").innerHTML = TW.v3.icon.pin + twEsc([place, r.lat != null ? Number(r.lat).toFixed(4) + "° N, " + Number(r.lng).toFixed(4) + "° E" : ""].filter(Boolean).join(" · "));
+
+      /* Verification and comments are kept in this browser, like the rest of the demo data. */
+      const KEY = "tw_v3_incident_" + (r.id || id);
+      const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+      const st = { mine: saved.mine || "", comments: saved.comments || [] };
+      const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { TW.v3.toast(TW.t("v3_storage_full"), true); return false; } };
+      function drawSeen() {
+        const still = (Number(r.stillThere) || 0) + (st.mine === "still"), gone = (Number(r.notThere) || 0) + (st.mine === "gone");
+        document.getElementById("nStill").textContent = still;
+        document.getElementById("nGone").textContent = gone;
+        document.getElementById("incSeen").textContent = still + gone ? TW.t("v3_confirmed").replace("{n}", still + gone).replace("(s)", still + gone === 1 ? "" : "s") : TW.t("v3_nobody");
+        document.querySelectorAll("[data-seen]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.seen === st.mine));
+      }
+      document.querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", () => {
+        st.mine = st.mine === b.dataset.seen ? "" : b.dataset.seen;
+        keep();
+        drawSeen();
+        if (st.mine) showToast(TW.t("v3_thanks_vote"));
+      }));
+      const flag = (what) => {
+        CMS.submitFeedback({ name: TW.isLoggedIn() ? TW.memberDisplayName() : "", email: TW.isLoggedIn() ? TW.memberEmail() : "", subject: "Reported post: " + title, message: what + " (" + location.pathname.split("/").pop() + location.search + ")" });
+        showToast(TW.t("v3_reported"));
+      };
+      const fl = document.getElementById("incFlag");
+      fl.innerHTML = TW.v3.icon.flag + `<span>${TW.t("v3_report_post")}</span>`;
+      fl.addEventListener("click", () => { flag("Incident report " + (r.id || id)); fl.disabled = true; });
+
+      let shot = "";
+      function drawShot() {
+        document.getElementById("comPrev").innerHTML = shot ? `<span class="v3-att"><img src="${shot}" alt="" />1/1<button type="button" aria-label="${TW.t("v3_remove_photo")}">${TW.v3.icon.close}</button></span>` : "";
+        document.getElementById("comPhotoLbl").textContent = TW.t(shot ? "v3_replace_photo" : "v3_add_photo");
+      }
+      document.getElementById("comPrev").addEventListener("click", (e) => { if (e.target.closest("button")) { shot = ""; drawShot(); } });
+      document.getElementById("comPhoto").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        e.target.value = "";
+        if (f) TW.v3.readPhoto(f, (d) => { shot = d || ""; drawShot(); });
+      });
+      function drawComments() {
+        document.getElementById("nCom").textContent = st.comments.length;
+        document.getElementById("comList").innerHTML = st.comments.map((c, i) => `<article class="v3-com"><header><span class="v3-ava solid">${twEsc(String(c.name).charAt(0))}</span><div><strong>${twEsc(c.name)}</strong><span>${new Date(c.at).toLocaleString(TW.getLang() === "zh" ? "zh-HK" : "en-HK", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div><button type="button" data-flag="${i}">${TW.v3.icon.flag}${TW.t("v3_report")}</button></header><p>${twEsc(c.text)}</p>${c.img ? `<img src="${c.img}" alt="" />` : ""}</article>`).join("") || `<p class="v3-small" style="margin:16px 0 0">${TW.t("v3_no_comments")}</p>`;
+      }
+      document.getElementById("comList").addEventListener("click", (e) => { const b = e.target.closest("[data-flag]"); if (b) { flag("Comment: " + st.comments[b.dataset.flag].text); b.disabled = true; } });
+      document.getElementById("comForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const box = document.getElementById("comText"), text = box.value.trim();
+        if (!text) return box.focus();
+        if (!TW.requireLogin()) return;
+        st.comments.unshift({ name: TW.memberDisplayName() || "Hiker", text: text, img: shot, at: Date.now() });
+        if (!keep()) return st.comments.shift();
+        box.value = shot = "";
+        drawShot();
+        drawComments();
+      });
+      drawSeen();
+      drawComments();
 
       if (r.lat != null && r.lng != null) {
-        const map = L.map("incMap").setView([r.lat, r.lng], 15);
+        const map = L.map("incMap", { zoomControl: false, scrollWheelZoom: false }).setView([r.lat, r.lng], 14);
         TW.addMapTiles(map);
-        L.marker([r.lat, r.lng]).addTo(map);
+        L.circleMarker([r.lat, r.lng], { radius: 9, color: "#fff", weight: 4, fillColor: "#f5a623", fillOpacity: 1 }).addTo(map);
         if (TW.prepareLeafletMap) TW.prepareLeafletMap(map);
         setTimeout(() => map.invalidateSize(), 100);
       } else {

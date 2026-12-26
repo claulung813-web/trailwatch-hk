@@ -6,9 +6,10 @@
   <title>Plan a route — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
   <style>
     .page-plan .container.plan-page {
       max-width: 1280px;
@@ -358,21 +359,35 @@
       .plan-panel { max-height: none; }
       .plan-via-seq .via-coord { display: none; }
     }
+      /* v3 layout */
+    .plan-studio-shell:not(.is-fullscreen) { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 20px; background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; min-height: 0; }
+    .plan-map-pane { border: 0; border-radius: 22px; overflow: hidden; isolation: isolate; min-height: 0; }
+    .plan-studio-shell:not(.is-fullscreen) #planMap { height: 460px; min-height: 0; }
+    .plan-studio-shell.is-adv:not(.is-fullscreen) #planMap { height: 624px; }
+    .plan-studio-shell:not(.is-fullscreen) .plan-panel { display: block; max-height: none; overflow: visible; }
+    .plan-map-fs, .plan-map-close { top: auto; bottom: 26px; right: 12px; }
+    .plan-dot.start, .mk-start { background: #0f806e; } .plan-dot.end, .mk-end { background: #c0392b; border-radius: 50%; } .plan-dot.via, .mk-via { background: #3f63a0; box-shadow: none; } .plan-dot.poi { background: #f5a623; }
+    .mk-start, .mk-end, .mk-via { width: 24px; height: 24px; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+    .draft-list-item { background: #fff; border: 0; border-radius: 18px; }
+    .v3-maphint { left: 62px; }
+    @media (max-width: 1000px) { .plan-studio-shell:not(.is-fullscreen) { grid-template-columns: minmax(0, 1fr); } .plan-studio-shell.is-adv:not(.is-fullscreen) #planMap { height: 500px; } }
+    @media (max-width: 700px) { .plan-studio-shell #planMap { height: 434px !important; } #planElev { display: none; } }
   </style>
 </head>
 <body>
   <div id="app-header"></div>
 
-  <main class="page page-plan">
-    <div class="container plan-page">
-      <h1 class="page-title" data-i18n="plan_title"></h1>
-      <p class="meta" style="margin:-0.35rem 0 1.1rem;max-width:42rem" data-i18n="plan_sub"></p>
-
-      <section class="plan-studio" aria-label="Route planner">
-        <div class="plan-studio-shell" id="planStudio">
-          <div class="plan-map-pane" id="planMapPane">
-            <div id="planMap"></div>
-            <div class="plan-ctx" id="planCtx" role="menu">
+  <main class="page has-hero page-plan">
+    <section class="v3-hero map" style="background-image:url('assets/v3/topo-coast.webp')"><div class="container"><h1 data-i18n="v3_plan_h"></h1><p id="planSub" data-i18n="v3_plan_sub"></p></div></section>
+    <div class="container">
+      <section class="v3-banner"><div><h2 data-i18n="v3_track_h"></h2><p data-i18n="v3_track_p"></p></div><a class="btn btn-primary" href="app/index.html" data-i18n="v3_open_plan"></a></section>
+      <section class="v3-plan plan-studio-shell" id="planStudio" aria-label="Route planner">
+        <div class="plan-map-pane" id="planMapPane">
+          <div id="planMap"></div>
+          <div class="v3-toolbar" data-mode="adv" role="toolbar" hidden><button type="button" data-tool="pan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.500a1.5 1.5 0 0 1 3 0V11m0-6.500a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.200L4 14.500a1.5 1.5 0 0 1 2.3-1.900L8 14"/></svg><span data-i18n="v3_t_pan"></span></button><button type="button" data-tool="select"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 14 6-6 2.500L10.5 19z"/></svg><span data-i18n="v3_t_sel"></span></button><button type="button" data-tool="draw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 3.5-8L17 4l3 3-8 9.500zM4 20l6-6"/></svg><span data-i18n="v3_draw"></span></button><button type="button" data-tool="erase"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 14 9-9 7 7-8 8H8zM9 9l7 7M7 20h13"/></svg><span data-i18n="v3_erase"></span></button><hr /><button type="button" data-hist="-1" data-i18n-aria="v3_undo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" data-hist="1" data-i18n-aria="v3_redo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button></div>
+          <button type="button" class="v3-reverse" id="btnReverse"><i style="background:#0f806e"></i>⇆<i style="background:#c0392b"></i><span data-i18n="v3_reverse"></span></button>
+          <p class="v3-maphint" data-mode="adv" hidden data-i18n="v3_draw_hint"></p>
+          <div class="plan-ctx" id="planCtx" role="menu">
               <button type="button" data-type="start"><span class="plan-dot start">A</span><span data-i18n="plan_ctx_start"></span></button>
               <button type="button" data-type="end"><span class="plan-dot end">B</span><span data-i18n="plan_ctx_end"></span></button>
               <button type="button" data-type="via"><span class="plan-dot via">V</span><span data-i18n="plan_ctx_via"></span></button>
@@ -387,110 +402,41 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 9H4V4M15 9h5V4M9 15H4v5M15 15h5v5"/></svg>
             </button>
             <button type="button" class="plan-map-btn plan-panel-toggle" id="btnPanelToggle" aria-label="" title="">‹</button>
-          </div>
-
-          <aside class="plan-panel" id="planPanel">
-            <div class="plan-panel-head">
-              <div>
-                <h2 data-i18n="plan_draw_title"></h2>
-                <p id="planLoadHint" class="meta" style="display:none;margin:0.25rem 0 0;color:var(--green-800);font-size:0.78rem"></p>
-              </div>
-              <button type="button" class="btn btn-secondary" style="padding:0.3rem 0.65rem;font-size:0.75rem;flex-shrink:0" id="btnNewDraw" data-i18n="plan_new_draw"></button>
-            </div>
-
-            <div class="plan-legend">
-              <span><i class="plan-dot start">A</i> <span data-i18n="plan_legend_start"></span></span>
-              <span><i class="plan-dot end">B</i> <span data-i18n="plan_legend_end"></span></span>
-              <span><i class="plan-dot via">1</i> <span data-i18n="plan_legend_via"></span></span>
-              <span><i class="plan-dot poi">★</i> <span data-i18n="plan_legend_poi"></span></span>
-            </div>
-
-            <div class="plan-meta-row">
-              <div class="form-group">
-                <label for="routeName" data-i18n="plan_route_name"></label>
-                <input class="form-input" id="routeName" type="text" />
-              </div>
-              <div class="form-group">
-                <label for="routeNotes" data-i18n="plan_route_notes"></label>
-                <input class="form-input" id="routeNotes" type="text" data-i18n-placeholder="plan_route_notes_ph" />
-              </div>
-              <div class="form-group">
-                <label for="routeProfile" data-i18n="plan_gps_profile"></label>
-                <select class="form-input" id="routeProfile">
-                  <option value="hiking" data-i18n="plan_gps_hiking"></option>
-                  <option value="walking" data-i18n="plan_gps_walking"></option>
-                  <option value="cycling" data-i18n="plan_gps_cycling"></option>
-                  <option value="driving" data-i18n="plan_gps_driving"></option>
-                </select>
-              </div>
-              <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;margin-top:0.35rem">
-                <input type="checkbox" id="followTrails" checked />
-                <label for="followTrails" style="margin:0;font-size:0.82rem;cursor:pointer" data-i18n="plan_follow_trails"></label>
-              </div>
-              <p class="meta" style="margin:0;font-size:0.72rem" data-i18n="plan_follow_trails_hint"></p>
-            </div>
-
-            <div class="plan-stats" id="planStats">
-              <div class="plan-stat">
-                <span class="lbl" data-i18n="plan_est_distance"></span>
-                <strong id="statDist">—</strong>
-              </div>
-              <div class="plan-stat">
-                <span class="lbl" data-i18n="plan_est_duration"></span>
-                <strong id="statDur">—</strong>
-              </div>
-              <div class="plan-stat">
-                <span class="lbl" data-i18n="plan_est_gain"></span>
-                <strong id="statGain">—</strong>
-              </div>
-              <div class="plan-stat">
-                <span class="lbl" data-i18n="plan_est_loss"></span>
-                <strong id="statLoss">—</strong>
-              </div>
-            </div>
-
-            <div class="plan-panel-actions">
-              <button type="button" class="btn btn-secondary" id="btnUndo" title="">
-                <span aria-hidden="true">↺</span> <span data-i18n="plan_undo_short"></span>
-              </button>
-              <button type="button" class="btn btn-secondary" id="btnClear">
-                <span aria-hidden="true">✕</span> <span data-i18n="plan_reset"></span>
-              </button>
-              <button type="button" class="btn btn-primary" id="btnSaveDraft">
-                <span aria-hidden="true">✓</span> <span data-i18n="plan_save"></span>
-              </button>
-            </div>
-            <p class="meta" id="pointCount" style="margin:0;font-size:0.75rem"></p>
-
-            <div class="plan-via-panel">
-              <h3 data-i18n="plan_via_order"></h3>
-              <p class="meta" style="margin:0 0 0.25rem;font-size:0.72rem" data-i18n="plan_via_hint"></p>
-              <ol class="plan-via-seq" id="viaOrderList"></ol>
-            </div>
-          </aside>
+          
         </div>
+        <aside class="plan-panel v3-panel" id="planPanel">
+          <div class="v3-seg" id="planMode"><button type="button" class="active" data-m="basic" aria-pressed="true" data-i18n="v3_basic"></button><button type="button" data-m="adv" aria-pressed="false" data-i18n="v3_adv_edit"></button></div>
+          <p id="planLoadHint" class="meta" style="display:none;margin:0 0 8px;color:var(--teal);font-size:12.5px"></p>
+          <div data-mode="basic"><h2 data-i18n="v3_pin_h"></h2>
+            <div class="v3-chips" id="pinChips"><button type="button" class="chip active" data-pin="start" data-i18n="v3_start"></button><button type="button" class="chip" data-pin="end" data-i18n="v3_end"></button><button type="button" class="chip" data-pin="via" data-i18n="v3_via"></button><button type="button" class="chip" data-pin="poi" data-i18n="v3_poi"></button><button type="button" class="chip" id="btnUndo" data-i18n="v3_undo"></button></div></div>
+          <div data-mode="adv" hidden><h2 style="margin-bottom:4px" data-i18n="v3_adv_h"></h2><p class="v3-small" style="margin:0 0 12px" data-i18n="v3_adv_p"></p>
+            <div class="v3-toollist"><button type="button" data-tool="pan"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.500a1.5 1.5 0 0 1 3 0V11m0-6.500a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.200L4 14.500a1.5 1.5 0 0 1 2.3-1.900L8 14"/></svg></i><span><b data-i18n="v3_t_pan"></b><small data-i18n="v3_t_pan_p"></small></span></button><button type="button" data-tool="select"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 14 6-6 2.500L10.5 19z"/></svg></i><span><b data-i18n="v3_t_sel"></b><small data-i18n="v3_t_sel_p"></small></span></button><button type="button" data-tool="draw"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 3.5-8L17 4l3 3-8 9.500zM4 20l6-6"/></svg></i><span><b data-i18n="v3_t_draw"></b><small data-i18n="v3_t_draw_p"></small></span></button><button type="button" data-tool="erase"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 14 9-9 7 7-8 8H8zM9 9l7 7M7 20h13"/></svg></i><span><b data-i18n="v3_t_erase"></b><small data-i18n="v3_t_erase_p"></small></span></button></div></div>
+          <div id="pointCount" class="v3-counts" data-mode="adv" hidden></div>
+          <div class="v3-est" id="planStats"><div><span data-i18n="v3_e_dist"></span><strong id="statDist">—</strong></div><div><span data-i18n="v3_e_dur"></span><strong id="statDur">—</strong></div><div><span data-i18n="v3_e_asc"></span><strong id="statGain">—</strong></div><div><span data-i18n="v3_e_desc"></span><strong id="statLoss">—</strong></div></div>
+          <button type="button" class="btn btn-primary v3-wide" id="btnSaveDraft"><span data-mode="basic" data-i18n="v3_save_plan"></span><span data-mode="adv" hidden data-i18n="v3_save_edit"></span></button>
+          <div class="v3-gpx"><button type="button" id="btnImport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.500M4 15v5h16v-5"/></svg><span data-i18n="v3_import"></span></button><button type="button" id="btnExport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.500M4 15v5h16v-5"/></svg><span data-i18n="v3_export"></span></button></div>
+          <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,text/xml" hidden />
+          <details class="v3-more"><summary data-i18n="v3_opts"></summary>
+            <label class="v3-check"><input type="checkbox" id="followTrails" checked /> <span data-i18n="plan_follow_trails"></span></label>
+            <label class="v3-small" for="routeProfile" data-i18n="plan_gps_profile"></label>
+            <select class="form-input" id="routeProfile"><option value="hiking" data-i18n="plan_gps_hiking"></option><option value="walking" data-i18n="plan_gps_walking"></option><option value="cycling" data-i18n="plan_gps_cycling"></option><option value="driving" data-i18n="plan_gps_driving"></option></select>
+            <p class="v3-small" style="margin:12px 0 0" data-i18n="plan_via_order"></p><ol class="plan-via-seq" id="viaOrderList"></ol>
+            <div class="v3-chips" style="margin-top:10px"><button type="button" class="chip" id="btnNewDraw" data-i18n="plan_new_draw"></button><button type="button" class="chip" id="btnClear" data-i18n="plan_reset"></button></div>
+          </details>
+        </aside>
       </section>
-
-      <div class="section-head">
-        <h2 data-i18n="plan_drafts"></h2>
-      </div>
-      <div id="draftList" style="margin-bottom:1.75rem"></div>
-
-      <div id="planEmpty" class="card" style="padding:2rem;text-align:center;display:none">
-        <p style="color:var(--text-muted);margin-bottom:1rem" data-i18n="plan_empty"></p>
-        <a class="btn btn-primary" href="explore.html" data-i18n="plan_go_explore"></a>
-      </div>
-
-      <div class="section-head">
-        <h2 data-i18n="plan_marked_trails"></h2>
-      </div>
-      <div class="trail-grid" id="planGrid" style="margin-bottom:1.75rem"></div>
-
-      <div class="section-head">
-        <h2 data-i18n="plan_bookmarked_routes"></h2>
-      </div>
-      <div class="trail-grid" id="bookmarkGrid"></div>
-      <p id="bookmarkEmpty" class="meta" style="display:none;margin-top:0.5rem" data-i18n="plan_bookmarks_empty"></p>
+      <section class="v3-panel v3-plandetails">
+        <div id="planElev"><div class="v3-headrow"><h3 data-i18n="v3_elev"></h3><span id="planGain"></span></div><div id="elevChart"></div><p class="v3-elev-x"><span>0 km</span><span id="elevNames"></span><span id="elevKm">—</span></p></div>
+        <h2 data-i18n="v3_route_details"></h2>
+        <label class="l" for="routeName" data-i18n="v3_plan_title"></label><input class="form-input v3-in" id="routeName" type="text" />
+        <label class="l" for="routeNotes" data-i18n="v3_notes"></label><textarea class="form-input v3-in" id="routeNotes" rows="4" data-i18n-placeholder="plan_route_notes_ph"></textarea>
+        <label class="l" for="planTagSearch" data-i18n="v3_tags"></label><input class="form-input v3-in" type="search" id="planTagSearch" data-i18n-placeholder="v3_search_tags" />
+        <p class="v3-small" style="margin:8px 0" data-i18n="v3_default_tags"></p><div class="v3-chips" id="planTags"></div>
+      </section>
+      <section class="v3-sec" id="secDrafts" hidden><div class="section-head"><h2 data-i18n="plan_drafts"></h2></div><div id="draftList"></div></section>
+      <div id="planEmpty" hidden></div>
+      <section class="v3-sec" id="secPlans" hidden><div class="section-head"><h2 data-i18n="plan_marked_trails"></h2></div><div class="trail-grid" id="planGrid"></div></section>
+      <section class="v3-sec" id="secMarks" hidden><div class="section-head"><h2 data-i18n="plan_bookmarked_routes"></h2></div><div class="trail-grid" id="bookmarkGrid"></div><p id="bookmarkEmpty" hidden></p></section>
     </div>
   </main>
 
@@ -503,6 +449,7 @@
   <script src="js/plan-route.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("plan");
@@ -511,6 +458,7 @@
      * Pin menu only: click / right-click / long-press → Start, End, Via, POI.
      * GPS path follows selected profile (default 山路 / hiking → Mapbox walking).
      */
+    let planTags = [];
     let draftId = new URLSearchParams(location.search).get("edit") || TW.getActiveDraftId() || "";
     let start = null;
     let end = null;
@@ -593,7 +541,7 @@
       if (!line) return;
       line.off("click");
       line.on("click", (e) => {
-        if (!start || !end) return;
+        if (!start || !end || (mode === "adv" && tool !== "select")) return;
         L.DomEvent.stop(e);
         followTrails = false;
         document.getElementById("followTrails").checked = false;
@@ -606,7 +554,8 @@
     const mapEl = document.getElementById("planMap");
     const ctx = document.getElementById("planCtx");
     const studio = document.getElementById("planStudio");
-    const map = L.map("planMap", { doubleClickZoom: false, scrollWheelZoom: false }).setView(TW.hkCenter, 12);
+    const map = L.map("planMap", { doubleClickZoom: false, scrollWheelZoom: false, zoomControl: false }).setView(TW.hkCenter, 12);
+    L.control.zoom({ position: "bottomleft" }).addTo(map);
     TW.addMapTiles(map, { maxZoom: 19 });
     if (TW.prepareLeafletMap) TW.prepareLeafletMap(map);
 
@@ -643,7 +592,7 @@
       if (type === "start") {
         return L.divIcon({
           className: "marker-label",
-          html: '<div class="mk mk-start">A</div>',
+          html: '<div class="mk mk-start"></div>',
           iconSize: [24, 24],
           iconAnchor: [12, 12],
         });
@@ -651,7 +600,7 @@
       if (type === "end") {
         return L.divIcon({
           className: "marker-label",
-          html: '<div class="mk mk-end">B</div>',
+          html: '<div class="mk mk-end"></div>',
           iconSize: [24, 24],
           iconAnchor: [12, 12],
         });
@@ -660,7 +609,7 @@
         const n = viaIndex != null ? viaIndex + 1 : "V";
         return L.divIcon({
           className: "marker-label",
-          html: '<div class="mk mk-via">' + n + "</div>",
+          html: '<div class="mk mk-via" aria-label="' + n + '"></div>',
           iconSize: [22, 22],
           iconAnchor: [11, 11],
         });
@@ -732,6 +681,16 @@
       document.getElementById("statDur").textContent = TW.formatHours(hours);
       document.getElementById("statGain").textContent = gain ? "+" + gain + " m" : "—";
       document.getElementById("statLoss").textContent = loss ? "−" + loss + " m" : "—";
+      drawElev(km, gain);
+    }
+
+    function drawElev(km, gain) {
+      const nm = document.getElementById("routeName").value.trim();
+      document.getElementById("planGain").textContent = km ? gain + " m " + TW.t("v3_gain_lbl") : "";
+      document.getElementById("elevKm").textContent = km ? km.toFixed(1) + " km" : "—";
+      document.getElementById("elevNames").textContent = km ? nm || TW.t("v3_stop_start") + " → " + TW.t("v3_stop_end") : "";
+      document.getElementById("elevChart").innerHTML =
+        km && lastElev.profile ? TW.elevChartHtml({ elevProfile: lastElev.profile, showPace: false }) : '<div class="v3-elev"></div>';
     }
 
     function renderViaOrder() {
@@ -785,7 +744,7 @@
         return;
       }
       if (line) line.setLatLngs(path);
-      else line = L.polyline(path, { color: "#2563eb", weight: 5, opacity: 0.9 }).addTo(map);
+      else line = L.polyline(path, { color: "#0f806e", weight: 6, opacity: 1 }).addTo(map);
       bindLineClick();
       if (!followTrails) bindLineHandles(path);
     }
@@ -842,16 +801,9 @@
       opts = opts || {};
       const spine = spinePoints();
       const path = opts.useSpine ? spine : displayPath();
-      document.getElementById("pointCount").textContent =
-        TW.t("plan_points") +
-        ": " +
-        (start ? 1 : 0) +
-        "/" +
-        (end ? 1 : 0) +
-        " · via " +
-        vias.length +
-        " · poi " +
-        pois.length;
+      const pill = (c, n, k) => `<span><i style="background:${c}"></i>${n === "" ? "" : n + " "}${TW.t(k)}</span>`;
+      document.getElementById("pointCount").innerHTML =
+        pill("#0f806e", (start ? 1 : 0) + (end ? 1 : 0) + vias.length, "v3_points") + pill("#3f63a0", vias.length, "v3_vias") + pill("#f5a623", pois.length, "v3_pois");
       renderViaOrder();
       if (path.length < 2) {
         lastElev = { gain: 0, loss: 0 };
@@ -859,6 +811,7 @@
         document.getElementById("statDur").textContent = "—";
         document.getElementById("statGain").textContent = "—";
         document.getElementById("statLoss").textContent = "—";
+        drawElev(0);
         return;
       }
       const km = lastRouteKm && !opts.useSpine ? lastRouteKm : TW.pathDistanceKm(path);
@@ -930,14 +883,17 @@
       });
       m.on("click", (e) => {
         L.DomEvent.stop(e);
+        if (mode === "adv" && tool === "erase") return erase(type, index);
+        if (mode === "adv" && tool !== "select") return;
         showCtx(e.latlng, map.latLngToContainerPoint(e.latlng));
       });
       m.on("contextmenu", (e) => {
         L.DomEvent.stop(e);
         showCtx(e.latlng, map.latLngToContainerPoint(e.latlng));
       });
-      if (type === "via") {
-        m.bindTooltip(TW.t("plan_via_n").replace("{n}", String(index + 1)), { direction: "top" });
+      if (type !== "poi") {
+        const tip = type === "via" ? TW.t("plan_via_n").replace("{n}", String(index + 1)) : TW.t(type === "start" ? "v3_stop_start" : "v3_stop_end");
+        m.bindTooltip(tip, { permanent: type !== "via", direction: "right", offset: [12, 0], className: "v3-tip" });
       }
       if (type === "via" || type === "poi") {
         m.on("dblclick", (e) => {
@@ -960,7 +916,81 @@
       markers.push(m);
     }
 
+    /* Undo / redo: one snapshot per change to the points. */
+    let hist = [], histAt = -1;
+    function remember() {
+      const snap = JSON.stringify([start, end, vias, pois]);
+      if (hist[histAt] !== snap) {
+        hist = hist.slice(0, histAt + 1).concat(snap);
+        histAt = hist.length - 1;
+      }
+      document.querySelector('[data-hist="-1"]').disabled = histAt < 1;
+      document.querySelector('[data-hist="1"]').disabled = histAt >= hist.length - 1;
+    }
+    function travel(step) {
+      if (!hist[histAt + step]) return;
+      histAt += step;
+      [start, end, vias, pois] = JSON.parse(hist[histAt]);
+      routedPath = null;
+      lastElev = { gain: 0, loss: 0 };
+      hideCtx();
+      redraw();
+    }
+
+    let mode = "basic", pin = "start", tool = "select";
+    function setPin(p) {
+      pin = p;
+      document.querySelectorAll("[data-pin]").forEach((b) => b.classList.toggle("active", b.dataset.pin === p));
+    }
+    function setTool(x) {
+      tool = x;
+      document.querySelectorAll("[data-tool]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tool === x);
+        b.setAttribute("aria-pressed", b.dataset.tool === x);
+      });
+    }
+    function setMode(m) {
+      mode = m;
+      studio.classList.toggle("is-adv", m === "adv");
+      document.querySelectorAll("[data-mode]").forEach((el) => (el.hidden = el.dataset.mode !== m));
+      document.querySelectorAll("#planMode button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.m === m);
+        b.setAttribute("aria-pressed", b.dataset.m === m);
+      });
+      document.getElementById("planSub").textContent = TW.t(m === "adv" ? "v3_adv_sub" : "v3_plan_sub");
+      hideCtx();
+      setTimeout(() => map.invalidateSize(), 60);
+    }
+    function place(latlng) {
+      const pt = snapIfFollowing([latlng.lat, latlng.lng]);
+      lastElev = { gain: 0, loss: 0 };
+      if (mode === "adv") {
+        if (!start) start = pt;
+        else {
+          if (end) vias.push(end);
+          end = pt;
+        }
+      } else if (pin === "start") {
+        start = pt;
+        if (!end) setPin("end");
+      } else if (pin === "end") {
+        end = pt;
+        setPin("via");
+      } else if (pin === "via") insertVia(pt);
+      else pois.push({ lat: pt[0], lng: pt[1], label: TW.t("plan_legend_poi") + " " + (pois.length + 1) });
+      redraw();
+    }
+    function erase(type, index) {
+      if (type === "via") vias.splice(index, 1);
+      else if (type === "poi") pois.splice(index, 1);
+      else if (type === "start") start = vias.shift() || null;
+      else end = vias.pop() || null;
+      lastElev = { gain: 0, loss: 0 };
+      redraw();
+    }
+
     function redraw() {
+      remember();
       clearLayers();
       if (start) addDraggable(start, "start");
       vias.forEach((v, i) => addDraggable(v, "via", i));
@@ -990,6 +1020,7 @@
         pois: pois,
         routeProfile: routeProfile,
         followTrails: followTrails,
+        tags: planTags,
         distanceKm: km,
         elevGain: lastElev.gain || 0,
         elevLoss: lastElev.loss || 0,
@@ -1023,6 +1054,10 @@
       document.getElementById("routeName").value =
         TW.getLang() === "zh" ? d.nameZh || d.name : d.name || "";
       document.getElementById("routeNotes").value = d.notes || "";
+      planTags = Array.isArray(d.tags) ? d.tags.slice() : [];
+      renderTags();
+      hist = [];
+      histAt = -1;
       routeProfile = d.routeProfile || "hiking";
       followTrails = d.followTrails !== false;
       document.getElementById("routeProfile").value = routeProfile;
@@ -1079,7 +1114,9 @@
         suppressClick = false;
         return;
       }
-      showCtx(e.latlng, e.containerPoint);
+      if (ctx.style.display === "block") return hideCtx();
+      if (mode === "basic" || tool === "draw") return place(e.latlng);
+      if (tool === "select") showCtx(e.latlng, e.containerPoint);
     });
 
     map.on("contextmenu", (e) => {
@@ -1211,12 +1248,7 @@
     });
 
     document.getElementById("btnUndo").addEventListener("click", () => {
-      if (vias.length) vias.pop();
-      else if (end) end = null;
-      else if (start) start = null;
-      else if (pois.length) pois.pop();
-      hideCtx();
-      redraw();
+      travel(-1);
     });
 
     document.getElementById("btnClear").addEventListener("click", () => {
@@ -1258,6 +1290,11 @@
       document.getElementById("routeName").value = "";
       document.getElementById("routeNotes").value = "";
       document.getElementById("planLoadHint").style.display = "none";
+      planTags = [];
+      renderTags();
+      hist = [];
+      histAt = -1;
+      setPin("start");
       TW.setActiveDraftId(draftId);
       hideCtx();
       redraw();
@@ -1306,6 +1343,7 @@
     function renderDrafts() {
       const list = TW.getRouteDrafts();
       const el = document.getElementById("draftList");
+      document.getElementById("secDrafts").hidden = !list.length;
       if (!list.length) {
         el.innerHTML = "";
         return;
@@ -1353,20 +1391,17 @@
     function renderPlans() {
       const ids = TW.getPlans();
       const trails = ids.map((id) => TW.trails.find((t) => t.id === id)).filter(Boolean);
-      const empty = document.getElementById("planEmpty");
       const grid = document.getElementById("planGrid");
       if (!trails.length) {
-        empty.style.display = "block";
         grid.innerHTML = "";
         return;
       }
-      empty.style.display = "none";
-      grid.innerHTML = trails.map((t) => renderTrailCard(t, { hidePlan: true })).join("");
+      document.getElementById("secPlans").hidden = false;
+      grid.innerHTML = trails.map((t) => renderTrailCard(t, { actions: true })).join("");
     }
 
     function renderBookmarks() {
       const grid = document.getElementById("bookmarkGrid");
-      const empty = document.getElementById("bookmarkEmpty");
       const items =
         typeof TW.resolveBookmarkItems === "function"
           ? TW.resolveBookmarkItems().filter((x) => x && x.type === "route")
@@ -1376,11 +1411,10 @@
         .filter(Boolean);
       if (!trails.length) {
         grid.innerHTML = "";
-        empty.style.display = "block";
         return;
       }
-      empty.style.display = "none";
-      grid.innerHTML = trails.map((t) => renderTrailCard(t, { hidePlan: true })).join("");
+      document.getElementById("secMarks").hidden = false;
+      grid.innerHTML = trails.map((t) => renderTrailCard(t, { actions: true })).join("");
     }
 
     const ph = document.getElementById("routeNotes");
@@ -1392,6 +1426,96 @@
 
     document.getElementById("routeProfile").value = "hiking";
 
+    function renderTags() {
+      const q = document.getElementById("planTagSearch").value.trim().toLowerCase();
+      document.getElementById("planTags").innerHTML = (TW.trailFilters || [])
+        .filter((f) => f.id !== "all" && (!q || TW.t(f.labelKey).toLowerCase().indexOf(q) >= 0))
+        .map((f) => `<button type="button" class="chip${planTags.indexOf(f.id) >= 0 ? " active" : ""}" data-tag="${f.id}" aria-pressed="${planTags.indexOf(f.id) >= 0}">${TW.t(f.labelKey)}</button>`)
+        .join("");
+    }
+    document.getElementById("planTagSearch").addEventListener("input", renderTags);
+    document.getElementById("planTags").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tag]");
+      if (!b) return;
+      const i = planTags.indexOf(b.dataset.tag);
+      if (i >= 0) planTags.splice(i, 1);
+      else planTags.push(b.dataset.tag);
+      renderTags();
+      persistSoft();
+    });
+    document.getElementById("planMode").addEventListener("click", (e) => { const b = e.target.closest("[data-m]"); if (b) setMode(b.dataset.m); });
+    document.getElementById("pinChips").addEventListener("click", (e) => { const b = e.target.closest("[data-pin]"); if (b) setPin(b.dataset.pin); });
+    studio.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tool]"), h = e.target.closest("[data-hist]");
+      if (b) setTool(b.dataset.tool);
+      if (h) travel(Number(h.dataset.hist));
+    });
+    document.getElementById("btnReverse").addEventListener("click", () => {
+      if (!start && !end) return;
+      [start, end] = [end, start];
+      vias.reverse();
+      lastElev = { gain: 0, loss: 0 };
+      routedPath = null;
+      redraw();
+    });
+    L.DomEvent.disableClickPropagation(document.querySelector(".v3-toolbar"));
+
+    /* GPX: read track / route points in, write the current line out. */
+    function thin(path, max) {
+      const seg = (a, b) => {
+        let far = -1, at = 0;
+        for (let i = a + 1; i < b; i++) {
+          const d = distPointToSeg(path[i], path[a], path[b]);
+          if (d > far) { far = d; at = i; }
+        }
+        return { a, b, at, far };
+      };
+      const keep = [0, path.length - 1], parts = [seg(0, path.length - 1)];
+      while (keep.length < max) {
+        parts.sort((x, y) => y.far - x.far);
+        const p = parts[0];
+        if (!p || p.far <= 0) break;
+        keep.push(p.at);
+        parts.splice(0, 1, seg(p.a, p.at), seg(p.at, p.b));
+      }
+      return keep.sort((x, y) => x - y).map((i) => path[i]);
+    }
+    document.getElementById("btnImport").addEventListener("click", () => document.getElementById("gpxFile").click());
+    document.getElementById("gpxFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      file.text().then((txt) => {
+        const xml = new DOMParser().parseFromString(txt, "application/xml");
+        const read = (tag) => [...xml.getElementsByTagNameNS("*", tag)].map((n) => [Number(n.getAttribute("lat")), Number(n.getAttribute("lon"))]).filter((p) => isFinite(p[0]) && isFinite(p[1]) && (p[0] || p[1]));
+        let pts = read("trkpt");
+        if (pts.length < 2) pts = read("rtept");
+        if (pts.length < 2) return TW.v3.toast(TW.t("v3_gpx_bad"), true);
+        followTrails = false;
+        document.getElementById("followTrails").checked = false;
+        syncFromPath(thin(pts, 40));
+        pois = [...xml.getElementsByTagNameNS("*", "wpt")].slice(0, 30).map((n, i) => {
+          const nm = n.getElementsByTagNameNS("*", "name")[0];
+          return { lat: Number(n.getAttribute("lat")), lng: Number(n.getAttribute("lon")), label: (nm && nm.textContent.trim()) || TW.t("plan_legend_poi") + " " + (i + 1) };
+        }).filter((p) => isFinite(p.lat) && isFinite(p.lng));
+        const nm = xml.querySelector("trk > name, rte > name, metadata > name");
+        if (nm) document.getElementById("routeName").value = nm.textContent.trim();
+        lastElev = { gain: 0, loss: 0 };
+        redraw();
+        map.fitBounds(L.latLngBounds(pts).pad(0.2));
+        TW.v3.toast(TW.t("v3_gpx_ok"));
+      });
+    });
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const path = displayPath();
+      if (path.length < 2) return TW.v3.toast(TW.t("v3_gpx_none"), true);
+      const nm = document.getElementById("routeName").value.trim() || "TrailWatch route";
+      TW.v3.downloadGpx(nm, path, pois);
+    });
+
+    setTool("select");
+    renderTags();
+    remember();
     if (draftId) loadDraft(draftId);
     else updateStats();
     renderDrafts();

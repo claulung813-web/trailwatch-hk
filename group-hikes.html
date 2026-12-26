@@ -6,9 +6,10 @@
     <title>Join — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
   <style>
     .vis-toggle {
       display: flex;
@@ -259,23 +260,22 @@
 </head>
 <body class="page-groups">
   <div id="app-header"></div>
-  <main class="page">
+  <main class="page has-hero">
+    <section class="v3-hero" style="background-image:url('assets/v3/lion-rock.webp')"><div class="container"><h1 data-i18n="v3_community"></h1><p data-i18n="v3_gh_sub"></p></div></section>
     <div class="container">
-      <div class="section-head" style="align-items:flex-start">
-        <div>
-          <h1 class="page-title" data-i18n="groups_title"></h1>
-        </div>
-        <button type="button" class="btn btn-primary" id="btnCreate" data-i18n="groups_create"></button>
-      </div>
-
+      <div class="v3-search"><form role="search" onsubmit="event.preventDefault();this.querySelector('input').blur()"><input type="search" id="groupSearch" data-i18n-placeholder="groups_search_ph" data-i18n-aria="groups_search_ph" /><button type="submit" class="btn btn-primary" data-i18n="v3_search"></button></form><button type="button" class="btn btn-primary" data-open-adv data-i18n-aria="v3_advanced"><span data-i18n="v3_advanced"></span><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg></span></button></div>
+      <div class="v3-tools"><div class="v3-chips">
+        <a class="chip" href="feed.html" data-i18n="v3_posts"></a><a class="chip active" href="group-hikes.html" data-i18n="v3_group_hikes"></a><a class="chip" href="gallery.html" data-i18n="v3_gallery"></a></div></div>
+      <div class="v3-right"><button type="button" class="btn btn-primary" id="btnCreate" data-i18n="v3_new_gh"></button></div>
       <div class="card" id="createGate" style="padding:1.25rem;margin-bottom:1.5rem;display:none">
         <h2 style="font-size:1.1rem;margin:0 0 0.5rem;color:var(--green-900)" data-i18n="groups_premium_gate_title"></h2>
         <p class="page-sub" style="margin-bottom:1rem" data-i18n="groups_premium_gate_body"></p>
         <a class="btn btn-primary" href="get-app.html#premium" data-i18n="home_premium_cta"></a>
       </div>
 
-      <div class="card" id="createPanel" style="padding:1.25rem;margin-bottom:1.5rem;display:none">
-        <h2 style="font-size:1.1rem;margin:0 0 0.85rem;color:var(--green-900)" data-i18n="groups_create_title"></h2>
+      <div class="v3-newgh" id="createPanel" style="display:none">
+        <h2 class="v3-h2 sm" data-i18n="v3_gh_new"></h2><p class="lede" style="margin:8px 0 18px" data-i18n="v3_gh_newp"></p>
+        <p class="l" data-i18n="v3_cover"></p><img class="gh-cover" src="assets/v3/dragons-back.webp" alt="" />
         <p class="meta" id="createPremiumNote" style="margin:0 0 1rem"></p>
 
         <div class="form-group">
@@ -377,31 +377,19 @@
         </div>
       </div>
 
-      <div class="tw-toolbar">
-      <div class="search-bar">
-        <input type="search" id="groupSearch" data-i18n-placeholder="groups_search_ph" />
-      </div>
-      <div class="chip-row filters" id="groupFilters">
+      
+      <div class="v3-grid2" id="groupGrid"></div><div class="v3-pager" id="groupPager" hidden></div>
+    </div>
+    <dialog class="v3-dlg" id="advDlg" aria-labelledby="advDlgH"><header><h2 id="advDlgH" data-i18n="v3_advanced"></h2><button type="button" class="link" data-close data-i18n="v3_close"></button></header>
+<p class="l" data-i18n="v3_group_hikes"></p><div class="chip-row" id="groupFilters">
         <button type="button" class="chip active" data-f="all" data-i18n="groups_filter_all"></button>
         <button type="button" class="chip" data-f="joined" data-i18n="groups_joined"></button>
         <button type="button" class="chip" data-f="upcoming" data-i18n="groups_upcoming"></button>
         <button type="button" class="chip" data-f="past" data-i18n="groups_past"></button>
         <button type="button" class="chip" data-f="friend" data-i18n="groups_filter_friend"></button>
         <button type="button" class="chip" data-f="invited" data-i18n="groups_filter_invited"></button>
-      </div>
-      <div class="tw-advanced-body feed-dates">
-        <div class="gallery-filter-field">
-          <label for="groupDateFrom" data-i18n="gallery_date_from"></label>
-          <input class="form-input" type="date" id="groupDateFrom" />
-        </div>
-        <div class="gallery-filter-field">
-          <label for="groupDateTo" data-i18n="gallery_date_to"></label>
-          <input class="form-input" type="date" id="groupDateTo" />
-        </div>
-      </div>
-      </div>
-      <div class="trail-grid" id="groupGrid"></div>
-    </div>
+      </div><label class="l" for="groupDateFrom" data-i18n="gallery_date_from"></label><input class="form-input" type="date" id="groupDateFrom" /><label class="l" for="groupDateTo" data-i18n="gallery_date_to"></label><input class="form-input" type="date" id="groupDateTo" />
+<footer><button type="button" class="btn btn-grey" id="advDlgClear" data-i18n="v3_clear"></button><button type="button" class="btn btn-primary" data-close data-i18n="v3_show_results"></button></footer></dialog>
   </main>
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -411,6 +399,7 @@
   <script src="js/plan-route.js"></script>
   <script src="js/cms-store.js?v=20261116b"></script>
   <script src="js/app.js?v=20261116b"></script>
+  <script src="js/v3.js?v=3"></script>
   <script src="js/route-map.js"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
@@ -755,9 +744,13 @@
         if (filter === "invited") return isInvited(m);
         return true;
       });
-      document.getElementById("groupGrid").innerHTML = list.length
-        ? list
-            .map((m) => {
+      groupPager.set(list);
+      if (!list.length) document.getElementById("groupGrid").innerHTML = TW.emptyStateHtml(TW.t("groups_empty"), TW.t("groups_clear_hint"), 'id="groupClear"');
+      const clear = document.getElementById("groupClear");
+      if (clear) clear.addEventListener("click", clearGroups);
+    }
+
+    const groupPager = TW.v3.pager(document.getElementById("groupGrid"), document.getElementById("groupPager"), (m) => {
               const title = TW.tt(m, "title") || m.title;
               const place = TW.tt(m, "place") || m.place || "";
               const date = TW.tt(m, "date") || m.date || "";
@@ -791,43 +784,23 @@
                 : friend
                   ? friend.name
                   : m.organizerName || "";
-              return `<article class="trail-card${isOfficial ? " trail-card--official" : ""}">
-              <div class="trail-card-img">
-                <a class="trail-card-media-link" href="${href}" aria-label="${twEsc(title)}">
-                  <img src="${img}" alt="" loading="lazy" />
-                </a>
-                ${isOfficial ? `<span class="trail-official-badge">${twEsc(TW.t("badge_official"))}</span>` : ""}
-              </div>
-              <div class="trail-card-body">
-                <div style="margin-bottom:0.35rem">${badges}</div>
-                <strong>${twEsc(title)}</strong>
-                <p class="meta">${twEsc(date)} · ${twEsc(place)}${hostLabel ? " · " + twEsc(hostLabel) : ""}</p>
-                ${gather ? `<p class="gh-card-gather">${twEsc(gather)}</p>` : ""}
-                ${desc ? `<p class="gh-card-desc">${twEsc(desc)}</p>` : ""}
-                <div class="gh-card-foot">
-                  <span class="gh-spots">${joinedLabel ? twEsc(joinedLabel) : ""}</span>
-                  <a class="btn btn-primary" style="padding:0.35rem 0.85rem;font-size:0.8rem" href="${href}">${TW.t("groups_view")}</a>
-                </div>
-              </div>
-            </article>`;
-            })
-            .join("")
-        : TW.emptyStateHtml(TW.t("groups_empty"), TW.t("groups_clear_hint"), 'id="groupClear"');
-      const clear = document.getElementById("groupClear");
-      if (clear) {
-        clear.addEventListener("click", () => {
-          q = "";
-          filter = "all";
-          document.getElementById("groupSearch").value = "";
-          const df = document.getElementById("groupDateFrom");
-          const dt = document.getElementById("groupDateTo");
-          if (df) df.value = "";
-          if (dt) dt.value = "";
-          document.querySelectorAll("#groupFilters .chip").forEach((c) => c.classList.toggle("active", c.dataset.f === "all"));
-          render();
-        });
-      }
+              return `<article class="v3-card"><a class="v3-card-img" style="height:220px" href="${href}" tabindex="-1" aria-hidden="true"><img src="${twEsc(img)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/v3/lake.webp'" /></a>
+                <div class="v3-card-body"><h3><a href="${href}">${twEsc(title)}</a></h3>
+                <p class="v3-small">${hostLabel ? TW.t("v3_organised") + " " + twEsc(hostLabel) : ""}</p>
+                <p class="v3-small">${[date, place, joinedLabel].filter(Boolean).map(twEsc).join(" · ")}</p>
+                <div>${badges}</div>
+                <a class="btn btn-primary" style="justify-self:start" href="${href}">${TW.t(m.past || m.joined ? "v3_view" : "v3_join")}</a></div></article>`;
+    });
+
+    function clearGroups() {
+      q = "";
+      filter = "all";
+      ["groupSearch", "groupDateFrom", "groupDateTo"].forEach((id) => (document.getElementById(id).value = ""));
+      document.querySelectorAll("#groupFilters .chip").forEach((c) => c.classList.toggle("active", c.dataset.f === "all"));
+      render();
     }
+    TW.v3.bindDialog("[data-open-adv]", "#advDlg");
+    document.getElementById("advDlgClear").addEventListener("click", clearGroups);
 
     document.getElementById("groupFilters").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-f]");

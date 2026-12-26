@@ -6,75 +6,37 @@
   <title>About Us — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body>
   <div id="app-header"></div>
-  <main class="page">
-    <div class="container" style="max-width:720px">
-      <h1 class="page-title" data-i18n="about_title">About Us</h1>
-      <h2 class="about-motto" data-i18n="about_motto">Enjoy · Share · Protect · Develop</h2>
-      <div class="about-body legal-prose" id="aboutBody"></div>
-
-      <div class="card" style="padding:1.25rem;margin-top:1.5rem;scroll-margin-top:calc(var(--nav-h) + 1rem)" id="contact">
-        <h2 style="font-size:1.1rem;color:var(--green-900);margin-bottom:0.75rem" data-i18n="contact_title">Contact Us</h2>
-        <p style="margin-bottom:0.4rem"><strong data-i18n="contact_email_label">Email</strong>: <a id="cEmail" href="#"></a></p>
-        <p style="margin-bottom:0.4rem"><strong data-i18n="contact_phone_label">Phone</strong>: <span id="cPhone"></span></p>
-        <p><strong data-i18n="contact_address_label">Address</strong>: <span id="cAddr"></span></p>
-      </div>
-
-      <div class="card" style="padding:1.25rem;margin-top:1.5rem;scroll-margin-top:calc(var(--nav-h) + 1rem)" id="newsletter">
-        <h2 style="font-size:1.1rem;color:var(--green-900);margin-bottom:0.5rem" data-i18n="footer_newsletter"></h2>
-        <form id="newsletterForm" style="display:flex;gap:0.5rem;flex-wrap:wrap">
-          <input class="form-input" type="email" required placeholder="you@email.com" style="flex:1;min-width:200px" />
-          <button type="submit" class="btn btn-primary" data-i18n="footer_newsletter_cta"></button>
-        </form>
-      </div>
-
-      <div class="card" style="padding:1.35rem;margin-top:1.5rem;scroll-margin-top:calc(var(--nav-h) + 1rem)" id="feedback">
-        <h2 style="font-size:1.1rem;color:var(--green-900);margin-bottom:0.35rem" data-i18n="feedback_title"></h2>
-        <form id="feedbackForm">
-          <div class="form-group">
-            <label data-i18n="profile_name"></label>
-            <input class="form-input" id="fbName" required />
-          </div>
-          <div class="form-group">
-            <label data-i18n="profile_email"></label>
-            <input class="form-input" id="fbEmail" type="email" required />
-          </div>
-          <div class="form-group">
-            <label data-i18n="feedback_subject"></label>
-            <input class="form-input" id="fbSubject" required />
-          </div>
-          <div class="form-group">
-            <label data-i18n="feedback_message"></label>
-            <textarea class="form-textarea" id="fbMessage" rows="4" required></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary" data-i18n="feedback_cta"></button>
-        </form>
-      </div>
-    </div>
-  </main>
+  <main class="page has-hero">
+    <section class="v3-hero" style="background-image:url('assets/v3/lake.webp')"><div class="container"><h1 data-i18n="v3_sup_h"></h1><p style="max-width:820px" data-i18n="v3_sup_sub"></p></div></section>
+    <div class="container">
+      <h2 class="v3-h2 sm" data-i18n="v3_about_h"></h2><p class="v3-motto" data-i18n="v3_motto"></p><p class="lede" style="margin:0 0 20px" data-i18n="v3_about_p"></p>
+      <div class="v3-grid3"><article class="v3-info" id="ctc"><img src="assets/v3/dragons-back.webp" alt="" /><div><h3 data-i18n="v3_ft_ctc"></h3><p data-i18n="v3_ctc_p"></p></div></article><article class="v3-info" id="mytree"><img src="assets/v3/tai-mo-shan.webp" alt="" /><div><h3 data-i18n="footer_mytree_title"></h3><p data-i18n="v3_tree_p"></p></div></article><article class="v3-info" id="backyard"><img src="assets/v3/lion-rock.webp" alt="" /><div><h3 data-i18n="v3_ft_backyard"></h3><p data-i18n="v3_back_p"></p></div></article></div>
+      <section class="v3-sec"><h2 class="v3-h2 sm" data-i18n="v3_sup2_h"></h2><p class="lede" style="margin:12px 0 18px" data-i18n="v3_sup2_p"></p>
+        <div class="v3-grid3"><article class="v3-sup"><h3 data-i18n="v3_donate"></h3><p data-i18n="v3_sd"></p><a href="donate.html" data-i18n="v3_open"></a></article><article class="v3-sup"><h3 data-i18n="v3_vol"></h3><p data-i18n="v3_sv"></p><a href="donate.html#volunteer" data-i18n="v3_open"></a></article><article class="v3-sup"><h3 data-i18n="v3_gift"></h3><p data-i18n="v3_sg"></p><a href="donate.html#gift" data-i18n="v3_open"></a></article></div></section>
+      <section class="v3-grid2 v3-faqrow">
+        <div class="v3-panel v3-faq"><h2 data-i18n="footer_faq"></h2><p class="v3-desc" data-i18n="v3_faq_p"></p><h4 data-i18n="v3_fq1"></h4><p data-i18n="v3_fa1"></p><h4 data-i18n="v3_fq2"></h4><p data-i18n="v3_fa2"></p><h4 data-i18n="v3_fq3"></h4><p data-i18n="v3_fa3"></p><a href="faq.html" data-i18n="v3_faq_all"></a></div>
+        <div class="v3-panel" id="contact"><h2 data-i18n="v3_ft_contact"></h2><p class="v3-desc" data-i18n="v3_contact_p"></p>
+          <form id="feedbackForm" novalidate><input class="form-input" id="fbEmail" type="email" data-i18n-placeholder="v3_email" data-i18n-aria="v3_email" autocomplete="email" data-req /><textarea class="form-input" id="fbMessage" rows="3" data-req data-i18n-placeholder="v3_message" data-i18n-aria="v3_message"></textarea><button type="submit" class="btn btn-primary v3-wide" data-i18n="v3_send"></button></form>
+          <p class="v3-small" style="margin:14px 0 0"><a id="cEmail" href="#"></a> · <span id="cPhone"></span><br /><span id="cAddr"></span></p></div>
+      </section>
+    </div></main>
   <div id="app-footer"></div>
   <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("about");
     const zh = TW.getLang() === "zh";
-    const paras = [
-      TW.t("about_p1"),
-      TW.t("about_p2"),
-      TW.t("about_p3"),
-      TW.t("about_p4"),
-    ];
-    document.getElementById("aboutBody").innerHTML = paras
-      .map((p) => `<p>${p}</p>`)
-      .join("");
     const c = typeof TW.getSiteContent === "function" ? TW.getSiteContent() : {};
     const email = c.contactEmail || "info@trailwatch.hk";
     document.getElementById("cEmail").textContent = email;
@@ -86,24 +48,20 @@
 
     document.getElementById("feedbackForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!TW.v3.validate(e.target)) return;
       if (typeof CMS !== "undefined" && CMS.submitFeedback) {
         CMS.submitFeedback({
-          name: document.getElementById("fbName").value,
+          name: TW.isLoggedIn() ? TW.memberDisplayName() : "",
           email: document.getElementById("fbEmail").value,
-          subject: document.getElementById("fbSubject").value,
+          subject: "Website contact",
           message: document.getElementById("fbMessage").value,
         });
       }
       showToast(TW.t("feedback_thanks"));
       e.target.reset();
     });
-    const nl = document.getElementById("newsletterForm");
-    if (nl)
-      nl.addEventListener("submit", (e) => {
-        e.preventDefault();
-        showToast(TW.t("feedback_thanks"));
-        e.target.reset();
-      });
+    if (/^#(feedback|newsletter)$/.test(location.hash)) location.replace(location.hash === "#newsletter" ? "index.html#newsletter" : "#contact");
+    else if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }, 50);
   </script>
 </body>
 </html>

@@ -6,45 +6,25 @@
   <title>Editor’s Choice — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20260828c" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body>
   <div id="app-header"></div>
   <main class="page">
-    <div class="container route-share">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <a href="explore.html" data-i18n="explore_view_editors"></a>
-        <span>›</span>
-        <span id="crumbTitle"></span>
-        <span>›</span>
-        <a href="plan.html" data-i18n="nav_plan"></a>
-      </nav>
-      <h1 class="page-title" id="recTitle"></h1>
-      <div class="route-share-byline">
-        <strong id="recAuthor">TrailWatch</strong>
-        <span id="recDate"></span>
-      </div>
-      <div id="recMap" class="route-share-map"></div>
-      <p class="route-share-story" id="recDesc"></p>
-      <p class="route-share-itinerary" id="recItinerary"></p>
-      <section class="route-share-block">
-        <h2 id="lblPlanData"></h2>
-        <div class="route-share-stats" id="planStats"></div>
-      </section>
-      <section class="route-share-block">
-        <h2 id="lblElev"></h2>
-        <div id="elevChart"></div>
-      </section>
-      <section class="route-share-block">
-        <h2 id="lblPhotos"></h2>
-        <div class="rec-photo-grid" id="photoGrid"></div>
-      </section>
-      <div class="detail-next-steps">
-        <button type="button" class="btn btn-secondary bookmark-btn icon-only" id="recBookmark" aria-label="Bookmark" title=""></button>
-        <button type="button" class="btn btn-primary dup-btn" id="recDup" data-i18n="rec_duplicate_edit"></button>
-      </div>
+    <div class="container">
+      <div class="v3-dhead"><h1 class="page-title" id="recTitle" style="margin:0"></h1>
+        <div class="acts"><span id="recVotes"></span><button type="button" class="btn btn-grey bookmark-btn" id="recBookmark"><span data-i18n="v3_save"></span></button><a class="btn btn-primary" href="app/index.html" data-i18n="v3_open_app"></a></div></div>
+      <div class="v3-tags" id="recTags"></div>
+      <div class="v3-dmap"><div class="v3-mapbox"><div id="recMap"></div></div>
+        <aside class="v3-panel"><h2 data-i18n="v3_route"></h2><ol class="v3-stops" id="recItinerary"></ol><p class="v3-small" data-i18n="v3_live_stays"></p>
+          <button type="button" class="btn btn-grey dup-btn" id="recDup" data-i18n="rec_duplicate_edit"></button><p class="v3-small" style="margin:12px 0 0"><span id="recAuthor"></span> · <span id="recDate"></span></p></aside></div>
+      <div class="v3-tiles" id="planStats"></div>
+      <section class="v3-panel" style="border:1px solid var(--line)"><div class="v3-headrow"><h2 data-i18n="v3_elev"></h2><span id="recGain"></span></div><div id="elevChart"></div><p class="v3-elev-x"><span>0 km</span><span id="elevNames"></span><span id="elevKm"></span></p></section>
+      <div class="v3-about" id="recAbout"></div>
+      <section id="photoSec"><h2 class="v3-h2" style="margin-bottom:16px" data-i18n="v3_photos"></h2><div class="v3-photos" id="photoGrid"></div></section>
     </div>
   </main>
   <div id="app-footer"></div>
@@ -54,14 +34,11 @@
   <script src="js/live-routes.js?v=20260828c"></script>
   <script src="js/cms-store.js?v=20260828c"></script>
   <script src="js/app.js?v=20261017a"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("explore");
     const t = TW.t;
-    document.getElementById("lblPlanData").textContent = t("rec_planned_data");
-    document.getElementById("lblElev").textContent = t("rec_elev_stat");
-    document.getElementById("lblPhotos").textContent = t("rec_photos");
-
     const id = new URLSearchParams(location.search).get("id");
     const r =
       (typeof TW.getRecommendedTrail === "function" && TW.getRecommendedTrail(id)) ||
@@ -73,44 +50,55 @@
       const title = TW.tt(r, "title");
       document.title = title + " — TrailWatch HK";
       document.getElementById("recTitle").textContent = title;
-      document.getElementById("crumbTitle").textContent = title;
-      document.getElementById("recDesc").textContent = TW.tt(r, "desc") || "";
-      const it = TW.getLang() === "zh" ? r.itineraryZh || r.itinerary : r.itinerary || r.itineraryZh;
-      document.getElementById("recItinerary").textContent = it ? t("rec_itinerary") + "：" + it : "";
-      const author = r.author || "TrailWatch";
+      const zh = TW.getLang() === "zh";
+      const L2 = (k) => (zh ? r[k + "Zh"] || r[k] : r[k] || r[k + "Zh"]) || "";
+      const art = TW.v3.art(r);
       const official = typeof TW.isOfficialRoute === "function" && TW.isOfficialRoute(r);
-      document.getElementById("recAuthor").textContent = official
-        ? t("badge_official") + " · " + author
-        : author;
+      document.getElementById("recAuthor").textContent = (official ? t("badge_official") + " · " : "") + (r.author || "TrailWatch");
       document.getElementById("recDate").textContent = r.date || "";
+      document.getElementById("recVotes").innerHTML = TW.v3.votesHtml(r.id, art.votes || 0);
+      const tags = (r.tags || []).map((x) => t("filter_" + x)).filter((x) => x.indexOf("filter_") !== 0);
+      document.getElementById("recTags").innerHTML =
+        (official ? '<img class="v3-mark" src="assets/v3/logo-bird.webp" alt="" />' : "") +
+        (r.id === (TW.getRecommendedTrails()[0] || {}).id ? [t("v3_feature")] : official ? [t("v3_official_tag")] : []).concat(tags).map((x) => `<span>${twEsc(x)}</span>`).join("");
 
-      const dist = r.distanceKm != null ? Number(r.distanceKm).toFixed(2) : (r.distance || "—");
-      const dur = r.durationClock || r.duration || "—";
-      const elev = r.elevChange != null ? r.elevChange : r.elevation || "—";
-      document.getElementById("planStats").innerHTML = [
-        [dur, t("rec_duration_lbl")],
-        [dist, t("rec_distance_km")],
-        [elev, t("rec_elev_changes")],
-      ].map((s) => `<div><strong>${s[0]}</strong><span>${s[1]}</span></div>`).join("");
+      const km = r.distanceKm != null ? Number(r.distanceKm) : parseFloat(r.distance) || 0;
+      const gain = r.elevChange != null ? r.elevChange + " m" : r.elevation || "—";
+      const clock = /^(\d+):(\d+):\d+$/.exec(r.durationClock || "");
+      const dur = clock ? (+clock[1] ? +clock[1] + (zh ? " 小時 " : " hr ") : "") + +clock[2] + (zh ? " 分鐘" : " min") : L2("duration") || "—";
+      const range = r.elevMin != null && r.elevMax != null ? r.elevMin + "–" + r.elevMax + " m" : "—";
+      const last = art.votes != null || !r.rating ? [String(art.votes || 0), "v3_votes"] : ["★ " + r.rating, "v3_rating"];
+      document.getElementById("planStats").innerHTML = [[km ? km.toFixed(1) + " km" : "—", "v3_distance"], [dur, "v3_duration"], [gain, "v3_elev_change"], [r.difficulty ? "L" + r.difficulty : "—", "v3_difficulty"], [range, "v3_elev_range"], last]
+        .map((x) => `<div><b>${twEsc(x[0])}</b><span>${t(x[1])}</span></div>`).join("");
 
-      document.getElementById("elevChart").innerHTML = TW.elevChartHtml({
-        elevMax: r.elevMax,
-        elevMin: r.elevMin,
-        elevProfile: r.elevProfile,
-        showPace: false,
-      });
+      const it = L2("itinerary");
+      let stops = it.split(/\s*[>›→]\s*/).map((x) => x.trim()).filter(Boolean);
+      const startName = L2("transportStartName") || (stops.length > 1 ? stops[0] : t("v3_stop_start"));
+      const endName = L2("transportEndName") || (stops.length > 1 ? stops[stops.length - 1] : t("v3_stop_end"));
+      if (stops.length < 2) stops = [startName, endName];
+      document.getElementById("recItinerary").innerHTML = stops.map((x, i) => {
+        const note = i === 0 ? t("v3_start_dot") + L2("transportStart") : i === stops.length - 1 ? t("v3_end_dot") + L2("transportEnd") : "";
+        return `<li><i>${i + 1}</i><span>${twEsc(x)}${note ? `<small>${twEsc(note.replace(/ · $/, ""))}</small>` : ""}</span></li>`;
+      }).join("");
 
-      const photos = r.photos && r.photos.length ? r.photos : r.image ? [r.image] : [];
-      document.getElementById("photoGrid").innerHTML = photos
-        .map((p) => `<img src="${p}" alt="" loading="lazy" />`)
-        .join("");
+      document.getElementById("recGain").textContent = gain === "—" ? "" : gain + " " + t("v3_gain_lbl");
+      document.getElementById("elevNames").textContent = startName + " → " + endName;
+      document.getElementById("elevKm").textContent = km ? km.toFixed(1) + " km" : "";
+      document.getElementById("elevChart").innerHTML = TW.elevChartHtml({ elevMax: r.elevMax != null ? r.elevMax : parseFloat(r.elevation), elevMin: r.elevMin, elevProfile: r.elevProfile, showPace: false });
+
+      const transport = [[startName, L2("transportStart")], [endName, L2("transportEnd")]].filter((x) => x[1]).map((x) => x[0] + " — " + x[1]).join(" ");
+      const extra = (r.extraSections || []).map((x) => [zh ? x.labelZh || x.label : x.label, zh ? x.bodyZh || x.body : x.body]);
+      document.getElementById("recAbout").innerHTML = [[t("v3_about"), TW.tt(r, "desc")], [t("v3_why"), [tags.join(" · "), L2("difficultyNote")].filter(Boolean).join(" — ")], [t("v3_transport"), transport || t("v3_transport_p")], [t("v3_notes"), L2("notes") || t("v3_notes_p")]].concat(extra)
+        .filter((x) => x[1]).map((x) => `<section><h3>${twEsc(x[0])}</h3><p>${twEsc(x[1])}</p></section>`).join("");
+
+      const photos = r.photos && r.photos.length ? r.photos.slice() : [];
+      if (!photos.length && art.src) photos.push(art.src);
+      document.getElementById("photoSec").hidden = !photos.length;
+      TW.v3.photos(document.getElementById("photoGrid"), photos, 3);
 
       const planId = r.trailId || r.id;
       const bm = document.getElementById("recBookmark");
       bm.dataset.trail = planId;
-      bm.setAttribute("aria-label", t("rec_bookmark"));
-      bm.title = t("rec_bookmark");
-      bm.innerHTML = typeof twIcon === "function" ? twIcon("bookmarks") : "🔖";
       if (TW.isBookmarked(planId)) {
         bm.classList.add("active");
         bm.setAttribute("aria-pressed", "true");
@@ -123,11 +111,8 @@
         .map((p) => [Number(p[0]), Number(p[1])]);
       const map = L.map("recMap").setView(path[0], 13);
       TW.addMapTiles(map);
-      if (path.length > 1) {
-        const line = L.polyline(path, { color: "#2563eb", weight: 5 }).addTo(map);
-        map.fitBounds(line.getBounds().pad(0.15));
-        if (typeof TW.addRouteEndpoints === "function") TW.addRouteEndpoints(map, path);
-      }
+      if (path.length > 1) TW.v3.drawRoute(map, path);
+      setTimeout(() => { map.invalidateSize(); if (path.length > 1) map.fitBounds(L.latLngBounds(path).pad(0.2)); }, 150);
     }
   </script>
 </body>

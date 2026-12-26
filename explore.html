@@ -6,72 +6,56 @@
   <title>Explore Trails — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20261116a" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
 </head>
 <body class="page-explore">
   <div id="app-header"></div>
 
-  <main class="page">
+  <main class="page has-hero">
+    <section class="v3-hero tall" style="background-image:url('assets/v3/sunset-peak.webp')"><div class="container"><h1 data-i18n="explore_title"></h1><p id="exSub" data-i18n="v3_ex_sub"></p></div></section>
     <div class="container">
-
-      <div class="tw-toolbar">
-        <div class="explore-search-row">
-          <div class="tabs explore-tabs" id="exploreTabs">
-            <button class="tab active" data-tab="routes" data-i18n="tab_routes"></button>
-            <button class="tab" data-tab="records" data-i18n="tab_records"></button>
-            <button class="tab" data-tab="incidents" data-i18n="tab_incidents"></button>
-          </div>
-          <div class="search-bar explore-search">
-            <input type="search" id="trailSearch" data-i18n-placeholder="search_placeholder" />
-          </div>
+      <div class="v3-search"><form role="search" onsubmit="event.preventDefault();this.querySelector('input').blur()"><input type="search" id="trailSearch" data-i18n-placeholder="v3_ex_ph" data-i18n-aria="v3_ex_ph" /><button type="submit" class="btn btn-primary" data-i18n="v3_search"></button></form><button type="button" class="btn btn-primary" data-open-adv data-i18n-aria="v3_advanced"><span data-i18n="v3_advanced"></span><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg></span></button></div>
+      <div class="v3-tools">
+        <div class="v3-chips" id="exploreTabs">
+          <button type="button" class="tab active" data-tab="routes" data-i18n="v3_trails"></button>
+          <button type="button" class="tab" data-tab="records" data-i18n="v3_records"></button>
+          <button type="button" class="tab" data-tab="incidents" data-i18n="v3_incidents"></button>
         </div>
-
-        <div class="explore-view-row" id="viewModes" role="tablist"></div>
-        <div class="chip-row explore-subchips" id="subChips"></div>
-
-        <details class="tw-advanced" id="advancedPanel">
-          <summary data-i18n="toolbar_advanced"></summary>
-          <div class="tw-advanced-body">
-            <div class="filter-bar" id="routeAdvanced">
-              <div>
-                <label data-i18n="filter_district"></label>
-                <select class="form-select" id="districtFilter"></select>
-              </div>
-              <div>
-                <label data-i18n="filter_difficulty"></label>
-                <div class="diff-chips" id="diffFilter">
-                  <button type="button" class="chip active" data-diff="all" data-i18n="all_levels"></button>
-                  <button type="button" class="chip" data-diff="1">1</button>
-                  <button type="button" class="chip" data-diff="2">2</button>
-                  <button type="button" class="chip" data-diff="3">3</button>
-                  <button type="button" class="chip" data-diff="4">4</button>
-                  <button type="button" class="chip" data-diff="5">5</button>
-                </div>
-                <p id="diffHint" style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem"></p>
-              </div>
-              <div>
-                <label data-i18n="explore_duration"></label>
-                <select class="form-select" id="durationFilter">
-                  <option value="all" data-i18n="explore_duration_any"></option>
-                  <option value="short" data-i18n="explore_duration_short"></option>
-                  <option value="mid" data-i18n="explore_duration_mid"></option>
-                  <option value="long" data-i18n="explore_duration_long"></option>
-                </select>
-              </div>
-              <div>
-                <label data-i18n="explore_distance"></label>
-                <select class="form-select" id="distanceFilter">
-                  <option value="all" data-i18n="explore_distance_any"></option>
-                  <option value="short" data-i18n="explore_distance_short"></option>
-                  <option value="mid" data-i18n="explore_distance_mid"></option>
-                  <option value="long" data-i18n="explore_distance_long"></option>
-                </select>
-              </div>
-            </div>
-
-            <div class="filter-bar is-hidden" id="recordFilters" hidden>
+        <div class="v3-chips v3-view" id="viewToggle">
+          <button type="button" class="chip active" data-map="0" data-i18n-aria="v3_grid"><span data-i18n="v3_grid"></span><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span></button>
+          <button type="button" class="chip" data-map="1" data-i18n-aria="v3_map"><span data-i18n="v3_map"></span><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.500 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span></button>
+        </div>
+      </div>
+      <div id="view-routes">
+        <div class="v3-circles" id="themeCircles"></div>
+        <h2 class="v3-h2" id="mapHead" style="margin-bottom:20px" data-i18n="v3_map" hidden></h2>
+        <div id="exploreMapWrap" class="explore-map-wrap v3-mapbox" hidden><div id="exploreMap"></div></div>
+        <div id="gridWrap"><div class="trail-grid" id="trailGrid"></div><div class="v3-pager" id="trailPager" hidden></div></div>
+        <div id="exploreEmpty"></div>
+      </div>
+      <div id="view-records" class="hidden"><div class="record-grid" id="exploreRecords"></div></div>
+      <div id="view-incidents" class="hidden">
+        <div class="v3-right"><a class="btn btn-primary" href="reports.html" data-i18n="v3_report_inc"></a></div>
+        <div class="chip-row" id="exploreIncCats" style="margin-bottom:20px"></div>
+        <div class="v3-mapbox" id="incMapWrap" hidden><div id="exploreIncMap"></div></div>
+        <div id="incGridWrap"><div class="report-grid" id="exploreIncList"></div><div class="v3-pager" id="incPager" hidden></div></div>
+      </div>
+    </div>
+    <dialog class="v3-dlg" id="advDlg" aria-labelledby="advDlgH"><header><h2 id="advDlgH" data-i18n="v3_advanced"></h2><button type="button" class="link" data-close data-i18n="v3_close"></button></header>
+<div id="routeAdvanced">
+  <label class="l" for="countryFilter" data-i18n="v3_country"></label><select class="form-select" id="countryFilter"><option data-i18n="v3_hk"></option></select>
+  <label class="l" for="regionFilter" data-i18n="filter_region"></label><select class="form-select" id="regionFilter"></select>
+  <label class="l" for="districtFilter" data-i18n="filter_district"></label><select class="form-select" id="districtFilter"></select>
+  <p class="l" data-i18n="v3_difficulty"></p><div class="v3-chips" id="diffFilter"><button type="button" class="chip" data-v="1"><span data-i18n="v3_level"></span> 1</button><button type="button" class="chip" data-v="2"><span data-i18n="v3_level"></span> 2</button><button type="button" class="chip" data-v="3"><span data-i18n="v3_level"></span> 3</button><button type="button" class="chip" data-v="4"><span data-i18n="v3_level"></span> 4</button><button type="button" class="chip" data-v="5"><span data-i18n="v3_level"></span> 5</button></div>
+  <p class="l" data-i18n="v3_distance"></p><div class="v3-chips" id="distanceFilter"><button type="button" class="chip active" data-v="all"><span data-i18n="v3_any"></span></button><button type="button" class="chip" data-v="8"><span data-i18n="explore_distance_short"></span></button><button type="button" class="chip" data-v="15"><span data-i18n="v3_u15"></span></button></div>
+  <p class="l" data-i18n="v3_time"></p><div class="v3-chips" id="durationFilter"><button type="button" class="chip active" data-v="all"><span data-i18n="v3_any"></span></button><button type="button" class="chip" data-v="2"><span data-i18n="explore_duration_short"></span></button><button type="button" class="chip" data-v="4"><span data-i18n="v3_u4"></span></button></div>
+  <p class="l" data-i18n="v3_theme"></p><div class="v3-chips" id="themeFilter"></div>
+  <label class="l" for="tagSearch" data-i18n="v3_tags"></label><input class="form-input" type="search" id="tagSearch" data-i18n-placeholder="v3_search_tags" /><div class="v3-chips" id="tagFilter" style="margin-top:10px"></div>
+</div>
+<div class="filter-bar is-hidden" id="recordFilters" hidden>
               <div>
                 <label data-i18n="rec_filter_user"></label>
                 <div class="chip-row" id="recordPeople">
@@ -143,35 +127,8 @@
                 </select>
               </div>
             </div>
-          </div>
-        </details>
-      </div>
-
-      <div id="view-routes">
-        <div class="explore-toolbar">
-          <h2 class="explore-count" id="listCount"></h2>
-          <button type="button" class="btn btn-primary explore-map-btn" id="toggleMapView" data-i18n="explore_map_view"></button>
-        </div>
-        <div class="explore-split" id="exploreSplit">
-          <div id="exploreMapWrap" class="explore-map-wrap" hidden>
-            <div id="exploreMap"></div>
-          </div>
-          <div class="trail-grid" id="trailGrid"></div>
-        </div>
-      </div>
-
-      <div id="view-records" class="hidden">
-        <div class="record-list record-grid" id="exploreRecords"></div>
-      </div>
-
-      <div id="view-incidents" class="hidden">
-        <div class="reports-cat-wrap explore-inc-cats">
-          <div class="chip-row" id="exploreIncCats"></div>
-        </div>
-        <div class="report-map report-map--tall" id="exploreIncMap"></div>
-        <div class="report-list report-grid" id="exploreIncList"></div>
-      </div>
-    </div>
+          
+<footer><button type="button" class="btn btn-grey" id="advDlgClear" data-i18n="v3_clear"></button><button type="button" class="btn btn-primary" data-close data-i18n="v3_show_results"></button></footer></dialog>
   </main>
 
   <div id="app-footer"></div>
@@ -183,17 +140,21 @@
   <script src="js/cms-store.js?v=20261116a"></script>
   <script src="js/hikes.js?v=20260828d"></script>
   <script src="js/app.js?v=20261116a"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("explore");
 
     let view = "editors";
+    let region = "all";
+    let tagSel = [];
     let theme = "all";
     let area = "all";
     let district = "all";
     let difficulty = "all";
     let duration = "all";
     let distanceBand = "all";
+    const REGION = { "hk-island": "hk", kowloon: "kln", lantau: "isl" };
     let query = "";
     let mapMode = false;
     let exploreMap = null;
@@ -333,18 +294,14 @@
         const hrs = parseHours(t);
         const matchDur =
           duration === "all" ||
-          (duration === "short" && hrs > 0 && hrs < 2) ||
-          (duration === "mid" && hrs >= 2 && hrs <= 4) ||
-          (duration === "long" && hrs > 4);
+          (hrs > 0 && hrs <= Number(duration));
         const km = parseKm(t);
         const matchDist =
           distanceBand === "all" ||
-          (distanceBand === "short" && km < 8) ||
-          (distanceBand === "mid" && km >= 8 && km <= 15) ||
-          (distanceBand === "long" && km > 15);
+          km < Number(distanceBand);
+        const matchRegion = region === "all" || (REGION[t.district] || "nt") === region;
         const tags = t.tags || [];
         const matchTheme = theme === "all" || tags.indexOf(theme) >= 0;
-        const matchArea = view !== "themes" || area === "all" || t.district === area;
         const q = query.trim().toLowerCase();
         const hay = (
           TW.tt(t, "title") +
@@ -356,7 +313,7 @@
           tags.join(" ")
         ).toLowerCase();
         const matchQ = !q || hay.includes(q);
-        return matchD && matchDiff && matchDur && matchDist && matchTheme && matchArea && matchQ;
+        return matchD && matchDiff && matchDur && matchDist && matchTheme && matchQ && matchRegion && tagSel.every((x) => tags.indexOf(x) >= 0);
       });
     }
 
@@ -366,73 +323,22 @@
       return allRoutes();
     }
 
-    function resultCountLabel(n) {
-      const unit = n === 1 ? TW.t("explore_result_one") : TW.t("explore_results");
-      const viewLabel =
-        view === "editors"
-          ? TW.t("explore_view_editors")
-          : view === "themes"
-            ? TW.t("explore_view_themes")
-            : TW.t("explore_view_all");
-      return n + " " + unit + " · " + viewLabel;
-    }
-
-    function renderViewModes() {
-      const allN = applySearch(allRoutes()).length;
-      const edN = applySearch(editorsRoutes()).length;
-      const modes = [
-        { id: "all", label: TW.t("explore_view_all"), n: allN },
-        { id: "editors", label: TW.t("explore_view_editors"), n: edN },
-        { id: "themes", label: TW.t("explore_view_themes"), n: allN },
-      ];
-      document.getElementById("viewModes").innerHTML = modes
-        .map(
-          (m) =>
-            `<button type="button" class="explore-view-chip${m.id === view ? " active" : ""}" data-view="${m.id}">
-              ${m.label} <span class="n">${m.n}</span>
-            </button>`
-        )
-        .join("");
-    }
-
-    function renderSubChips(pool) {
-      const row = document.getElementById("subChips");
-      const filters = (TW.trailFilters || []).filter((f) => f.id !== "all");
-      let html =
-        `<button type="button" class="chip${theme === "all" ? " active" : ""}" data-theme="all">${TW.t("filter_all")} (${pool.length})</button>` +
-        filters
-          .map((f) => {
-            const n = pool.filter((t) => (t.tags || []).indexOf(f.id) >= 0).length;
-            return `<button type="button" class="chip${theme === f.id ? " active" : ""}" data-theme="${f.id}">${TW.t(f.labelKey)} (${n})</button>`;
-          })
-          .join("");
-      if (view === "themes") {
-        html +=
-          `<p class="explore-chip-label">${TW.t("explore_theme_areas")}</p>` +
-          `<button type="button" class="chip${area === "all" ? " active" : ""}" data-area="all">${TW.t("all_districts")} (${pool.length})</button>` +
-          TW.districts
-            .map((d) => {
-              const n = pool.filter((t) => t.district === d.id).length;
-              const name = TW.getLang() === "zh" ? d.nameZh : d.name;
-              return `<button type="button" class="chip${area === d.id ? " active" : ""}" data-area="${d.id}">${name} (${n})</button>`;
-            })
-            .join("");
-      }
-      row.innerHTML = html;
-      row.hidden = false;
+    const ART = { coastal: "beach", backyard: "lion-rock", accessible: "tai-mo-shan", long: "sunset-peak", heritage: "bus-stop" };
+    const themeIds = (TW.trailFilters || []).map((f) => f.id).filter((id) => id !== "all");
+    function renderThemePicks() {
+      const chip = (id, on, attr) => `<button type="button" class="chip${on ? " active" : ""}" aria-pressed="${on}" ${attr}="${id}">${TW.t("filter_" + id)}</button>`;
+      document.getElementById("themeCircles").innerHTML =
+        `<button type="button" class="${view === "editors" ? "active" : ""}" data-editors aria-pressed="${view === "editors"}"><span>${TW.v3.icon.signpost}</span>${TW.t("v3_editor")}</button>` +
+        Object.keys(ART).map((id) => `<button type="button" class="${theme === id ? "active" : ""}" data-theme="${id}" aria-pressed="${theme === id}"><span><img src="assets/v3/${ART[id]}.webp" alt="" /></span>${TW.t("filter_" + id)}</button>`).join("");
+      document.getElementById("themeFilter").innerHTML = chip("all", theme === "all", "data-theme") + themeIds.map((id) => chip(id, theme === id, "data-theme")).join("");
+      const tq = document.getElementById("tagSearch").value.trim().toLowerCase();
+      document.getElementById("tagFilter").innerHTML = themeIds.filter((id) => !tq || TW.t("filter_" + id).toLowerCase().indexOf(tq) >= 0).map((id) => chip(id, tagSel.indexOf(id) >= 0, "data-tag")).join("");
     }
 
     function renderMap(list) {
-      const wrap = document.getElementById("exploreMapWrap");
-      const grid = document.getElementById("trailGrid");
-      const split = document.getElementById("exploreSplit");
-      const btn = document.getElementById("toggleMapView");
-      wrap.hidden = !mapMode;
-      grid.hidden = !!mapMode;
-      if (split) split.classList.toggle("is-map", mapMode);
-      btn.textContent = mapMode ? TW.t("explore_grid_view") : TW.t("explore_map_view");
-      btn.classList.toggle("btn-secondary", mapMode);
-      btn.classList.toggle("btn-primary", !mapMode);
+      document.getElementById("exploreMapWrap").hidden = !mapMode;
+      document.getElementById("mapHead").hidden = !mapMode;
+      document.getElementById("gridWrap").hidden = mapMode;
       if (!mapMode) return;
       if (!exploreMap) {
         exploreMap = L.map("exploreMap", { scrollWheelZoom: false }).setView(TW.hkCenter || [22.32, 114.17], 11);
@@ -459,42 +365,32 @@
       }, 80);
     }
 
-    function renderAll() {
-      const searched = applySearch(baseForView());
-      renderViewModes();
-      const savedTheme = theme;
-      const savedArea = area;
-      theme = "all";
-      area = "all";
-      const forCounts = applySearch(baseForView());
-      theme = savedTheme;
-      area = savedArea;
-      renderSubChips(forCounts);
+    const pager = TW.v3.pager(document.getElementById("trailGrid"), document.getElementById("trailPager"), (t) => renderTrailCard(t, { editor: view === "editors" }));
 
-      document.getElementById("listCount").textContent = resultCountLabel(searched.length);
-      document.getElementById("trailGrid").innerHTML = searched.length
-        ? searched.map((t) => renderTrailCard(t, { hidePlan: true })).join("")
-        : TW.emptyStateHtml(TW.t("no_trails"), TW.t("explore_clear_filters"), 'id="exploreClear"');
-      const clearEx = document.getElementById("exploreClear");
-      if (clearEx) {
-        clearEx.addEventListener("click", () => {
-          query = "";
-          district = "all";
-          difficulty = "all";
-          duration = "all";
-          distanceBand = "all";
-          document.getElementById("trailSearch").value = "";
-          document.getElementById("districtFilter").value = "all";
-          document.getElementById("durationFilter").value = "all";
-          document.getElementById("distanceFilter").value = "all";
-          difficulty = "all";
-          document.querySelectorAll("#diffFilter .chip").forEach((c) => c.classList.toggle("active", c.dataset.diff === "all"));
-          renderAll();
-        });
-      }
-      renderMap(searched);
+    function clearRouteFilters() {
+      query = "";
+      view = "all";
+      region = district = difficulty = duration = distanceBand = theme = "all";
+      tagSel = [];
+      ["trailSearch", "tagSearch"].forEach((id) => (document.getElementById(id).value = ""));
+      ["regionFilter", "districtFilter"].forEach((id) => (document.getElementById(id).value = "all"));
+      document.querySelectorAll("#diffFilter .chip").forEach((c) => c.classList.remove("active"));
+      ["distanceFilter", "durationFilter"].forEach((id) => document.querySelectorAll("#" + id + " .chip").forEach((c) => c.classList.toggle("active", c.dataset.v === "all")));
+      renderAll();
     }
 
+    function renderAll() {
+      const list = applySearch(baseForView());
+      renderThemePicks();
+      pager.set(list);
+      document.getElementById("exploreEmpty").innerHTML = list.length ? "" : TW.emptyStateHtml(TW.t("no_trails"), TW.t("explore_clear_filters"), 'id="exploreClear"');
+      const clearEx = document.getElementById("exploreClear");
+      if (clearEx) clearEx.addEventListener("click", clearRouteFilters);
+      renderMap(list);
+    }
+
+    document.getElementById("regionFilter").innerHTML = [["all", "v3_all"], ["hk", "v3_reg_hk"], ["kln", "v3_reg_kln"], ["nt", "v3_reg_nt"], ["isl", "v3_reg_isl"]].map((x) => `<option value="${x[0]}">${TW.t(x[1])}</option>`).join("");
+    document.getElementById("regionFilter").addEventListener("change", (e) => { region = e.target.value; renderAll(); });
     const distSel = document.getElementById("districtFilter");
     distSel.innerHTML =
       `<option value="all">${TW.t("all_districts")}</option>` +
@@ -502,57 +398,51 @@
         .map((d) => `<option value="${d.id}">${TW.getLang() === "zh" ? d.nameZh : d.name}</option>`)
         .join("");
 
-    ["durationFilter", "distanceFilter"].forEach((id) => {
-      const sel = document.getElementById(id);
-      sel.querySelectorAll("option[data-i18n]").forEach((opt) => {
-        opt.textContent = TW.t(opt.getAttribute("data-i18n"));
-      });
-    });
-
-    function updateDiffHint() {
-      const el = document.getElementById("diffHint");
-      if (difficulty === "all") el.textContent = "1 " + TW.t("easy") + " → 5 " + TW.t("expert");
-      else el.textContent = TW.t("level") + " " + difficulty + " · " + difficultyLabel(+difficulty);
+    function pickTheme(id) {
+      theme = theme === id ? "all" : id;
+      view = "all";
+      renderAll();
     }
-    updateDiffHint();
-
-    document.getElementById("viewModes").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-view]");
-      if (!btn) return;
-      view = btn.dataset.view;
+    document.getElementById("themeCircles").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.theme) return pickTheme(b.dataset.theme);
+      view = view === "editors" ? "all" : "editors";
       theme = "all";
-      area = "all";
       renderAll();
     });
-    document.getElementById("subChips").addEventListener("click", (e) => {
-      const themeBtn = e.target.closest("[data-theme]");
-      const areaBtn = e.target.closest("[data-area]");
-      if (themeBtn) theme = themeBtn.dataset.theme;
-      if (areaBtn) area = areaBtn.dataset.area;
-      if (themeBtn || areaBtn) renderAll();
+    document.getElementById("themeFilter").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-theme]");
+      if (b) pickTheme(b.dataset.theme);
     });
+    document.getElementById("tagFilter").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tag]");
+      if (!b) return;
+      const i = tagSel.indexOf(b.dataset.tag);
+      if (i >= 0) tagSel.splice(i, 1);
+      else tagSel.push(b.dataset.tag);
+      view = "all";
+      renderAll();
+    });
+    document.getElementById("tagSearch").addEventListener("input", renderThemePicks);
 
     distSel.addEventListener("change", () => {
       district = distSel.value;
       renderAll();
     });
-    document.getElementById("durationFilter").addEventListener("change", (e) => {
-      duration = e.target.value;
-      renderAll();
-    });
-    document.getElementById("distanceFilter").addEventListener("change", (e) => {
-      distanceBand = e.target.value;
-      renderAll();
-    });
-    document.querySelectorAll("#diffFilter .chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll("#diffFilter .chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        difficulty = chip.dataset.diff;
-        updateDiffHint();
+    function chipPick(id, set, optional) {
+      document.getElementById(id).addEventListener("click", (e) => {
+        const b = e.target.closest(".chip");
+        if (!b) return;
+        const off = optional && b.classList.contains("active");
+        document.querySelectorAll("#" + id + " .chip").forEach((c) => c.classList.toggle("active", c === b && !off));
+        set(off ? "all" : b.dataset.v);
         renderAll();
       });
-    });
+    }
+    chipPick("diffFilter", (v) => (difficulty = v), true);
+    chipPick("distanceFilter", (v) => (distanceBand = v));
+    chipPick("durationFilter", (v) => (duration = v));
     document.getElementById("trailSearch").addEventListener("input", (e) => {
       query = e.target.value;
       if (activeTab === "records") renderRecords();
@@ -563,11 +453,15 @@
       if (e.key !== "Escape") return;
       e.target.value = "";
       query = "";
-      renderAll();
+      e.target.dispatchEvent(new Event("input"));
     });
-    document.getElementById("toggleMapView").addEventListener("click", () => {
-      mapMode = !mapMode;
-      renderAll();
+    document.getElementById("viewToggle").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-map]");
+      if (!b) return;
+      mapMode = b.dataset.map === "1";
+      document.querySelectorAll("#viewToggle .chip").forEach((c) => c.classList.toggle("active", c === b));
+      if (activeTab === "incidents") renderIncidents();
+      else renderAll();
     });
     window.addEventListener("resize", () => {
       if (activeTab === "routes" && mapMode && exploreMap) {
@@ -745,6 +639,8 @@
       });
     }
 
+    const incPager = TW.v3.pager(document.getElementById("exploreIncList"), document.getElementById("incPager"), (r) => renderReportItem(r));
+
     function renderIncidents() {
       const list = incList();
       document.getElementById("exploreIncCats").innerHTML = incCats
@@ -756,9 +652,10 @@
           return `<button type="button" class="chip${incCat === c.id ? " active" : ""}" data-cat="${c.id}">${TW.t(c.labelKey)} (${n})</button>`;
         })
         .join("");
-      document.getElementById("exploreIncList").innerHTML =
-        list.map(renderReportItem).join("") ||
-        TW.emptyStateHtml(TW.t("empty_incidents_district"), TW.t("empty_change_filter"), 'id="incReset"');
+      document.getElementById("incMapWrap").hidden = !mapMode;
+      document.getElementById("incGridWrap").hidden = mapMode;
+      incPager.set(list);
+      if (!list.length) document.getElementById("exploreIncList").innerHTML = TW.emptyStateHtml(TW.t("empty_incidents_district"), TW.t("empty_change_filter"), 'id="incReset"');
       const reset = document.getElementById("incReset");
       if (reset) {
         reset.addEventListener("click", () => {
@@ -772,6 +669,7 @@
           renderIncidents();
         });
       }
+      if (!mapMode) return;
       if (!incMap) {
         incMap = L.map("exploreIncMap", { scrollWheelZoom: false }).setView([22.32, 114.17], 11);
         TW.addMapTiles(incMap);
@@ -784,9 +682,9 @@
         if (r.lat == null || r.lng == null) return;
         const icon = L.divIcon({
           className: "",
-          html: `<div style="background:#d64545;color:white;padding:4px 8px;border-radius:8px;font-weight:700;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25)">⚠</div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14],
+          html: `<span class="v3-mpin" style="color:${TW.v3.cat(r).pin}">${TW.v3.cat(r).icon}</span>`,
+          iconSize: [36, 36],
+          iconAnchor: [18, 18],
         });
         const href = "incident-detail.html?id=" + encodeURIComponent(r.id || r.sourceId || "");
         incMarkers.push(
@@ -806,16 +704,8 @@
     }
 
     function syncTabChrome(tab) {
-      const onRoutes = tab === "routes";
-      const viewModes = document.getElementById("viewModes");
-      const subChips = document.getElementById("subChips");
-      const mapBtn = document.getElementById("toggleMapView");
-      viewModes.hidden = !onRoutes;
-      subChips.hidden = !onRoutes;
-      mapBtn.hidden = !onRoutes;
-      viewModes.classList.toggle("is-hidden", !onRoutes);
-      subChips.classList.toggle("is-hidden", !onRoutes);
-      mapBtn.classList.toggle("is-hidden", !onRoutes);
+      document.getElementById("viewToggle").hidden = tab === "records";
+      document.getElementById("exSub").textContent = TW.t(tab === "incidents" ? "v3_ex_inc_sub" : "v3_ex_sub");
       const routeAdv = document.getElementById("routeAdvanced");
       const recAdv = document.getElementById("recordFilters");
       const incAdv = document.getElementById("incidentFilters");
@@ -825,13 +715,6 @@
       routeAdv.classList.toggle("is-hidden", tab !== "routes");
       recAdv.classList.toggle("is-hidden", tab !== "records");
       incAdv.classList.toggle("is-hidden", tab !== "incidents");
-      const ph =
-        tab === "records"
-          ? TW.t("records_search_placeholder")
-          : tab === "incidents"
-            ? TW.t("reports_title")
-            : TW.t("search_placeholder");
-      document.getElementById("trailSearch").placeholder = ph;
     }
 
     function showExploreTab(tab) {
@@ -845,7 +728,7 @@
       syncTabChrome(tab);
       if (tab === "records") renderRecords();
       if (tab === "incidents") renderIncidents();
-      if (tab === "routes" && mapMode && exploreMap) setTimeout(() => exploreMap.invalidateSize(), 80);
+      if (tab === "routes") renderAll();
     }
 
     ["recordDuration", "recordDistance", "exploreIncDate", "exploreIncStatus"].forEach((id) => {
@@ -907,15 +790,27 @@
     });
 
     bindTabs("#exploreTabs", showExploreTab);
+    TW.v3.bindDialog("[data-open-adv]", "#advDlg");
+    document.getElementById("advDlgClear").addEventListener("click", () => {
+      if (activeTab === "routes") return clearRouteFilters();
+      document.querySelectorAll(activeTab === "records" ? "#recordFilters select, #recordFilters input" : "#incidentFilters select").forEach((el) => {
+        el.value = el.tagName === "SELECT" ? "all" : "";
+        el.dispatchEvent(new Event("change"));
+      });
+      if (activeTab === "records") document.querySelectorAll('#recordPeople [data-people="public"], #recordTags [data-tag="all"], #recordDiff [data-diff="all"]').forEach((b) => b.click());
+    });
     const params = new URLSearchParams(location.search);
     const startTab = params.get("tab") === "incidents" ? "incidents" : params.get("tab") === "records" ? "records" : "routes";
     const viewParam = params.get("view");
     if (viewParam === "themes" || viewParam === "editors" || viewParam === "all") view = viewParam;
     const themeParam = params.get("theme");
-    if (themeParam && (TW.trailFilters || []).some((f) => f.id === themeParam)) theme = themeParam;
+    if (themeParam && (TW.trailFilters || []).some((f) => f.id === themeParam)) {
+      theme = themeParam;
+      view = "all";
+    }
+    if (view === "themes") view = "all";
+    document.querySelectorAll("#exploreTabs .tab").forEach((x) => x.classList.toggle("active", x.dataset.tab === startTab));
     showExploreTab(startTab);
-    renderAll();
-    syncTabChrome(startTab);
   </script>
 </body>
 </html>

@@ -6,9 +6,10 @@
   <title>Group Hike — TrailWatch HK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/v3.css?v=3" />
   <style>
     #ghMap { height: 380px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1.25rem; }
     .gh-badge {
@@ -100,10 +101,11 @@
 <body>
   <div id="app-header"></div>
   <main class="page">
-    <div class="container" style="max-width:800px">
-      <a href="group-hikes.html" class="link-more" style="display:inline-block;margin-bottom:1rem" data-i18n="groups_title"></a>
-      <div id="badges" style="margin-bottom:0.5rem"></div>
+    <div class="container">
+      <article class="v3-panel v3-ghcard"><img id="ghCover" alt="" />
       <h1 class="page-title" id="ghTitle"></h1>
+      <div class="v3-chips" id="ghTabs"><button type="button" class="chip active" data-g="info" data-i18n="v3_overview"></button><button type="button" class="chip" data-g="people" data-i18n="v3_people"></button><button type="button" class="chip" data-g="talk" data-i18n="v3_discussion"></button></div>
+      <div id="badges"></div>
 
       <div id="lockedBox" class="card" style="padding:1.5rem;display:none;margin-bottom:1.25rem">
         <p id="lockedMsg" style="margin:0 0 1rem;color:var(--text-muted)"></p>
@@ -111,38 +113,18 @@
         <a class="btn btn-secondary" id="regCta" href="register.html" style="margin-left:0.5rem" data-i18n="nav_register"></a>
       </div>
 
-      <div id="routeBox" style="display:none">
-        <div id="ghMap"></div>
+      <div id="summaryBox" data-gp="info" class="v3-facts" style="display:none">
+        <div class="org"><span data-i18n="v3_organised"></span><strong id="ghOrg">—</strong></div>
+        <div><span data-i18n="v3_when"></span><strong id="ghDateEl">—</strong></div>
+        <div><span data-i18n="v3_meeting"></span><strong id="ghGatherPoint">—</strong></div>
+        <div><span data-i18n="groups_approx_location"></span><strong id="ghPlaceEl">—</strong></div>
+        <div><span data-i18n="v3_spots"></span><strong id="ghHikersJoined">—</strong></div>
+        <div id="ghDescField" class="wide" hidden><span data-i18n="groups_description"></span><p id="ghDesc" class="v3-desc" style="margin:0"></p></div>
       </div>
+      <div id="joinActions" class="v3-chips" data-gp="info"></div>
+      <div id="routeBox" data-gp="info" style="display:none"><div class="v3-mapbox" style="margin-top:20px"><div id="ghMap"></div></div></div>
 
-      <div id="summaryBox" class="gh-summary" style="display:none">
-        <div class="gh-field">
-          <span class="gh-field-label" data-i18n="groups_date"></span>
-          <span class="gh-field-value" id="ghDateEl">—</span>
-        </div>
-        <div class="gh-field">
-          <span class="gh-field-label" data-i18n="groups_approx_location"></span>
-          <span class="gh-field-value" id="ghPlaceEl">—</span>
-        </div>
-        <div class="gh-field">
-          <span class="gh-field-label" data-i18n="groups_gather_point"></span>
-          <span class="gh-field-value" id="ghGatherPoint">—</span>
-        </div>
-        <div class="gh-field">
-          <span class="gh-field-label" data-i18n="groups_hikers_joined_label"></span>
-          <span class="gh-field-value" id="ghHikersJoined">—</span>
-        </div>
-        <div class="gh-field">
-          <span class="gh-field-label" data-i18n="groups_organizer"></span>
-          <span class="gh-field-value" id="ghOrg">—</span>
-        </div>
-        <div class="gh-field" id="ghDescField" hidden>
-          <span class="gh-field-label" data-i18n="groups_description"></span>
-          <p class="gh-field-value desc" id="ghDesc"></p>
-        </div>
-      </div>
-
-      <div id="inviteBox" class="card" style="padding:1.1rem 1.15rem;display:none;margin-bottom:1.25rem">
+      <div id="inviteBox" data-gp="people" class="card" style="padding:1.1rem 1.15rem;display:none;margin-bottom:1.25rem">
         <div class="section-head" style="margin-bottom:0.35rem">
           <h2 data-i18n="groups_invite_friends"></h2>
         </div>
@@ -155,20 +137,19 @@
         <button type="button" class="btn btn-primary" id="btnSaveInvites" data-i18n="groups_save_invites"></button>
       </div>
 
-      <div id="shareBox" class="card" style="padding:1rem;display:none;margin-bottom:1.25rem">
+      <div id="shareBox" data-gp="people" class="card" style="padding:1rem;display:none;margin-bottom:1.25rem">
         <p style="margin:0 0 0.65rem;font-size:0.85rem;color:var(--text-muted)" data-i18n="groups_invite_hint"></p>
         <button type="button" class="btn btn-secondary" id="btnShare" data-i18n="groups_share_link"></button>
       </div>
 
-      <div id="peopleBox" class="card" style="padding:1.1rem 1.15rem;margin-bottom:1.25rem;display:none">
+      <div id="peopleBox" data-gp="people" class="card" style="padding:1.1rem 1.15rem;margin-bottom:1.25rem;display:none">
         <div class="section-head" style="margin-bottom:0.35rem">
           <h2 data-i18n="groups_who_joined"></h2>
         </div>
-        <div id="joinActions" style="margin-bottom:0.75rem"></div>
         <div id="memberList"></div>
       </div>
 
-      <div id="discussBox" class="card" style="padding:1.1rem 1.15rem;display:none">
+      <div id="discussBox" data-gp="talk" class="card" style="padding:1.1rem 1.15rem;display:none">
         <div class="section-head" style="margin-bottom:0.35rem">
           <h2 data-i18n="groups_discussion"></h2>
         </div>
@@ -179,6 +160,7 @@
         </form>
         <p id="discussLock" class="page-sub" style="margin:0.75rem 0 0" hidden></p>
       </div>
+    </article>
     </div>
   </main>
   <div id="app-footer"></div>
@@ -188,6 +170,7 @@
   <script src="js/live-routes.js"></script>
   <script src="js/plan-route.js"></script>
   <script src="js/app.js?v=20261017a"></script>
+  <script src="js/v3.js?v=3"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("join");
@@ -195,6 +178,12 @@
     const params = new URLSearchParams(location.search);
     const id = params.get("id");
     const token = params.get("token") || "";
+
+    function showPart(g) {
+      document.querySelectorAll("#ghTabs .chip").forEach((b) => b.classList.toggle("active", b.dataset.g === g));
+      document.querySelectorAll("[data-gp]").forEach((el) => el.classList.toggle("is-off", el.dataset.gp !== g));
+    }
+    showPart("info");
 
     function findHike(hid) {
       const custom = TW.getGroupHike(hid);
@@ -275,22 +264,7 @@
       const map = L.map("ghMap").setView(path[0], 13);
       TW.addMapTiles(map);
       if (path.length > 1) {
-        const line = L.polyline(path, { color: "#2563eb", weight: 5 }).addTo(map);
-        map.fitBounds(line.getBounds().pad(0.2));
-        L.circleMarker(path[0], {
-          radius: 7,
-          color: "#fff",
-          weight: 2,
-          fillColor: "#2d8a45",
-          fillOpacity: 1,
-        }).addTo(map);
-        L.circleMarker(path[path.length - 1], {
-          radius: 7,
-          color: "#fff",
-          weight: 2,
-          fillColor: "#d64545",
-          fillOpacity: 1,
-        }).addTo(map);
+        TW.v3.drawRoute(map, path);
       }
       setTimeout(() => map.invalidateSize(), 200);
     }
@@ -300,6 +274,10 @@
       location.href = "group-hikes.html";
     } else {
       document.getElementById("ghTitle").textContent = TW.tt(hike, "title") || hike.title;
+      const cover = document.getElementById("ghCover");
+      cover.onerror = () => { cover.onerror = null; cover.src = "assets/v3/lake.webp"; };
+      cover.src = hike.image || "assets/v3/lake.webp";
+      document.getElementById("ghTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) showPart(b.dataset.g); });
       const vis = hike.visibility === "private" ? "private" : "public";
       document.getElementById("badges").innerHTML =
         `<span class="gh-badge ${vis === "private" ? "gh-private" : "gh-public"}">${TW.t(
@@ -359,7 +337,7 @@
         }
       } else {
         routeBox.style.display = "block";
-        summaryBox.style.display = "block";
+        summaryBox.style.display = "grid";
         renderSummary(hike);
         initMap();
         renderCommunity();
@@ -409,6 +387,10 @@
           <button type="button" class="btn btn-secondary" id="btnLeave" style="margin-left:0.5rem;padding:0.35rem 0.75rem;font-size:0.8rem">${TW.t("groups_leave")}</button>`;
       } else {
         actions.innerHTML = `<button type="button" class="btn btn-primary" id="btnJoin">${TW.t("groups_join_cta")}</button>`;
+      }
+      if (TW.isGroupHikeHost(hike)) {
+        actions.insertAdjacentHTML("beforeend", `<button type="button" class="v3-ghost" id="ghInvite">${TW.t("v3_invite")}</button>`);
+        document.getElementById("ghInvite").addEventListener("click", () => showPart("people"));
       }
       const btnJoin = document.getElementById("btnJoin");
       if (btnJoin) {

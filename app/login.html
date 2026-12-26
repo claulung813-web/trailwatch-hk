@@ -133,10 +133,9 @@
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
       const name = resolveLoginName(email);
       if (typeof CMS !== "undefined" && CMS.recordAuthEvent) {
-        CMS.recordAuthEvent({ type: "login", email: email, name: name, password: password, source: "app" });
+        CMS.recordAuthEvent({ type: "login", email: email, name: name, source: "app" });
       }
       TW.loginMember({ name: name, email: email });
       showToast(t("login_thanks"));

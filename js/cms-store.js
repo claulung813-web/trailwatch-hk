@@ -2091,6 +2091,11 @@ CMS.getStore = function () {
       store.authLogs = [];
       migrated = true;
     } else store.authLogs = parsed.authLogs || [];
+    // Older versions logged the typed password; strip it from saved entries.
+    if (store.authLogs.some((r) => r && "password" in r)) {
+      store.authLogs.forEach((r) => r && delete r.password);
+      migrated = true;
+    }
     if (!("familyPlans" in parsed)) {
       store.familyPlans = [];
       migrated = true;
@@ -2217,7 +2222,7 @@ CMS.getStore = function () {
       window.TW &&
       TW.LIVE_USER_ROUTES &&
       TW.LIVE_USER_ROUTES.length &&
-      (!(store.userRoutes[0] || {}).tags ||
+      ((!(store.userRoutes[0] || {}).tags && !!TW.LIVE_USER_ROUTES[0].tags) ||
         Number((store.userRoutes.find((x) => x && x.id === "ur_1122707") || {}).elevMax) !==
           Number((TW.LIVE_USER_ROUTES.find((x) => x && x.id === "ur_1122707") || {}).elevMax))
     ) {
@@ -2487,7 +2492,10 @@ CMS.getStore = function () {
             incidentMigrated = true;
           } else {
             const cur = byId[inc.id];
-            if (inc.sourceId && (!cur.desc || !cur.photos || !cur.photos.length || cur.status !== inc.status)) {
+            // Only refresh when the seed has something to add; otherwise every read would save again.
+            const noPhotos = !cur.photos || !cur.photos.length;
+            const seedHasPhotos = !!(inc.photos && inc.photos.length);
+            if (inc.sourceId && ((!cur.desc && inc.desc) || (noPhotos && seedHasPhotos) || cur.status !== inc.status)) {
               byId[inc.id] = Object.assign({}, cur, inc, {
                 staffNote: cur.staffNote || inc.staffNote,
                 staffNoteZh: cur.staffNoteZh || inc.staffNoteZh,
@@ -2603,7 +2611,7 @@ CMS.submitMember = function (data) {
   return entry;
 };
 
-/** Demo log of member logins and forgot-password requests (includes the password typed at login). */
+/** Demo log of member logins and forgot-password requests (never includes the password). */
 CMS.recordAuthEvent = function (data) {
   const store = CMS.getStore();
   const id = "auth_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -2612,7 +2620,6 @@ CMS.recordAuthEvent = function (data) {
     type: data.type === "forgot" ? "forgot" : "login",
     email: (data.email || "").trim().toLowerCase(),
     name: (data.name || "").trim(),
-    password: data.type === "forgot" ? "" : String(data.password || ""),
     source: data.source === "app" ? "app" : "website",
     createdAt: new Date().toISOString(),
   };
