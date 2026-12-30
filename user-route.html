@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20261116a" />
-  <link rel="stylesheet" href="css/v3.css?v=3" />
+  <link rel="stylesheet" href="css/v3.css?v=4" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -19,22 +19,44 @@
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/i18n.js?v=20261116a"></script>
-  <script src="js/data.js?v=20260828i"></script>
+  <script src="js/data.js?v=20261230a"></script>
   <script src="js/live-routes.js?v=20260828c"></script>
   <script src="js/cms-store.js?v=20261116a"></script>
-  <script src="js/app.js?v=20261116a"></script>
-  <script src="js/v3.js?v=3"></script>
+  <script src="js/app.js?v=20261230a"></script>
+  <script src="js/v3.js?v=4"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("explore");
     const t = TW.t;
     const id = new URLSearchParams(location.search).get("id");
     const ref = document.referrer || "";
-    const r =
+    /* A participant's record opened from a group hike: user-route.html?gh=<hike>&n=<record> */
+    const q = new URLSearchParams(location.search);
+    const gh = q.get("gh") && TW.getGroupHike(q.get("gh"));
+    const sample = gh && (TW.previewGroupHikes || []).find((h) => h.id === gh.id);
+    const rec = gh && TW.canViewGroupHike(gh, q.get("token") || "") && (gh.records || (sample && sample.records) || [])[Number(q.get("n"))];
+    const r = rec ||
       (typeof TW.getUserRoute === "function" && TW.getUserRoute(id)) ||
       (typeof TW.getRecord === "function" && TW.getRecord(id));
     if (!r) {
-      location.href = "explore.html?tab=records";
+      location.href = gh ? "group-hike-detail.html?id=" + encodeURIComponent(gh.id) : "explore.html?tab=records";
+    } else if (rec) {
+      const zh = TW.getLang() === "zh", name = TW.tt(gh, "title") || gh.title, kmh = rec.km / (rec.min / 60);
+      document.title = name + " — TrailWatch HK";
+      TW.v3.trackRecord(document.getElementById("trackRoot"), {
+        title: name,
+        crumbs: [["group-hike-detail.html?tab=records&id=" + encodeURIComponent(gh.id), t("v3_hr_tab")], ["", rec.name]],
+        meta: [TW.formatGroupHikeDate(gh), t("v3_hr_done").replace("{t}", zh ? rec.doneZh || rec.done : rec.done), t("v3_recorded_by") + " " + rec.name],
+        dist: rec.km + " km",
+        time: Math.floor(rec.min / 60) + "h " + String(rec.min % 60).padStart(2, "0") + "m",
+        gain: rec.gain + " m",
+        pace: TW.v3.pace(kmh),
+        paceSub: kmh.toFixed(2) + " km/h",
+        elev: { elevMin: 0, elevMax: rec.gain, paceKmh: kmh },
+        photos: rec.photos || [],
+        notes: "",
+        path: gh.path.map((p) => [Number(p[0]), Number(p[1])]),
+      });
     } else {
       const lang = TW.getLang();
       const title = TW.tt(r, "title") || r.date || id;

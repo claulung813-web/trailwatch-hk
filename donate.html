@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=20260828j" />
-  <link rel="stylesheet" href="css/v3.css?v=3" />
+  <link rel="stylesheet" href="css/v3.css?v=4" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -57,7 +57,7 @@
   <script src="js/live-routes.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=3"></script>
+  <script src="js/v3.js?v=4"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     const TITLES = { donate: ["v3_d_h", "v3_d_sub"], volunteer: ["v3_vol", "v3_v_sub2"], gift: ["v3_gift", "v3_g_sub"] };
@@ -105,14 +105,14 @@
       e.preventDefault();
       if (!TW.v3.validate(e.target)) return;
       CMS.submitDonation({ name: val("receiptName"), email: val("receiptEmail"), receiptName: val("receiptName"), amount: amount, frequency: freq, paymentMethod: payMethod, source: "web" });
-      TW.v3.toast(TW.t("donate_thanks") + " · HK$" + amount.toLocaleString("en-HK") + (freq === "monthly" ? " / " + TW.t("v3_monthly") : ""));
+      TW.v3.submitted(TW.t("donate_thanks") + " · HK$" + amount.toLocaleString("en-HK") + (freq === "monthly" ? " / " + TW.t("v3_monthly") : ""));
     });
     function sendRequest(form, data, words) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         if (!TW.v3.validate(form)) return;
         CMS.submitFeedback(data());
-        TW.v3.toast(TW.t(words) + " · " + TW.t("feedback_thanks"));
+        TW.v3.submitted(TW.t(words) + " · " + TW.t("feedback_thanks"));
         form.reset();
       });
     }

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20260828d" />
-  <link rel="stylesheet" href="css/v3.css?v=3" />
+  <link rel="stylesheet" href="css/v3.css?v=4" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -42,7 +42,7 @@
   <script src="js/live-routes.js?v=20260828d"></script>
   <script src="js/cms-store.js?v=20260828d"></script>
   <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=3"></script>
+  <script src="js/v3.js?v=4"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("feed");
@@ -107,15 +107,16 @@
         st.mine = st.mine === b.dataset.seen ? "" : b.dataset.seen;
         keep();
         drawSeen();
-        if (st.mine) showToast(TW.t("v3_thanks_vote"));
+        if (st.mine) TW.v3.toast(TW.t("v3_thanks_vote"));
       }));
       const flag = (what) => {
         CMS.submitFeedback({ name: TW.isLoggedIn() ? TW.memberDisplayName() : "", email: TW.isLoggedIn() ? TW.memberEmail() : "", subject: "Reported post: " + title, message: what + " (" + location.pathname.split("/").pop() + location.search + ")" });
-        showToast(TW.t("v3_reported"));
+        TW.v3.submitted(TW.t("v3_reported"));
       };
+      const who = document.getElementById("incReporter").textContent;
       const fl = document.getElementById("incFlag");
       fl.innerHTML = TW.v3.icon.flag + `<span>${TW.t("v3_report_post")}</span>`;
-      fl.addEventListener("click", () => { flag("Incident report " + (r.id || id)); fl.disabled = true; });
+      fl.addEventListener("click", () => TW.v3.confirmReport({ pill: catLabel, meta: [TW.t("v3_by") + " " + who, r.date].filter(Boolean).join(" · "), title: title + (place && title.indexOf(place) < 0 ? " — " + place : "") }, () => { flag("Incident report " + (r.id || id)); fl.disabled = true; }));
 
       let shot = "";
       function drawShot() {
@@ -132,7 +133,7 @@
         document.getElementById("nCom").textContent = st.comments.length;
         document.getElementById("comList").innerHTML = st.comments.map((c, i) => `<article class="v3-com"><header><span class="v3-ava solid">${twEsc(String(c.name).charAt(0))}</span><div><strong>${twEsc(c.name)}</strong><span>${new Date(c.at).toLocaleString(TW.getLang() === "zh" ? "zh-HK" : "en-HK", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div><button type="button" data-flag="${i}">${TW.v3.icon.flag}${TW.t("v3_report")}</button></header><p>${twEsc(c.text)}</p>${c.img ? `<img src="${c.img}" alt="" />` : ""}</article>`).join("") || `<p class="v3-small" style="margin:16px 0 0">${TW.t("v3_no_comments")}</p>`;
       }
-      document.getElementById("comList").addEventListener("click", (e) => { const b = e.target.closest("[data-flag]"); if (b) { flag("Comment: " + st.comments[b.dataset.flag].text); b.disabled = true; } });
+      document.getElementById("comList").addEventListener("click", (e) => { const b = e.target.closest("[data-flag]"); if (!b) return; const c = st.comments[b.dataset.flag]; TW.v3.confirmReport({ comment: true, pill: TW.t("v3_comment"), meta: c.name, title: c.text }, () => { flag("Comment: " + c.text); b.disabled = true; }); });
       document.getElementById("comForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const box = document.getElementById("comText"), text = box.value.trim();

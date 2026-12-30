@@ -2183,6 +2183,13 @@ TW.previewGroupHikes = [
     organizerName: "Marcus Lee",
     organizerEmail: "marcus@example.com",
     organizerFriendId: "friend_marcus",
+    /* Sample hike records, shown on the group hike's Hike records tab. */
+    records: [
+      { name: "Marcus Lee", host: true, done: "Thu 21:42", doneZh: "週四 21:42", km: 6.8, min: 214, gain: 650, photos: ["assets/v3/sunset-peak.webp", "assets/v3/green-hills.webp"] },
+      { name: "Elena Green", done: "Thu 21:48", doneZh: "週四 21:48", km: 6.7, min: 219, gain: 645, photos: ["assets/v3/hiker.webp"] },
+      { name: "Sarah Chen", done: "Thu 21:55", doneZh: "週四 21:55", km: 6.9, min: 227, gain: 655, photos: [] },
+      { name: "Alex Chan", done: "Thu 22:04", doneZh: "週四 22:04", km: 6.8, min: 236, gain: 648, photos: [] },
+    ],
     description: "Night hike to Lantau Peak. Headlamp required; cold and windy at the summit — pack a warm layer.",
     descriptionZh: "鳳凰山夜行，必備頭燈，山頂寒冷多風，請帶外套。",
     distanceKm: 6.8,
@@ -2262,6 +2269,10 @@ TW.previewGroupHikes = [
     organizerEmail: "marcus@example.com",
     organizerFriendId: "friend_marcus",
     inviteToken: "inv_preview4demo",
+    records: [
+      { name: "Marcus Lee", host: true, done: "Fri 21:58", doneZh: "週五 21:58", km: 5.6, min: 178, gain: 380, photos: ["assets/v3/lion-rock.webp"] },
+      { name: "Elena Green", done: "Fri 22:06", doneZh: "週五 22:06", km: 5.5, min: 186, gain: 376, photos: [] },
+    ],
     description: "Completed night hike with city views. Thanks to everyone who joined!",
     descriptionZh: "已完成夜行，飽覽城市夜景。多謝各位參加！",
     distanceKm: 5.6,
@@ -2790,6 +2801,13 @@ TW.demoFriends = [
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
   },
 ];
+
+/** Sample people offered in the "Invite friends" pop-up. */
+TW.inviteFriends = TW.demoFriends.concat([
+  { id: "friend_alex", name: "Alex Chan", email: "alexchan@example.com", hikes: 12 },
+  { id: "friend_priya", name: "Priya K.", email: "priyak@example.com", hikes: 7 },
+  { id: "friend_sam", name: "Sam Lee", email: "samlee@example.com", hikes: 4 },
+]);
 
 TW.getPlans = function () {
   try {

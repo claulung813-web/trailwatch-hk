@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20260828d" />
-  <link rel="stylesheet" href="css/v3.css?v=3" />
+  <link rel="stylesheet" href="css/v3.css?v=4" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -38,7 +38,7 @@
   <script src="js/live-routes.js?v=20260828d"></script>
   <script src="js/cms-store.js?v=20260828d"></script>
   <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=3"></script>
+  <script src="js/v3.js?v=4"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("feed");
@@ -91,7 +91,7 @@
       photo = "";
       spot = null;
       drawPhoto();
-      TW.v3.toast(TW.t("v3_rep_ok"));
+      TW.v3.submitted(TW.t("v3_rep_ok"));
     });
   </script>
 </body>

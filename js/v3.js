@@ -22,7 +22,7 @@
       v3_news_h: "Subscribe to our newsletter", v3_news_p: "Culture, history, and ecology of Hong Kong trails, every so often.", v3_email_ph: "Email address", v3_subscribe: "Subscribe",
       v3_upvotes: "upvotes", v3_search: "Search", v3_advanced: "Advanced search", v3_close: "Close", v3_clear: "Clear filters", v3_show_trails: "Show trails", v3_show_results: "Show results",
       v3_u15: "Under 15 km", v3_u4: "Under 4 hrs", v3_reg_hk: "Hong Kong Island", v3_reg_kln: "Kowloon", v3_reg_nt: "New Territories", v3_reg_isl: "Outlying Islands", filter_region: "Region",
-      v3_adv_sub: "Switch to Advanced Edit to tap and drag route points, move milestones & POIs, draw from existing points, or import/export .gpx packages.", v3_adv_p: "Tap and drag any point, start/end, via milestone, or POI.", v3_t_pan: "Pan", v3_t_pan_p: "Move & zoom map without shifting route points", v3_t_sel: "Select", v3_t_sel_p: "Tap & drag route points, Start/End, Vias & POIs", v3_t_draw: "Draw route", v3_t_draw_p: "Draw new segments ending on the last point", v3_t_erase: "Eraser", v3_t_erase_p: "Remove existing points; route stays a single line", v3_active: "(Active)", v3_points: "Points", v3_vias: "Vias", v3_pois: "POIs", v3_redo: "Redo", v3_save_edit: "Save edited route", v3_opts: "Route options", v3_draw: "Draw", v3_erase: "Erase", v3_draw_hint: "Draw adds to the end of the route · Erase removes points while keeping a single line",
+      v3_adv_sub: "Switch to Advanced Edit to tap and drag route points, move milestones & POIs, draw from existing points, or import/export .gpx packages.", v3_adv_p: "Tap and drag any point, start/end, via milestone, or POI.", v3_t_pan: "Pan", v3_t_pan_p: "Move & zoom map without shifting route points", v3_t_sel: "Select", v3_t_sel_p: "Tap & drag route points, Start/End, Vias & POIs", v3_t_draw: "Draw route", v3_t_draw_p: "Draw new segments starting & ending on existing points", v3_t_erase: "Eraser", v3_t_erase_p: "Remove existing points; route stays a single line", v3_active: "(Active)", v3_points: "Points", v3_vias: "Vias", v3_pois: "POIs", v3_redo: "Redo", v3_save_edit: "Save edited route", v3_opts: "Route options", v3_draw: "Draw", v3_erase: "Erase", v3_draw_hint: "Draw tool starts & ends on existing points · Erase removes points while keeping a single line",
       v3_feature: "Latest Feature", v3_official_tag: "Official", v3_use_loc: "Use my location", v3_loc_cur: "Current location", v3_loc_fail: "Location is not available. Type the place instead.", v3_max1: "Max 1 photo per comment", v3_add_photo: "Add photo", v3_replace_photo: "Replace photo (1/1)", v3_remove_photo: "Remove photo", v3_report: "Report", v3_rep_all: "See all incident reports", v3_nobody: "No hikers have confirmed this yet.", v3_confirmed: "Confirmed by {n} hiker(s)", v3_photos_n: "{n} photo(s)", v3_start_dot: "Start · ", v3_end_dot: "End · ", v3_gps_track: "Recorded GPS track", v3_gps_rec: "GPS recorded", v3_max: "Max", v3_export_gpx: "Export GPX", v3_when: "When", v3_meeting: "Meeting point", v3_spots: "Joined", v3_overview: "Overview", v3_people: "People", v3_discussion: "Discussion", v3_invite: "Invite friends", v3_dup: "Duplicate", v3_storage_full: "Browser storage is full. Try a smaller photo.",
       v3_reg_sub: "Save routes, votes, and plans on the web.", v3_name: "Name", v3_password: "Password", v3_pw_short: "Use at least 8 characters.", v3_create: "Create account", v3_new_tw: "New to TrailWatch?", v3_vlead: "Trail clean-ups, outreach, and citizen science with Parks and Trails.", v3_v1p: "Trail clean-up — weekend waste audits on coastal and backyard trails.", v3_v2p: "Outreach — nature education at events and school walks.", v3_v3p: "Citizen science — tree and wildlife records that feed TrailWatch maps.", v3_avail_ph: "Availability, e.g. weekend mornings", v3_v_sub2: "Join a countryside programme with Parks and Trails.", v3_g1q: "Send a Premium year by email. They redeem it with the code we send.", v3_g2q: "Pay now. We email the recipient a redemption code after checkout.", v3_gnote2: "A short note (optional)", v3_more_about: "More about TrailWatch", v3_up_cta: "Upgrade to Premium", v3_try_demo: "Try the app in your browser", v3_amt_ph: "Other amount (HKD)",
       v3_change_cover: "Change cover", v3_change_photo: "Change photo", v3_profile_photo: "Profile photo", v3_disp_name: "Display name", v3_disp_badge: "Displayed badge", v3_badge_note: "Shown beside your name on profile & community posts", v3_change: "Change", v3_save_changes: "Save changes", v3_photo_bad: "That photo could not be read. Try a JPG or PNG.", v3_all_time: "All time", v3_this_year: "This year", v3_this_month: "This month", v3_elev_gain: "Elevation gain", v3_pace_perf: "Pace performance", v3_fastest: "Fastest", v3_act_trend: "Activity trend", v3_dist_trend: "Distance trend", v3_elev_trend: "Elevation trend", v3_region_h: "Region distribution", v3_gh_new: "New group hike", v3_gh_newp: "Set a time, a meeting point, and how many people can join.", v3_cover: "Cover", v3_longest: "Longest hike", v3_upcoming: "Upcoming", v3_past: "Past", v3_no_posts: "You have not posted yet.",
@@ -59,6 +59,21 @@
       v3_inc_verify: "Hiker verification", v3_still: "Still there", v3_notthere: "Not there", v3_verify_p: "Passed by recently? Tell other hikers what you saw.", v3_comments: "Comments", v3_comments_p: "Add trail condition updates", v3_comment_ph: "What did you see on the trail?", v3_post_comment: "Post comment", v3_report_post: "Report post", v3_reported: "Thanks — our team will review this post.", v3_by: "Reported by", v3_no_comments: "No comments yet.", v3_thanks_vote: "Thanks for confirming.",
       v3_rep_h: "Report", v3_rep_sub: "Tell other hikers what you found on the trail.", v3_rep_form: "Incident report", v3_rep_type: "Incident type", v3_rep_photo: "Add a photo", v3_rep_loc: "Location", v3_rep_title: "Title", v3_rep_desc: "Description", v3_rep_submit: "Submit report", v3_rep_ok: "Report submitted. We will review it before it is published.", v3_rep_need: "Check the highlighted fields.", v3_required: "This field is required.", v3_bad_email: "Enter a valid email address.", v3_loc_ph: "Nearest trail, marker, or place", v3_photo_added: "Photo added", v3_photo_big: "That photo is too large. Choose one under 2 MB.",
       v3_share: "Share", v3_total_time: "Total time", v3_elev_pace: "Elevation & pace profile", v3_hike_photos: "Hike photos", v3_recorded_by: "Recorded by", v3_track_rec: "Track record", v3_notes_tags: "Hike notes & tags", v3_copied: "Link copied.", v3_menu_close: "Close menu", v3_banner: "Banner",
+      v3_poi_h: "Add point of interest", v3_poi_edit: "Edit point of interest", v3_poi_on: "Dropped on {r}", v3_poi_onroute: "On route", v3_poi_offroute: "Off route", v3_poi_name: "Name", v3_poi_ph: "Viewpoint, water stop, junction…", v3_poi_clear: "Clear name",
+      v3_photo: "Photo", v3_optional: "Optional", v3_upload_photo: "Upload photo", v3_upload_hint: "JPG or PNG, max 10 MB", v3_photo_10: "Choose a JPG or PNG photo under 10 MB.", v3_poi_remove: "Remove POI", v3_poi_save: "Save POI", v3_poi_removed: "{n} removed",
+      v3_gpx_h: "Import & Export GPX Package", v3_gpx_p: "Transfer routes as standard .gpx files including editable track points, milestones, and POIs.", v3_gpx_meta: "GPX 1.1 package · {kb} KB · Single continuous track", v3_gpx_dl: "Download .gpx",
+      v3_gpx_c1: "Single route track (<trk> · {n} pts)", v3_gpx_c2: "Start, End & Via milestones ({n} <wpt>)", v3_gpx_c3: "Custom POIs & labels ({n} <wpt>)", v3_gpx_c4: "Elevation gain & metadata ({n} m)", v3_gpx_empty: "No route to export yet", v3_gpx_empty_p: "Add a start and an end point on the map first.",
+      v3_gpx_drop: "Drop a .gpx file here to import", v3_gpx_drop_p: "Track points convert automatically into an editable single-route series, preserving Start/End, Via milestones, and POIs.", v3_gpx_browse: "Browse .gpx file",
+      v3_d_first: "Click the map to place the start point", v3_d_idle: "Click an existing point to start drawing", v3_d_end: "Add points outward, then click Done or double-click the last point", v3_d_mid: "Trace the detour, then click another route point to replace the old section", v3_d_need: "Start on an existing point", v3_d_need_p: "Click a route point or pin first, so the route stays one line.", v3_d_close: "Finish on an existing point", v3_d_close_p: "Click another route point to close the detour.",
+      v3_done: "Done", v3_cancel: "Cancel", v3_route_updated: "Route updated", v3_d_replaced: "Old section replaced", v3_d_extended: "Route extended",
+      v3_n_saved: "Saved", v3_n_submitted: "Submitted", v3_n_offline: "Saved offline", v3_n_offline_p: "Will sync automatically when back online", v3_n_fail: "Couldn't submit", v3_n_fail_p: "Fix {n} highlighted field(s) and retry", v3_n_review: "Review", v3_plan_saved: "Plan saved to your drafts", v3_profile_saved: "Your profile is up to date",
+      v3_bar_bad: "Please fix {n} highlighted field(s) below.", v3_bar_ok: "All required fields look good.",
+      v3_rp_h: "Report this post?", v3_rp_p: "This incident report will be flagged for our moderation team to review. No additional details are required.", v3_rp_c: "This comment will be flagged for our moderation team to review. No additional details are required.", v3_rp_short: "Report", v3_comment: "Comment",
+      v3_inv_h: "Invite friends to hike", v3_spots_left: "{n} spots left", v3_inv_copy: "Copy link", v3_inv_search: "Search friends by name, email, or @handle…", v3_inv_sel: "Selected ({n}):", v3_inv_btn: "Invite", v3_inv_invited: "Invited", v3_inv_joined: "Joined", v3_inv_already: "Already joined this hike", v3_inv_sent: "Invite sent {t}", v3_inv_together: "{n} hikes together", v3_inv_note: "Optional note", v3_inv_send: "Send invites ({n})", v3_inv_ok: "{n} friend(s) invited", v3_inv_none: "No friends match that search.",
+      v3_ago_now: "just now", v3_ago_m: "{n}m ago", v3_ago_h: "{n}h ago", v3_ago_d: "{n}d ago",
+      v3_hr_tab: "Hike records", v3_hr_h: "Participants' hike records ({n} completed)", v3_hr_done: "Completed {t}", v3_hr_photos: "{n} hike photo(s) attached · Click to view full track record", v3_hr_none: "No photos uploaded · Showing recorded trail route · Click to view details", v3_hr_only: "Route only", v3_hr_route: "Trail route", v3_hr_empty: "No hike records yet", v3_hr_empty_p: "Records appear here once participants finish the hike and save their track.", v3_hr_gain: "gain",
+      v3_gpx_h_s: "GPX Route Package", v3_gpx_p_s: "Export or import .gpx track, milestones & POIs", v3_gpx_dl_s: "Download .gpx file", v3_gpx_drop_s: "Import .gpx route package", v3_gpx_drop_ps: "Imports track as editable points & restores Start/End, Via milestones, and custom POIs.", v3_gpx_browse_s: "Choose .gpx file", v3_inv_copy_s: "Copy", v3_hr_h_s: "Participants' hike records ({n})",
+      v3_sub_h: "Subscribe to Premium", v3_sub_p: "Upgrade to unlock distance, elevation, your monthly stats, and the trail map.", v3_upgrade: "Upgrade",
     },
     zh: {
       view_all: "查看全部",
@@ -78,7 +93,7 @@
       v3_news_h: "訂閱電子通訊", v3_news_p: "不定期分享香港山徑的文化、歷史與生態。", v3_email_ph: "電郵地址", v3_subscribe: "訂閱",
       v3_upvotes: "個讚好", v3_search: "搜尋", v3_advanced: "進階搜尋", v3_close: "關閉", v3_clear: "清除篩選", v3_show_trails: "顯示路線", v3_show_results: "顯示結果",
       v3_u15: "15 公里以下", v3_u4: "4 小時以下", v3_reg_hk: "香港島", v3_reg_kln: "九龍", v3_reg_nt: "新界", v3_reg_isl: "離島", filter_region: "區域",
-      v3_adv_sub: "切換至進階編輯，可點按及拖曳路線點、移動里程碑及景點、由現有點延伸，或匯入／匯出 .gpx 檔案。", v3_adv_p: "點按並拖曳任何點、起點／終點、途經點或景點。", v3_t_pan: "平移", v3_t_pan_p: "移動及縮放地圖，不影響路線點", v3_t_sel: "選取", v3_t_sel_p: "點按及拖曳路線點、起終點、途經點及景點", v3_t_draw: "繪畫路線", v3_t_draw_p: "由最後一點延伸新路段", v3_t_erase: "橡皮擦", v3_t_erase_p: "移除現有點，路線保持單一線條", v3_active: "（使用中）", v3_points: "點", v3_vias: "途經點", v3_pois: "景點", v3_redo: "重做", v3_save_edit: "儲存已編輯路線", v3_opts: "路線選項", v3_draw: "繪畫", v3_erase: "擦除", v3_draw_hint: "繪畫會由終點延伸路線 · 擦除會移除點並保持單一線條",
+      v3_adv_sub: "切換至進階編輯，可點按及拖曳路線點、移動里程碑及景點、由現有點延伸，或匯入／匯出 .gpx 檔案。", v3_adv_p: "點按並拖曳任何點、起點／終點、途經點或景點。", v3_t_pan: "平移", v3_t_pan_p: "移動及縮放地圖，不影響路線點", v3_t_sel: "選取", v3_t_sel_p: "點按及拖曳路線點、起終點、途經點及景點", v3_t_draw: "繪畫路線", v3_t_draw_p: "由現有的點開始及結束，繪畫新路段", v3_t_erase: "橡皮擦", v3_t_erase_p: "移除現有點，路線保持單一線條", v3_active: "（使用中）", v3_points: "點", v3_vias: "途經點", v3_pois: "景點", v3_redo: "重做", v3_save_edit: "儲存已編輯路線", v3_opts: "路線選項", v3_draw: "繪畫", v3_erase: "擦除", v3_draw_hint: "繪畫由現有的點開始及結束 · 擦除會移除點並保持單一線條",
       v3_feature: "最新專題", v3_official_tag: "官方", v3_use_loc: "使用我的位置", v3_loc_cur: "目前位置", v3_loc_fail: "未能取得位置，請輸入地點。", v3_max1: "每則留言最多 1 張相片", v3_add_photo: "加入相片", v3_replace_photo: "更換相片 (1/1)", v3_remove_photo: "移除相片", v3_report: "舉報", v3_rep_all: "查看所有事故報告", v3_nobody: "暫未有行山人士確認。", v3_confirmed: "{n} 位行山人士已確認", v3_photos_n: "{n} 張相片", v3_start_dot: "起點 · ", v3_end_dot: "終點 · ", v3_gps_track: "GPS 行程記錄", v3_gps_rec: "GPS 記錄", v3_max: "最高", v3_export_gpx: "匯出 GPX", v3_when: "日期時間", v3_meeting: "集合地點", v3_spots: "已參加", v3_overview: "概覽", v3_people: "參加者", v3_discussion: "討論", v3_invite: "邀請朋友", v3_dup: "複製路線", v3_storage_full: "瀏覽器儲存空間已滿，請選用較小的相片。",
       v3_reg_sub: "在網上儲存路線、投票及行程。", v3_name: "姓名", v3_password: "密碼", v3_pw_short: "請輸入至少 8 個字元。", v3_create: "建立帳戶", v3_new_tw: "未有 TrailWatch 帳戶？", v3_vlead: "與 Parks and Trails 一起參與山徑清潔、外展及公民科學。", v3_v1p: "山徑清潔 — 週末於海岸及後花園山徑進行垃圾調查。", v3_v2p: "外展 — 於活動及學校導賞推廣自然教育。", v3_v3p: "公民科學 — 記錄樹木及野生動物，豐富 TrailWatch 地圖。", v3_avail_ph: "可參與時間，例如週末早上", v3_v_sub2: "參與 Parks and Trails 的郊野計劃。", v3_g1q: "以電郵送出一年 Premium，對方以我們發出的代碼兌換。", v3_g2q: "立即付款。付款後，我們會把兌換碼電郵給收禮人。", v3_gnote2: "短訊（選填）", v3_more_about: "更多關於 TrailWatch", v3_up_cta: "升級至 Premium", v3_try_demo: "在瀏覽器試用 App", v3_amt_ph: "其他金額（港幣）",
       v3_change_cover: "更換封面", v3_change_photo: "更換相片", v3_profile_photo: "個人相片", v3_disp_name: "顯示名稱", v3_disp_badge: "展示徽章", v3_badge_note: "顯示於個人檔案及社群帖文的名稱旁", v3_change: "更換", v3_save_changes: "儲存變更", v3_photo_bad: "未能讀取相片，請嘗試 JPG 或 PNG。", v3_all_time: "全部時間", v3_this_year: "今年", v3_this_month: "本月", v3_elev_gain: "累積爬升", v3_pace_perf: "步速表現", v3_fastest: "最快", v3_act_trend: "活動趨勢", v3_dist_trend: "距離趨勢", v3_elev_trend: "爬升趨勢", v3_region_h: "地區分佈", v3_gh_new: "新增聯誼行山", v3_gh_newp: "設定時間、集合地點及人數上限。", v3_cover: "封面", v3_longest: "最長行程", v3_upcoming: "即將舉行", v3_past: "已結束", v3_no_posts: "你尚未發佈帖文。",
@@ -115,6 +130,21 @@
       v3_inc_verify: "行山人士確認", v3_still: "仍然存在", v3_notthere: "已不存在", v3_verify_p: "最近路過？告訴其他行山人士你所見。", v3_comments: "留言", v3_comments_p: "更新山徑狀況", v3_comment_ph: "你在山徑上看到甚麼？", v3_post_comment: "發表留言", v3_report_post: "檢舉帖文", v3_reported: "多謝，團隊會審閱此帖文。", v3_by: "舉報人", v3_no_comments: "暫未有留言。", v3_thanks_vote: "多謝確認。",
       v3_rep_h: "舉報", v3_rep_sub: "告訴其他行山人士你在山徑上的發現。", v3_rep_form: "事故報告", v3_rep_type: "事故類別", v3_rep_photo: "加入相片", v3_rep_loc: "位置", v3_rep_title: "標題", v3_rep_desc: "描述", v3_rep_submit: "提交報告", v3_rep_ok: "已提交報告，審閱後才會發佈。", v3_rep_need: "請檢查標示的欄位。", v3_required: "此欄必須填寫。", v3_bad_email: "請輸入有效的電郵地址。", v3_loc_ph: "最近的山徑、標距柱或地點", v3_photo_added: "已加入相片", v3_photo_big: "相片太大，請選擇 2 MB 以下的相片。",
       v3_share: "分享", v3_total_time: "總時間", v3_elev_pace: "海拔及步速圖", v3_hike_photos: "行程相片", v3_recorded_by: "記錄者：", v3_track_rec: "行程記錄", v3_notes_tags: "行程備註及標籤", v3_copied: "已複製連結。", v3_menu_close: "關閉選單", v3_banner: "橫幅",
+      v3_poi_h: "加入興趣點", v3_poi_edit: "編輯興趣點", v3_poi_on: "位於{r}", v3_poi_onroute: "在路線上", v3_poi_offroute: "不在路線上", v3_poi_name: "名稱", v3_poi_ph: "觀景點、補水站、分岔路…", v3_poi_clear: "清除名稱",
+      v3_photo: "相片", v3_optional: "選填", v3_upload_photo: "上載相片", v3_upload_hint: "JPG 或 PNG，最大 10 MB", v3_photo_10: "請選擇 10 MB 以下的 JPG 或 PNG 相片。", v3_poi_remove: "移除興趣點", v3_poi_save: "儲存興趣點", v3_poi_removed: "已移除{n}",
+      v3_gpx_h: "匯入及匯出 GPX 檔案", v3_gpx_p: "以標準 .gpx 檔案轉移路線，包括可編輯的路線點、里程碑及興趣點。", v3_gpx_meta: "GPX 1.1 檔案 · {kb} KB · 單一連續路線", v3_gpx_dl: "下載 .gpx",
+      v3_gpx_c1: "單一路線（<trk> · {n} 點）", v3_gpx_c2: "起點、終點及途經點（{n} 個 <wpt>）", v3_gpx_c3: "自訂興趣點及名稱（{n} 個 <wpt>）", v3_gpx_c4: "累積上升及資料（{n} 米）", v3_gpx_empty: "未有可匯出的路線", v3_gpx_empty_p: "請先在地圖上加入起點及終點。",
+      v3_gpx_drop: "將 .gpx 檔案拖放到此處匯入", v3_gpx_drop_p: "路線點會自動轉換為可編輯的單一路線，並保留起點、終點、途經點及興趣點。", v3_gpx_browse: "選擇 .gpx 檔案",
+      v3_d_first: "點擊地圖放置起點", v3_d_idle: "點擊現有的點開始繪畫", v3_d_end: "向外加入新點，然後按「完成」或雙擊最後一點", v3_d_mid: "畫出繞道路段，再點擊另一個路線點以取代舊路段", v3_d_need: "請由現有的點開始", v3_d_need_p: "先點擊路線點或標記，路線便會保持單一線條。", v3_d_close: "請在現有的點結束", v3_d_close_p: "點擊另一個路線點以完成繞道。",
+      v3_done: "完成", v3_cancel: "取消", v3_route_updated: "路線已更新", v3_d_replaced: "已取代舊路段", v3_d_extended: "已延伸路線",
+      v3_n_saved: "已儲存", v3_n_submitted: "已提交", v3_n_offline: "已離線儲存", v3_n_offline_p: "恢復連線後會自動同步", v3_n_fail: "未能提交", v3_n_fail_p: "請修正 {n} 個標示欄位後再試", v3_n_review: "檢視", v3_plan_saved: "計劃已儲存至草稿", v3_profile_saved: "你的檔案已更新",
+      v3_bar_bad: "請修正以下 {n} 個標示欄位。", v3_bar_ok: "所有必填欄位均已填妥。",
+      v3_rp_h: "舉報此帖文？", v3_rp_p: "此事故報告會交由審核團隊檢視，無需提供其他資料。", v3_rp_c: "此留言會交由審核團隊檢視，無需提供其他資料。", v3_rp_short: "舉報", v3_comment: "留言",
+      v3_inv_h: "邀請朋友行山", v3_spots_left: "尚餘 {n} 個名額", v3_inv_copy: "複製連結", v3_inv_search: "以姓名、電郵或 @帳號搜尋朋友…", v3_inv_sel: "已選（{n}）：", v3_inv_btn: "邀請", v3_inv_invited: "已邀請", v3_inv_joined: "已參加", v3_inv_already: "已參加此行程", v3_inv_sent: "{t}已發出邀請", v3_inv_together: "一同行山 {n} 次", v3_inv_note: "附加訊息（選填）", v3_inv_send: "發出邀請（{n}）", v3_inv_ok: "已邀請 {n} 位朋友", v3_inv_none: "找不到相符的朋友。",
+      v3_ago_now: "剛剛", v3_ago_m: "{n} 分鐘前", v3_ago_h: "{n} 小時前", v3_ago_d: "{n} 天前",
+      v3_hr_tab: "行程記錄", v3_hr_h: "參加者行程記錄（{n} 人已完成）", v3_hr_done: "完成於 {t}", v3_hr_photos: "附有 {n} 張行程相片 · 點擊查看完整記錄", v3_hr_none: "未有上載相片 · 顯示已記錄路線 · 點擊查看詳情", v3_hr_only: "只有路線", v3_hr_route: "行山路線", v3_hr_empty: "未有行程記錄", v3_hr_empty_p: "參加者完成行程並儲存記錄後，會在此顯示。", v3_hr_gain: "上升",
+      v3_gpx_h_s: "GPX 路線檔案", v3_gpx_p_s: "匯出或匯入 .gpx 路線、里程碑及興趣點", v3_gpx_dl_s: "下載 .gpx 檔案", v3_gpx_drop_s: "匯入 .gpx 路線檔案", v3_gpx_drop_ps: "路線會轉為可編輯的點，並還原起點、終點、途經點及自訂興趣點。", v3_gpx_browse_s: "選擇 .gpx 檔案", v3_inv_copy_s: "複製", v3_hr_h_s: "參加者行程記錄（{n}）",
+      v3_sub_h: "訂閱 Premium", v3_sub_p: "升級以解鎖距離、海拔、每月統計及路線地圖。", v3_upgrade: "升級",
     },
   };
   Object.assign(TW.i18n.en, copy.en);
@@ -140,6 +170,12 @@
       flag: svg('<path d="M5 21V4h13l-3 4.5 3 4.5H5"/>', 16),
       up: svg('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v5h16v-5"/>', 16),
       down: svg('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 15v5h16v-5"/>', 16),
+      link: svg('<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>', 18),
+      search: svg('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/>', 17),
+      check: svg('<path d="m6 12.500 4 4 8-9"/>', 14),
+      trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', 17),
+      file: svg('<path d="M7 3h7l4 4v14H7zM14 3v4h4"/>', 20),
+      invite: svg('<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-3.600 2.900-6 6.500-6 1.300 0 2.500.3 3.500.9M18 13v6M15 16h6"/>', 17),
       signpost: svg('<path d="M12 3v18M8.5 21h7M5 6h11l2.5 2.5L16 11H5zM19 13.5H9L6.5 16 9 18.5h10z"/>', 44),
       photo: svg('<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>', 22),
     },
@@ -284,26 +320,114 @@
     return d;
   };
 
-  /** Inline validation used by the v3 forms. Returns true when every required field is valid. */
-  V3.validate = function (form) {
-    let first = null;
-    form.querySelectorAll("[data-req]").forEach((f) => {
-      const v = (f.value || "").trim();
-      const bad = !v ? "v3_required" : f.type === "email" && !/^\S+@\S+\.\S+$/.test(v) ? "v3_bad_email" : "";
-      f.classList.toggle("is-bad", !!bad);
-      f.setAttribute("aria-invalid", bad ? "true" : "false");
-      let m = f.nextElementSibling;
-      if (!m || !m.classList.contains("v3-err")) { m = document.createElement("p"); m.className = "v3-err"; f.after(m); }
-      m.textContent = bad ? t(bad) : "";
-      if (bad && !first) first = f;
-    });
-    if (first) { V3.toast(t("v3_rep_need"), true); first.focus(); }
-    return !first;
+  const plural = (key, n) => t(key).replace("{n}", n).replace("(s)", n === 1 ? "" : "s");
+  V3.plural = plural;
+  /** Text with a shorter version for phones. */
+  V3.both = (key, short) => `<span class="full">${t(key)}</span><span class="short">${t(short || key + "_s")}</span>`;
+
+  /** Pop-up window: centred on desktop, bottom sheet on phones. `html` is trusted markup; escape user text first. */
+  V3.modal = function (cls, html, onClose) {
+    const d = document.createElement("dialog");
+    d.className = "v3-mod " + cls;
+    d.innerHTML = `<span class="grab" aria-hidden="true"></span><button type="button" class="x" data-x aria-label="${t("v3_close")}">${V3.icon.close}</button>${html}`;
+    const h = d.querySelector("h2");
+    if (h) { h.id = "v3ModH"; d.setAttribute("aria-labelledby", h.id); }
+    let down = null;
+    d.addEventListener("pointerdown", (e) => (down = e.target));
+    d.addEventListener("click", (e) => { if ((e.target === d && down === d) || e.target.closest("[data-x]")) d.close(); });
+    d.addEventListener("close", () => { d.remove(); if (onClose) onClose(); });
+    document.body.appendChild(d);
+    d.showModal();
+    return d;
   };
-  V3.toast = function (msg, bad) {
-    showToast(msg);
-    const el = document.getElementById("toast");
-    if (el) el.classList.toggle("is-bad", !!bad);
+
+  /** Messages. kind: saved (dark), done (green), info (white), bad (red). */
+  V3.notify = function (o) {
+    let box = document.getElementById("v3Toasts");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "v3Toasts";
+      box.className = "v3-toasts";
+      if (box.showPopover) box.popover = "manual";
+      document.body.appendChild(box);
+    }
+    /* Re-opening puts the messages above any pop-up window that is open. */
+    if (box.showPopover) { if (box.matches(":popover-open")) box.hidePopover(); box.showPopover(); }
+    /* A new result replaces an earlier error. */
+    if (o.kind !== "info") box.querySelectorAll(".bad").forEach((x) => x.remove());
+    const el = document.createElement("div");
+    el.className = "v3-note " + (o.kind || "saved");
+    el.setAttribute("role", o.kind === "bad" ? "alert" : "status");
+    el.innerHTML = `<i>${o.kind === "bad" ? "!" : o.kind === "info" ? "i" : V3.icon.check}</i><p><b>${esc(o.title)}</b>${o.text ? `<span>${esc(o.text)}</span>` : ""}</p>${o.action ? `<button type="button" class="act">${esc(o.action)}</button>` : ""}<button type="button" class="nx" aria-label="${t("v3_close")}">${V3.icon.close}</button>`;
+    let timer = 0;
+    const gone = () => { clearTimeout(timer); el.remove(); if (!box.children.length && box.showPopover && box.matches(":popover-open")) box.hidePopover(); };
+    const wait = () => { clearTimeout(timer); timer = setTimeout(gone, o.action || o.kind === "bad" ? 7000 : 4200); };
+    el.addEventListener("mouseenter", () => clearTimeout(timer));
+    el.addEventListener("mouseleave", wait);
+    el.querySelector(".nx").addEventListener("click", gone);
+    if (o.action) el.querySelector(".act").addEventListener("click", () => { gone(); o.onAction(); });
+    box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    wait();
+  };
+  const offline = () => navigator.onLine === false && (V3.notify({ kind: "info", title: t("v3_n_offline"), text: t("v3_n_offline_p") }), true);
+  V3.saved = (text, more) => offline() || V3.notify(Object.assign({ kind: "saved", title: t("v3_n_saved"), text }, more));
+  V3.submitted = (text, more) => offline() || V3.notify(Object.assign({ kind: "done", title: t("v3_n_submitted"), text }, more));
+  V3.toast = (msg, bad) => V3.notify({ kind: bad ? "bad" : "done", title: msg });
+  /* Older pages call showToast(message): reminders use the white style, confirmations the dark one. */
+  const REMIND = ["login_required", "plan_ctx_hint", "coupon_need_code", "groups_name", "groups_premium_required", "groups_premium_expired", "groups_public_locked", "groups_route_need_ab", "premium_already_family", "premium_need_login", "route_dup_missing", "family_accept_mismatch", "family_no_plan", "family_seat_limit", "family_not_owner", "family_invite_cta"];
+  showToast = (msg) => V3.notify({ kind: REMIND.some((k) => t(k) === msg) ? "info" : "saved", title: msg });
+
+  /* Inline validation used by the v3 forms. */
+  const problem = (f) => { const v = (f.value || "").trim(); return !v ? "v3_required" : f.type === "email" && !/^\S+@\S+\.\S+$/.test(v) ? "v3_bad_email" : ""; };
+  const paintField = (f) => {
+    const bad = problem(f);
+    f.classList.toggle("is-bad", !!bad);
+    f.setAttribute("aria-invalid", bad ? "true" : "false");
+    let m = f.nextElementSibling;
+    if (!m || !m.classList.contains("v3-err")) { m = document.createElement("p"); m.className = "v3-err"; f.after(m); }
+    m.textContent = bad ? t(bad) : "";
+    return bad;
+  };
+  const needed = (form) => [...form.querySelectorAll("[data-req]")];
+  const formBar = (form, bad) => {
+    let b = form.querySelector(":scope > .v3-formbar");
+    if (bad == null) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("p"); b.className = "v3-formbar"; form.prepend(b); }
+    b.classList.toggle("bad", bad > 0);
+    b.innerHTML = `<i>${bad ? "!" : V3.icon.check}</i><span>${bad ? plural("v3_bar_bad", bad) : t("v3_bar_ok")}</span>`;
+  };
+  const watchForm = (e) => {
+    const form = e.target.closest && e.target.closest("form");
+    const all = form ? needed(form) : [];
+    if (all.length < 2) return;
+    if (form.dataset.tried && e.target.matches("[data-req]")) paintField(e.target);
+    const bad = all.filter(problem).length;
+    formBar(form, !bad ? 0 : form.dataset.tried ? bad : null);
+  };
+  document.addEventListener("input", watchForm);
+  document.addEventListener("change", watchForm);
+  document.addEventListener("reset", (e) => { delete e.target.dataset.tried; formBar(e.target, null); });
+
+  /** Returns true when every required field is valid. */
+  V3.validate = function (form) {
+    const all = needed(form), bad = all.filter(paintField);
+    form.dataset.tried = "1";
+    if (all.length > 1) formBar(form, bad.length);
+    if (bad.length) {
+      V3.notify({ kind: "bad", title: t("v3_n_fail"), text: plural("v3_n_fail_p", bad.length), action: t("v3_n_review"), onAction: () => bad[0].focus() });
+      bad[0].focus();
+    }
+    return !bad.length;
+  };
+
+  /** "Report this post?" confirmation. */
+  V3.confirmReport = function (o, onYes) {
+    const d = V3.modal("rep", `<header><i>${V3.icon.flag}</i><h2>${t("v3_rp_h")}</h2></header><p class="lead">${t(o.comment ? "v3_rp_c" : "v3_rp_p")}</p>
+      <div class="sum"><p><span class="v3-pill">${esc(o.pill)}</span><span>${esc(o.meta)}</span></p><b>${esc(o.title)}</b></div>
+      <footer><button type="button" class="no" data-x>${t("v3_cancel")}</button><button type="button" class="yes">${V3.icon.flag}<span class="full">${t("v3_report_post")}</span><span class="short">${t("v3_rp_short")}</span></button></footer>`);
+    d.querySelector(".yes").addEventListener("click", () => { d.close(); onYes(); });
+    d.querySelector(".no").focus();
   };
 
   document.addEventListener("click", (e) => {
@@ -566,12 +690,27 @@
     img.src = URL.createObjectURL(file);
   };
 
-  V3.downloadGpx = function (name, path, pois) {
-    const at = (p) => `lat="${Number(p[0]).toFixed(6)}" lon="${Number(p[1]).toFixed(6)}"`;
-    const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="TrailWatch" xmlns="http://www.topografix.com/GPX/1/1">\n${(pois || []).map((p) => `<wpt ${at([p.lat, p.lng])}><name>${esc(p.label)}</name></wpt>`).join("\n")}\n<trk><name>${esc(name)}</name><trkseg>\n${path.map((p) => `<trkpt ${at(p)}/>`).join("\n")}\n</trkseg></trk>\n</gpx>`;
+  const fileName = (name) => name.trim().replace(/['’]/g, "").replace(/[^\w\u4e00-\u9fff-]+/g, "-").replace(/^-+|-+$/g, "") + ".gpx";
+  /** GPX 1.1 text. `more`: { marks: [{ type, lat, lng, name }], gain, loss } */
+  V3.gpx = function (name, path, pois, more) {
+    more = more || {};
+    const at = (a, b) => `lat="${Number(a).toFixed(6)}" lon="${Number(b).toFixed(6)}"`;
+    const wpt = (p, nm, type) => `<wpt ${at(p.lat, p.lng)}><name>${esc(nm)}</name><type>${type}</type></wpt>`;
+    const text = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="TrailWatch" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>${esc(name)}</name>${more.gain != null ? `<desc>Elevation gain ${more.gain} m, loss ${more.loss || 0} m</desc>` : ""}</metadata>
+${(more.marks || []).map((p) => wpt(p, p.name, p.type)).concat((pois || []).map((p) => wpt(p, p.label, "poi"))).join("\n")}
+<trk><name>${esc(name)}</name><trkseg>
+${path.map((p) => `<trkpt ${at(p[0], p[1])}></trkpt>`).join("\n")}
+</trkseg></trk>
+</gpx>`;
+    return { text, file: fileName(name), kb: Math.max(0.1, new Blob([text]).size / 1024) };
+  };
+  V3.downloadGpx = function (name, path, pois, more) {
+    const g = V3.gpx(name, path, pois, more);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([gpx], { type: "application/gpx+xml" }));
-    a.download = name.replace(/[^\w\u4e00-\u9fff-]+/g, "-") + ".gpx";
+    a.href = URL.createObjectURL(new Blob([g.text], { type: "application/gpx+xml" }));
+    a.download = g.file;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };

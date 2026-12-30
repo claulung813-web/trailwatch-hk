@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/v3.css?v=3" />
+  <link rel="stylesheet" href="css/v3.css?v=4" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -25,7 +25,7 @@
           <div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_act_trend"></h3><div class="toggle-pills" id="activityToggle"><button type="button" class="active" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="activityBars"></div></div><div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_dist_trend"></h3><div class="toggle-pills" id="distToggle"><button type="button" class="active" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="distBars"></div></div><div class="chart-card amber"><div class="v3-headrow"><h3 data-i18n="v3_elev_trend"></h3><div class="toggle-pills" id="elevToggle"><button type="button" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" class="active" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="elevBars"></div></div>
           <div class="chart-card wide"><h3 data-i18n="v3_region_h"></h3><div id="regionPie"></div></div>
         </div></section>
-      <div class="insights-upgrade card" id="insightsUpgrade" hidden><a class="btn btn-amber" href="premium.html" data-premium-link data-i18n="dash_unlock_insights"></a></div>
+      <aside class="v3-lock" id="insightsUpgrade" hidden><h2 data-i18n="v3_sub_h"></h2><p data-i18n="v3_sub_p"></p><a class="btn btn-primary" href="premium.html" data-premium-link data-i18n="v3_upgrade"></a></aside>
     </div></main>
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -37,11 +37,13 @@
   <script src="js/hikes.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=3"></script>
+  <script src="js/v3.js?v=4"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("profile");
     TW.initInsightsPage();
+    /* Without Premium the figures are blurred, and kept away from the keyboard and screen readers too. */
+    if (!TW.isMemberPremium()) document.querySelectorAll(".v3-stat6, .v3-st > :not(h2)").forEach((el) => (el.inert = true));
 
     TW.ensureDemoHike();
     const mine = (TW.getHikes() || []).map((h) => Object.assign({ _hike: true, km: +h.distanceKm || 0, hrs: (h.seconds || 0) / 3600, up: +h.elevGain || 0, when: h.isoDate || h.dateISO || h.finishedAt || h.createdAt || h.date }, h))

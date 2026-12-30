@@ -1292,7 +1292,7 @@ TW.canViewGroupHike = function (hike, token) {
   if (hike.organizerEmail && email && hike.organizerEmail === email) return true;
   if (email && (hike.invitedEmails || []).indexOf(email) >= 0) return true;
   const invites = hike.invited || [];
-  const friends = TW.demoFriends || [];
+  const friends = TW.inviteFriends || TW.demoFriends || [];
   return invites.some((fid) => {
     const f = friends.find((x) => x.id === fid);
     if (!f) return false;

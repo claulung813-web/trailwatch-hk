@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/v3.css?v=3" />
+  <link rel="stylesheet" href="css/v3.css?v=4" />
   <style>
     .page-plan .container.plan-page {
       max-width: 1280px;
@@ -386,7 +386,7 @@
           <div id="planMap"></div>
           <div class="v3-toolbar" data-mode="adv" role="toolbar" hidden><button type="button" data-tool="pan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.500a1.5 1.5 0 0 1 3 0V11m0-6.500a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.200L4 14.500a1.5 1.5 0 0 1 2.3-1.900L8 14"/></svg><span data-i18n="v3_t_pan"></span></button><button type="button" data-tool="select"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 14 6-6 2.500L10.5 19z"/></svg><span data-i18n="v3_t_sel"></span></button><button type="button" data-tool="draw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 3.5-8L17 4l3 3-8 9.500zM4 20l6-6"/></svg><span data-i18n="v3_draw"></span></button><button type="button" data-tool="erase"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 14 9-9 7 7-8 8H8zM9 9l7 7M7 20h13"/></svg><span data-i18n="v3_erase"></span></button><hr /><button type="button" data-hist="-1" data-i18n-aria="v3_undo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" data-hist="1" data-i18n-aria="v3_redo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button></div>
           <button type="button" class="v3-reverse" id="btnReverse"><i style="background:#0f806e"></i>⇆<i style="background:#c0392b"></i><span data-i18n="v3_reverse"></span></button>
-          <p class="v3-maphint" data-mode="adv" hidden data-i18n="v3_draw_hint"></p>
+          <div class="v3-maphint" id="drawBar" data-mode="adv" hidden><i></i><span id="drawText" role="status"></span><button type="button" id="drawCancel" hidden data-i18n="v3_cancel"></button><button type="button" id="drawDone" hidden data-i18n="v3_done"></button></div>
           <div class="plan-ctx" id="planCtx" role="menu">
               <button type="button" data-type="start"><span class="plan-dot start">A</span><span data-i18n="plan_ctx_start"></span></button>
               <button type="button" data-type="end"><span class="plan-dot end">B</span><span data-i18n="plan_ctx_end"></span></button>
@@ -415,7 +415,6 @@
           <div class="v3-est" id="planStats"><div><span data-i18n="v3_e_dist"></span><strong id="statDist">—</strong></div><div><span data-i18n="v3_e_dur"></span><strong id="statDur">—</strong></div><div><span data-i18n="v3_e_asc"></span><strong id="statGain">—</strong></div><div><span data-i18n="v3_e_desc"></span><strong id="statLoss">—</strong></div></div>
           <button type="button" class="btn btn-primary v3-wide" id="btnSaveDraft"><span data-mode="basic" data-i18n="v3_save_plan"></span><span data-mode="adv" hidden data-i18n="v3_save_edit"></span></button>
           <div class="v3-gpx"><button type="button" id="btnImport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.500M4 15v5h16v-5"/></svg><span data-i18n="v3_import"></span></button><button type="button" id="btnExport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.500M4 15v5h16v-5"/></svg><span data-i18n="v3_export"></span></button></div>
-          <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,text/xml" hidden />
           <details class="v3-more"><summary data-i18n="v3_opts"></summary>
             <label class="v3-check"><input type="checkbox" id="followTrails" checked /> <span data-i18n="plan_follow_trails"></span></label>
             <label class="v3-small" for="routeProfile" data-i18n="plan_gps_profile"></label>
@@ -449,7 +448,7 @@
   <script src="js/plan-route.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/v3.js?v=3"></script>
+  <script src="js/v3.js?v=4"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("plan");
@@ -499,7 +498,7 @@
 
     function bindLineHandles(path) {
       clearLineHandles();
-      if (!path || path.length < 2) return;
+      if (!path || path.length < 2 || !canDrag()) return;
       const spine = spinePoints();
       if (spine.length < 2) return;
       for (let i = 0; i < spine.length - 1; i++) {
@@ -518,8 +517,8 @@
         m.on("dragstart", () => {
           followTrails = false;
           document.getElementById("followTrails").checked = false;
-          insertVia(mid.slice(), i + 1);
-          m._twViaIndex = i + 1;
+          insertVia(mid.slice(), i);
+          m._twViaIndex = i;
         });
         m.on("drag", () => {
           const ll = m.getLatLng();
@@ -616,9 +615,9 @@
       }
       return L.divIcon({
         className: "marker-label",
-        html: '<div class="mk mk-poi"><span>★</span></div>',
-        iconSize: [22, 22],
-        iconAnchor: [11, 20],
+        html: '<div class="v3-poi">' + TW.v3.icon.pin + "</div>",
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
       });
     }
 
@@ -884,7 +883,9 @@
       m.on("click", (e) => {
         L.DomEvent.stop(e);
         if (mode === "adv" && tool === "erase") return erase(type, index);
+        if (mode === "adv" && tool === "draw") return type === "poi" ? drawAt(e.latlng) : drawPoint(spineIndex(type, index));
         if (mode === "adv" && tool !== "select") return;
+        if (type === "poi") return openPoi(index);
         showCtx(e.latlng, map.latLngToContainerPoint(e.latlng));
       });
       m.on("contextmenu", (e) => {
@@ -895,39 +896,47 @@
         const tip = type === "via" ? TW.t("plan_via_n").replace("{n}", String(index + 1)) : TW.t(type === "start" ? "v3_stop_start" : "v3_stop_end");
         m.bindTooltip(tip, { permanent: type !== "via", direction: "right", offset: [12, 0], className: "v3-tip" });
       }
-      if (type === "via" || type === "poi") {
+      if (type === "via") {
         m.on("dblclick", (e) => {
           L.DomEvent.stop(e);
-          if (type === "via") vias.splice(index, 1);
-          else pois.splice(index, 1);
+          if (!canDrag()) return;
+          vias.splice(index, 1);
           redraw();
         });
-        if (type === "poi") m.bindTooltip(TW.t("plan_ctx_remove"), { direction: "top" });
+      }
+      if (type !== "poi") {
+        const at = spineIndex(type, index);
+        m.on("mouseover", () => { if (drawing && drawing.pts.length && at !== drawing.at) { drawing.over = at; paintDraw(); } });
+        m.on("mouseout", () => { if (drawing && drawing.over != null) { drawing.over = null; paintDraw(); } });
       }
       if (type === "poi") {
         const label = (pois[index] && pois[index].label) || TW.t("plan_legend_poi") + " " + (index + 1);
-        m.bindTooltip(label, {
+        m.bindTooltip("<i></i>" + twEsc(label), {
           permanent: true,
-          direction: "top",
-          offset: [0, -14],
-          className: "mk-poi-tip",
+          direction: "left",
+          offset: [-17, 0],
+          className: "v3-tip poi",
         });
       }
+      if (!canDrag()) m.dragging.disable();
       markers.push(m);
     }
 
     /* Undo / redo: one snapshot per change to the points. */
     let hist = [], histAt = -1;
+    let newPoi = false;
     function remember() {
+      if (newPoi) return;
       const snap = JSON.stringify([start, end, vias, pois]);
       if (hist[histAt] !== snap) {
         hist = hist.slice(0, histAt + 1).concat(snap);
         histAt = hist.length - 1;
       }
-      document.querySelector('[data-hist="-1"]').disabled = histAt < 1;
+      document.querySelector('[data-hist="-1"]').disabled = !drawing && histAt < 1;
       document.querySelector('[data-hist="1"]').disabled = histAt >= hist.length - 1;
     }
     function travel(step) {
+      if (drawing) return cancelDraw();
       if (!hist[histAt + step]) return;
       histAt += step;
       [start, end, vias, pois] = JSON.parse(hist[histAt]);
@@ -942,8 +951,11 @@
       pin = p;
       document.querySelectorAll("[data-pin]").forEach((b) => b.classList.toggle("active", b.dataset.pin === p));
     }
+    const canDrag = () => mode !== "adv" || tool === "select";
     function setTool(x) {
       tool = x;
+      cancelDraw();
+      syncDrag();
       document.querySelectorAll("[data-tool]").forEach((b) => {
         b.classList.toggle("active", b.dataset.tool === x);
         b.setAttribute("aria-pressed", b.dataset.tool === x);
@@ -959,25 +971,166 @@
       });
       document.getElementById("planSub").textContent = TW.t(m === "adv" ? "v3_adv_sub" : "v3_plan_sub");
       hideCtx();
+      cancelDraw();
+      syncDrag();
       setTimeout(() => map.invalidateSize(), 60);
+    }
+    /* Points only move with Select, so Pan, Draw and Erase never shift the route. */
+    function syncDrag() {
+      markers.forEach((m) => m.dragging[canDrag() ? "enable" : "disable"]());
+      clearLineHandles();
+      if (line && !followTrails) bindLineHandles(displayPath());
+      studio.classList.toggle("is-drawing", mode === "adv" && tool === "draw");
+    }
+
+    /* ---------- Draw tool: every new section starts and ends on an existing point, so the route stays one line. ---------- */
+    let drawing = null; // { at: index in spinePoints(), pts: new points, over: point under the cursor, last: last click }
+    const drawLayer = L.layerGroup().addTo(map);
+    const spineIndex = (type, i) => (type === "start" ? 0 : type === "via" ? i + (start ? 1 : 0) : spinePoints().length - 1);
+    const atTip = () => drawing && (drawing.at === 0 || drawing.at === spinePoints().length - 1);
+    const near = (a, b) => map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(b)) < 12;
+    function paintDraw(cursor) {
+      const on = mode === "adv" && tool === "draw";
+      drawLayer.clearLayers();
+      document.getElementById("drawText").textContent = TW.t(!on ? "v3_draw_hint" : !spinePoints().length ? "v3_d_first" : !drawing ? "v3_d_idle" : atTip() ? "v3_d_end" : "v3_d_mid");
+      document.getElementById("drawCancel").hidden = !drawing;
+      document.getElementById("drawDone").hidden = !(atTip() && drawing.pts.length);
+      document.querySelector('[data-hist="-1"]').disabled = !drawing && histAt < 1;
+      if (!drawing) return;
+      const sp = spinePoints(), a = sp[drawing.at], amber = "#e5a33a", still = { interactive: false };
+      if (drawing.over != null) {
+        const path = displayPath();
+        const nearest = (p) => path.reduce((b, q, i) => { const d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; return d < b[1] ? [i, d] : b; }, [0, Infinity])[0];
+        const [i, j] = [nearest(a), nearest(sp[drawing.over])].sort((x, y) => x - y);
+        const old = path.slice(i, j + 1);
+        L.polyline(old, Object.assign({ color: "#fff", weight: 8, opacity: 0.85 }, still)).addTo(drawLayer);
+        L.polyline(old, Object.assign({ color: "#8d8b84", weight: 3, dashArray: "7 7" }, still)).addTo(drawLayer);
+      }
+      const tail = drawing.over != null ? [sp[drawing.over]] : cursor ? [[cursor.lat, cursor.lng]] : [];
+      L.polyline([a].concat(drawing.pts, tail), Object.assign({ color: amber, weight: 5, dashArray: "11 8" }, still)).addTo(drawLayer);
+      [a].concat(drawing.over != null ? [sp[drawing.over]] : []).forEach((p) => L.circleMarker(p, Object.assign({ radius: 18, color: amber, weight: 2, fillColor: amber, fillOpacity: 0.3 }, still)).addTo(drawLayer));
+      drawing.pts.forEach((p) => L.circleMarker(p, Object.assign({ radius: 6, color: amber, weight: 3, fillColor: "#fff", fillOpacity: 1 }, still)).addTo(drawLayer));
+    }
+    function cancelDraw() {
+      drawing = null;
+      paintDraw();
+    }
+    function commitDraw(points, word) {
+      drawing = null;
+      syncFromPath(points);
+      lastElev = { gain: 0, loss: 0 };
+      routedPath = null;
+      redraw();
+      TW.v3.notify({ title: TW.t("v3_route_updated"), text: TW.t(word), action: TW.t("v3_undo"), onAction: () => travel(-1) });
+    }
+    /** Click on a route point: anchor there, or close the section being drawn. */
+    function drawPoint(i) {
+      const sp = spinePoints();
+      if (!drawing || (!drawing.pts.length && i !== drawing.at)) drawing = { at: i, pts: [], over: null };
+      else if (i === drawing.at) {
+        if (!drawing.pts.length) drawing = null;
+      } else {
+        const fwd = i > drawing.at, lo = Math.min(i, drawing.at), hi = Math.max(i, drawing.at);
+        return commitDraw(sp.slice(0, lo + 1).concat(fwd ? drawing.pts : drawing.pts.slice().reverse(), sp.slice(hi)), "v3_d_replaced");
+      }
+      paintDraw();
+    }
+    /** Click on empty map: add a point to the section, or explain that it needs an anchor. */
+    function drawAt(latlng) {
+      if (!spinePoints().length) {
+        start = snapIfFollowing([latlng.lat, latlng.lng]);
+        redraw();
+        drawing = { at: 0, pts: [], over: null, last: latlng };
+        return paintDraw();
+      }
+      if (!drawing) return TW.v3.notify({ kind: "info", title: TW.t("v3_d_need"), text: TW.t("v3_d_need_p") });
+      if (drawing.last && near(drawing.last, latlng)) return drawing.pts.length ? finishDraw() : undefined;
+      drawing.last = latlng;
+      drawing.pts.push(snapIfFollowing([latlng.lat, latlng.lng]));
+      paintDraw();
+    }
+    /** Done / double-click: extends the route from its start or end. */
+    function finishDraw() {
+      if (!drawing || !drawing.pts.length) return;
+      const sp = spinePoints();
+      if (!atTip()) return TW.v3.notify({ kind: "info", title: TW.t("v3_d_close"), text: TW.t("v3_d_close_p") });
+      commitDraw(drawing.at === sp.length - 1 ? sp.concat(drawing.pts) : drawing.pts.slice().reverse().concat(sp), "v3_d_extended");
+    }
+    map.on("mousemove", (e) => { if (drawing && drawing.over == null) paintDraw(e.latlng); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawing && !document.querySelector("dialog[open]")) cancelDraw(); });
+    document.getElementById("drawCancel").addEventListener("click", cancelDraw);
+    document.getElementById("drawDone").addEventListener("click", finishDraw);
+    L.DomEvent.disableClickPropagation(document.getElementById("drawBar"));
+
+    /* ---------- Point of interest pop-up ---------- */
+    function addPoi(pt) {
+      newPoi = true;
+      pois.push({ lat: pt[0], lng: pt[1], label: TW.t("plan_legend_poi") + " " + (pois.length + 1) });
+      redraw();
+      openPoi(pois.length - 1);
+    }
+    function openPoi(i) {
+      const p = pois[i], t = TW.t, ic = TW.v3.icon, fresh = newPoi;
+      if (!p) return;
+      const path = displayPath(), here = [p.lat, p.lng];
+      const on = path.some((q, k) => k && Math.sqrt(distPointToSeg(here, path[k - 1], q)) * 111000 < 80);
+      const trail = document.getElementById("routeName").value.trim();
+      const where = !path.length ? "" : " · " + (!on ? t("v3_poi_offroute") : trail ? t("v3_poi_on").replace("{r}", trail) : t("v3_poi_onroute"));
+      const ns = (v, a, b) => Math.abs(v).toFixed(4) + "° " + (v < 0 ? b : a);
+      let photo = p.photo || "", kept = false;
+      const d = TW.v3.modal("poi", `<header><h2>${t(fresh ? "v3_poi_h" : "v3_poi_edit")}</h2><p>${ic.pin}<span>${ns(p.lat, "N", "S")}, ${ns(p.lng, "E", "W")}${twEsc(where)}</span></p></header>
+        <form><label class="l" for="poiName">${t("v3_poi_name")}</label><div class="field"><input id="poiName" type="text" maxlength="60" autocomplete="off" placeholder="${t("v3_poi_ph")}" /><button type="button" class="clr" aria-label="${t("v3_poi_clear")}">${ic.close}</button></div>
+        <p class="l">${t("v3_photo")}<span>${t("v3_optional")}</span></p><div class="ph"><span class="shot" hidden><img alt="" /><button type="button" aria-label="${t("v3_remove_photo")}">${ic.close}</button></span><label class="up" tabindex="0">${ic.photo}<b>${t("v3_upload_photo")}</b><small>${t("v3_upload_hint")}</small><input type="file" accept="image/jpeg,image/png" hidden /></label></div>
+        <footer><button type="button" class="rm">${ic.trash}${t("v3_poi_remove")}</button><button type="submit" class="ok">${t("v3_poi_save")}</button></footer></form>`, () => {
+        /* Closing without saving discards a pin that was only just dropped. */
+        if (!fresh || kept) return;
+        newPoi = false;
+        if (pois.indexOf(p) >= 0) { pois.splice(pois.indexOf(p), 1); redraw(); }
+      });
+      const $ = (q) => d.querySelector(q), name = $("#poiName"), file = $("input[type=file]");
+      const show = () => { $(".clr").hidden = !name.value; $(".shot").hidden = !photo; if (photo) $(".shot img").src = photo; };
+      name.value = fresh ? "" : p.label;
+      name.addEventListener("input", show);
+      $(".clr").addEventListener("click", () => { name.value = ""; show(); name.focus(); });
+      $(".shot button").addEventListener("click", () => { photo = ""; show(); });
+      $(".up").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+      file.addEventListener("change", () => {
+        const f = file.files[0];
+        file.value = "";
+        if (!f) return;
+        if (!/^image\/(jpeg|png)$/.test(f.type) || f.size > 10485760) return TW.v3.toast(t("v3_photo_10"), true);
+        TW.v3.readPhoto(f, (src) => { if (!src) return TW.v3.toast(t("v3_photo_bad"), true); photo = src; show(); });
+      });
+      $(".rm").addEventListener("click", () => {
+        d.close();
+        if (fresh) return;
+        pois.splice(i, 1);
+        redraw();
+        TW.v3.notify({ title: t("v3_poi_removed").replace("{n}", p.label), action: t("v3_undo"), onAction: () => travel(-1) });
+      });
+      $("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        kept = true;
+        newPoi = false;
+        pois[i] = Object.assign({}, p, { label: name.value.trim() || p.label, photo });
+        d.close();
+        redraw();
+        TW.v3.saved(pois[i].label, { action: t("v3_undo"), onAction: () => travel(-1) });
+      });
+      show();
+      name.focus();
     }
     function place(latlng) {
       const pt = snapIfFollowing([latlng.lat, latlng.lng]);
+      if (pin === "poi") return addPoi(pt);
       lastElev = { gain: 0, loss: 0 };
-      if (mode === "adv") {
-        if (!start) start = pt;
-        else {
-          if (end) vias.push(end);
-          end = pt;
-        }
-      } else if (pin === "start") {
+      if (pin === "start") {
         start = pt;
         if (!end) setPin("end");
       } else if (pin === "end") {
         end = pt;
         setPin("via");
-      } else if (pin === "via") insertVia(pt);
-      else pois.push({ lat: pt[0], lng: pt[1], label: TW.t("plan_legend_poi") + " " + (pois.length + 1) });
+      } else insertVia(pt);
       redraw();
     }
     function erase(type, index) {
@@ -990,6 +1143,7 @@
     }
 
     function redraw() {
+      cancelDraw();
       remember();
       clearLayers();
       if (start) addDraggable(start, "start");
@@ -1007,7 +1161,7 @@
       const spine = spinePoints();
       const path = displayPath();
       const km = lastRouteKm || TW.pathDistanceKm(path);
-      TW.saveRouteDraft({
+      const draft = {
         id: draftId,
         name: nameEl.value.trim() || (TW.getLang() === "zh" ? "未命名路線" : "Untitled route"),
         nameZh: nameEl.value.trim() || "未命名路線",
@@ -1026,8 +1180,10 @@
         elevLoss: lastElev.loss || 0,
         durationHours: TW.estimateDurationHours(km, lastElev.gain || 0),
         privacy: "private",
-      });
+      };
+      try { TW.saveRouteDraft(draft); } catch (e) { TW.v3.toast(TW.t("v3_storage_full"), true); return false; }
       TW.setActiveDraftId(draftId);
+      return true;
     }
 
     function normalizePois(list) {
@@ -1041,6 +1197,7 @@
             lat: Number(p.lat != null ? p.lat : p[0]),
             lng: Number(p.lng != null ? p.lng : p[1]),
             label: p.label || TW.t("plan_legend_poi") + " " + (i + 1),
+            photo: p.photo || "",
           };
         })
         .filter((p) => !isNaN(p.lat) && !isNaN(p.lng));
@@ -1098,14 +1255,8 @@
       if (type === "start") start = pt;
       else if (type === "end") end = pt;
       else if (type === "via") insertVia(pt);
-      else if (type === "poi") {
-        pois.push({
-          lat: pt[0],
-          lng: pt[1],
-          label: TW.t("plan_legend_poi") + " " + (pois.length + 1),
-        });
-      }
       hideCtx();
+      if (type === "poi") return addPoi(pt);
       redraw();
     }
 
@@ -1115,7 +1266,8 @@
         return;
       }
       if (ctx.style.display === "block") return hideCtx();
-      if (mode === "basic" || tool === "draw") return place(e.latlng);
+      if (mode === "basic") return place(e.latlng);
+      if (tool === "draw") return drawAt(e.latlng);
       if (tool === "select") showCtx(e.latlng, e.containerPoint);
     });
 
@@ -1269,9 +1421,9 @@
         showToast(TW.t("plan_ctx_hint"));
         return;
       }
-      persistSoft();
+      if (!persistSoft()) return;
       renderDrafts();
-      showToast(TW.t("toast_draft_saved"));
+      TW.v3.saved(TW.t("v3_plan_saved"));
       history.replaceState(null, "", "plan.html?edit=" + encodeURIComponent(draftId));
     });
 
@@ -1460,8 +1612,9 @@
     });
     L.DomEvent.disableClickPropagation(document.querySelector(".v3-toolbar"));
 
-    /* GPX: read track / route points in, write the current line out. */
-    function thin(path, max) {
+    /* ---------- GPX pop-up: a summary of the current route to download, and a drop area to import. ---------- */
+    /** Reduces a track to at most `max` points, always keeping the indexes in `must`. */
+    function thin(path, max, must) {
       const seg = (a, b) => {
         let far = -1, at = 0;
         for (let i = a + 1; i < b; i++) {
@@ -1470,7 +1623,8 @@
         }
         return { a, b, at, far };
       };
-      const keep = [0, path.length - 1], parts = [seg(0, path.length - 1)];
+      const keep = [...new Set([0, path.length - 1].concat(must || []))].sort((x, y) => x - y);
+      const parts = keep.slice(1).map((b, i) => seg(keep[i], b));
       while (keep.length < max) {
         parts.sort((x, y) => y.far - x.far);
         const p = parts[0];
@@ -1480,38 +1634,57 @@
       }
       return keep.sort((x, y) => x - y).map((i) => path[i]);
     }
-    document.getElementById("btnImport").addEventListener("click", () => document.getElementById("gpxFile").click());
-    document.getElementById("gpxFile").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      e.target.value = "";
-      if (!file) return;
-      file.text().then((txt) => {
-        const xml = new DOMParser().parseFromString(txt, "application/xml");
-        const read = (tag) => [...xml.getElementsByTagNameNS("*", tag)].map((n) => [Number(n.getAttribute("lat")), Number(n.getAttribute("lon"))]).filter((p) => isFinite(p[0]) && isFinite(p[1]) && (p[0] || p[1]));
-        let pts = read("trkpt");
-        if (pts.length < 2) pts = read("rtept");
-        if (pts.length < 2) return TW.v3.toast(TW.t("v3_gpx_bad"), true);
-        followTrails = false;
-        document.getElementById("followTrails").checked = false;
-        syncFromPath(thin(pts, 40));
-        pois = [...xml.getElementsByTagNameNS("*", "wpt")].slice(0, 30).map((n, i) => {
-          const nm = n.getElementsByTagNameNS("*", "name")[0];
-          return { lat: Number(n.getAttribute("lat")), lng: Number(n.getAttribute("lon")), label: (nm && nm.textContent.trim()) || TW.t("plan_legend_poi") + " " + (i + 1) };
-        }).filter((p) => isFinite(p.lat) && isFinite(p.lng));
-        const nm = xml.querySelector("trk > name, rte > name, metadata > name");
-        if (nm) document.getElementById("routeName").value = nm.textContent.trim();
-        lastElev = { gain: 0, loss: 0 };
-        redraw();
-        map.fitBounds(L.latLngBounds(pts).pad(0.2));
-        TW.v3.toast(TW.t("v3_gpx_ok"));
+    function importGpx(txt) {
+      const xml = new DOMParser().parseFromString(txt, "application/xml");
+      const tags = (el, tag) => [...el.getElementsByTagNameNS("*", tag)];
+      const read = (tag) => tags(xml, tag).map((n) => [Number(n.getAttribute("lat")), Number(n.getAttribute("lon"))]).filter((p) => isFinite(p[0]) && isFinite(p[1]) && (p[0] || p[1]));
+      let pts = read("trkpt");
+      if (pts.length < 2) pts = read("rtept");
+      if (pts.length < 2) return false;
+      const word = (n, tag) => { const x = tags(n, tag)[0]; return x ? x.textContent.trim() : ""; };
+      const marks = tags(xml, "wpt").map((n) => ({ lat: Number(n.getAttribute("lat")), lng: Number(n.getAttribute("lon")), label: word(n, "name"), type: word(n, "type").toLowerCase() })).filter((p) => isFinite(p.lat) && isFinite(p.lng));
+      const closest = (m) => pts.reduce((b, q, i) => { const d = (q[0] - m.lat) ** 2 + (q[1] - m.lng) ** 2; return d < b[1] ? [i, d] : b; }, [0, Infinity])[0];
+      followTrails = false;
+      document.getElementById("followTrails").checked = false;
+      syncFromPath(thin(pts, 40, marks.filter((m) => m.type === "via").slice(0, 38).map(closest)));
+      pois = marks.filter((m) => ["start", "end", "via"].indexOf(m.type) < 0).slice(0, 30).map((m, i) => ({ lat: m.lat, lng: m.lng, label: m.label || TW.t("plan_legend_poi") + " " + (i + 1) }));
+      const nm = xml.querySelector("trk > name, rte > name, metadata > name");
+      if (nm) document.getElementById("routeName").value = nm.textContent.trim();
+      lastElev = { gain: 0, loss: 0 };
+      routedPath = null;
+      redraw();
+      map.fitBounds(L.latLngBounds(pts).pad(0.2));
+      return true;
+    }
+    function openGpx() {
+      const t = TW.t, ic = TW.v3.icon, path = displayPath(), ready = path.length > 1;
+      const name = document.getElementById("routeName").value.trim() || "TrailWatch route";
+      const marks = !ready ? [] : [{ type: "start", name: t("v3_stop_start"), lat: path[0][0], lng: path[0][1] }]
+        .concat(vias.map((v, i) => ({ type: "via", name: t("plan_via_n").replace("{n}", i + 1), lat: v[0], lng: v[1] })))
+        .concat({ type: "end", name: t("v3_stop_end"), lat: path[path.length - 1][0], lng: path[path.length - 1][1] });
+      const climb = lastElev.gain || lastElev.loss ? lastElev : TW.estimateElevFallback(TW.pathDistanceKm(path));
+      const more = { marks, gain: Math.round(climb.gain || 0), loss: Math.round(climb.loss || 0) };
+      const g = ready ? TW.v3.gpx(name, path, pois, more) : null;
+      const row = (k, n) => `<li>${ic.check}<span>${twEsc(t(k).replace("{n}", n))}</span></li>`;
+      const d = TW.v3.modal("gpx", `<header><h2>${TW.v3.both("v3_gpx_h")}</h2><p>${TW.v3.both("v3_gpx_p")}</p></header>
+        <section class="pack${ready ? "" : " off"}"><i>${ic.file}</i><div><b>${twEsc(ready ? g.file : t("v3_gpx_empty"))}</b><small>${ready ? t("v3_gpx_meta").replace("{kb}", g.kb < 10 ? g.kb.toFixed(1) : Math.round(g.kb)) : t("v3_gpx_empty_p")}</small></div>
+          <button type="button" class="dl"${ready ? "" : " disabled"}>${ic.down}${TW.v3.both("v3_gpx_dl")}</button>${ready ? `<ul>${row("v3_gpx_c1", path.length)}${row("v3_gpx_c2", marks.length)}${row("v3_gpx_c3", pois.length)}${row("v3_gpx_c4", more.gain)}</ul>` : ""}</section>
+        <section class="drop"><i>${ic.up}</i><b>${TW.v3.both("v3_gpx_drop")}</b><p>${TW.v3.both("v3_gpx_drop_p", "v3_gpx_drop_ps")}</p><button type="button" class="pick">${ic.up}${TW.v3.both("v3_gpx_browse")}</button><input type="file" accept=".gpx,application/gpx+xml,text/xml" hidden /></section>`);
+      const zone = d.querySelector(".drop"), file = d.querySelector("input");
+      const take = (f) => f && f.text().then((txt) => {
+        if (!importGpx(txt)) return TW.v3.toast(t("v3_gpx_bad"), true);
+        d.close();
+        TW.v3.notify({ title: t("v3_gpx_ok"), text: document.getElementById("routeName").value, action: t("v3_undo"), onAction: () => travel(-1) });
       });
-    });
-    document.getElementById("btnExport").addEventListener("click", () => {
-      const path = displayPath();
-      if (path.length < 2) return TW.v3.toast(TW.t("v3_gpx_none"), true);
-      const nm = document.getElementById("routeName").value.trim() || "TrailWatch route";
-      TW.v3.downloadGpx(nm, path, pois);
-    });
+      d.querySelector(".dl").addEventListener("click", () => TW.v3.downloadGpx(name, path, pois, more));
+      d.querySelector(".pick").addEventListener("click", () => file.click());
+      file.addEventListener("change", () => { take(file.files[0]); file.value = ""; });
+      d.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.toggle("over", zone.contains(e.target)); });
+      d.addEventListener("dragleave", (e) => { if (!zone.contains(e.relatedTarget)) zone.classList.remove("over"); });
+      d.addEventListener("drop", (e) => { e.preventDefault(); zone.classList.remove("over"); if (zone.contains(e.target)) take(e.dataTransfer.files[0]); });
+    }
+    document.getElementById("btnImport").addEventListener("click", openGpx);
+    document.getElementById("btnExport").addEventListener("click", openGpx);
 
     setTool("select");
     renderTags();

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/v3.css?v=3" />
+  <link rel="stylesheet" href="css/v3.css?v=4" />
   <style>
     #ghMap { height: 380px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1.25rem; }
     .gh-badge {
@@ -104,7 +104,7 @@
     <div class="container">
       <article class="v3-panel v3-ghcard"><img id="ghCover" alt="" />
       <h1 class="page-title" id="ghTitle"></h1>
-      <div class="v3-chips" id="ghTabs"><button type="button" class="chip active" data-g="info" data-i18n="v3_overview"></button><button type="button" class="chip" data-g="people" data-i18n="v3_people"></button><button type="button" class="chip" data-g="talk" data-i18n="v3_discussion"></button></div>
+      <div class="v3-chips" id="ghTabs"><button type="button" class="chip active" data-g="info" data-i18n="v3_overview"></button><button type="button" class="chip" data-g="records" id="recTab" hidden></button><button type="button" class="chip" data-g="people" data-i18n="v3_people"></button><button type="button" class="chip" data-g="talk" data-i18n="v3_discussion"></button></div>
       <div id="badges"></div>
 
       <div id="lockedBox" class="card" style="padding:1.5rem;display:none;margin-bottom:1.25rem">
@@ -124,18 +124,7 @@
       <div id="joinActions" class="v3-chips" data-gp="info"></div>
       <div id="routeBox" data-gp="info" style="display:none"><div class="v3-mapbox" style="margin-top:20px"><div id="ghMap"></div></div></div>
 
-      <div id="inviteBox" data-gp="people" class="card" style="padding:1.1rem 1.15rem;display:none;margin-bottom:1.25rem">
-        <div class="section-head" style="margin-bottom:0.35rem">
-          <h2 data-i18n="groups_invite_friends"></h2>
-        </div>
-        <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 0.35rem" data-i18n="groups_invite_hint"></p>
-        <label class="gh-invite-all">
-          <input type="checkbox" id="ghInviteAll" />
-          <span data-i18n="groups_invite_all"></span>
-        </label>
-        <div class="friend-invite-list" id="friendInviteList"></div>
-        <button type="button" class="btn btn-primary" id="btnSaveInvites" data-i18n="groups_save_invites"></button>
-      </div>
+      <div id="recordsBox" data-gp="records" hidden></div>
 
       <div id="shareBox" data-gp="people" class="card" style="padding:1rem;display:none;margin-bottom:1.25rem">
         <p style="margin:0 0 0.65rem;font-size:0.85rem;color:var(--text-muted)" data-i18n="groups_invite_hint"></p>
@@ -166,11 +155,11 @@
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/i18n.js?v=20260829c"></script>
-  <script src="js/data.js?v=20260829b"></script>
+  <script src="js/data.js?v=20261230a"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/plan-route.js"></script>
-  <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=3"></script>
+  <script src="js/app.js?v=20261230a"></script>
+  <script src="js/v3.js?v=4"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("join");
@@ -214,46 +203,103 @@
       }
     }
 
-    function renderInviteFriends() {
-      const list = TW.demoFriends || [];
-      const invited = hike.invited || [];
-      document.getElementById("friendInviteList").innerHTML = list
-        .map(
-          (f) => `<label>
-            <input type="checkbox" name="ghInvite" value="${f.id}" ${invited.indexOf(f.id) >= 0 ? "checked" : ""} />
-            ${TW.avatarHtml(f.avatar, "avatar-sm")}
-            <span><strong>${twEsc(f.name)}</strong><br/><span style="font-size:0.75rem;color:var(--text-muted)">${twEsc(f.email)}</span></span>
-          </label>`
-        )
-        .join("");
-      const all = document.getElementById("ghInviteAll");
-      const boxes = Array.from(document.querySelectorAll('input[name="ghInvite"]'));
-      if (all) all.checked = boxes.length > 0 && boxes.every((c) => c.checked);
+    const TINT = ["#d17a3a", "#7a5ba6", "#0f806e", "#3f63a0", "#6fa545", "#b0503f"];
+    const initial = (name, i) => `<i class="v3-ini" style="background:${TINT[i % TINT.length]}">${twEsc(String(name).charAt(0).toUpperCase())}</i>`;
+
+    /* Invites are kept in this browser, like the rest of the demo data. */
+    const INV = "tw_v3_invites";
+    const allInvites = () => { try { return JSON.parse(localStorage.getItem(INV)) || {}; } catch (e) { return {}; } };
+    function ago(at) {
+      const m = Math.round((Date.now() - at) / 60000);
+      return m < 1 ? TW.t("v3_ago_now") : m < 60 ? TW.t("v3_ago_m").replace("{n}", m) : m < 1440 ? TW.t("v3_ago_h").replace("{n}", Math.round(m / 60)) : TW.t("v3_ago_d").replace("{n}", Math.round(m / 1440));
+    }
+    function openInvite() {
+      const t = TW.t, ic = TW.v3.icon, picked = [];
+      const sent = Object.assign({}, allInvites()[hike.id]);
+      (hike.invited || []).forEach((fid) => { if (!sent[fid]) sent[fid] = { at: 0 }; });
+      const joined = (hike.members || []).map((m) => String(m.email || "").toLowerCase());
+      const me = (TW.memberEmail() || "").toLowerCase();
+      const people = TW.inviteFriends.filter((f) => f.email !== me).map((f, i) => {
+        const state = joined.indexOf(f.email) >= 0 ? "joined" : sent[f.id] ? "invited" : "";
+        const note = state === "joined" ? t("v3_inv_already") : state ? (sent[f.id].at ? t("v3_inv_sent").replace("{t}", ago(sent[f.id].at)) : t("v3_inv_invited")) : f.hikes ? t("v3_inv_together").replace("{n}", f.hikes) : f.rank || "";
+        return { id: f.id, name: f.name, email: f.email, handle: "@" + f.email.split("@")[0], state, note, i };
+      });
+      const spots = TW.groupHikeSpotsInfo(hike);
+      const link = new URL("group-hike-detail.html?id=" + encodeURIComponent(hike.id) + (hike.visibility === "private" && hike.inviteToken ? "&token=" + encodeURIComponent(hike.inviteToken) : ""), location.href).href;
+      const facts = [TW.tt(hike, "title") || hike.title, TW.formatGroupHikeDate(hike), document.getElementById("ghGatherPoint").textContent, spots ? t("v3_spots_left").replace("{n}", spots.left) : ""].filter((x) => x && x !== "—");
+      const d = TW.v3.modal("inv", `<header><h2>${TW.v3.both("v3_inv_h", "v3_invite")}</h2><p>${facts.map(twEsc).join(" · ")}</p></header>
+        <div class="lnk">${ic.link}<span>${twEsc(link)}</span><button type="button">${TW.v3.both("v3_inv_copy")}</button></div>
+        <label class="find">${ic.search}<input type="search" autocomplete="off" placeholder="${t("v3_inv_search")}" aria-label="${t("v3_inv_search")}" /></label>
+        <div class="sel" hidden></div><ul></ul>
+        <input class="note" type="text" maxlength="140" placeholder="${t("v3_inv_note")}" aria-label="${t("v3_inv_note")}" />
+        <footer><button type="button" class="no" data-x>${t("v3_cancel")}</button><button type="button" class="yes"></button></footer>`);
+      const $ = (q) => d.querySelector(q);
+      function draw() {
+        const q = $(".find input").value.trim().toLowerCase();
+        const rows = people.filter((f) => !q || [f.name, f.email, f.handle].some((x) => x.toLowerCase().indexOf(q) >= 0));
+        $("ul").innerHTML = rows.map((f) => {
+          const on = picked.indexOf(f.id) >= 0;
+          const end = f.state ? `<span class="tag ${f.state}">${t(f.state === "joined" ? "v3_inv_joined" : "v3_inv_invited")}</span>` : `<button type="button" class="${on ? "tick" : "add"}" data-id="${f.id}" aria-pressed="${on}" aria-label="${twEsc(t("v3_inv_btn") + " " + f.name)}">${on ? ic.check : `<span>${t("v3_inv_btn")}</span>`}</button>`;
+          return `<li class="${on ? "on" : f.state}"${f.state ? "" : ` data-id="${f.id}"`}>${initial(f.name, f.i)}<p><b>${twEsc(f.name)}</b><small>${twEsc(f.handle + (f.note ? " · " + f.note : ""))}</small></p>${end}</li>`;
+        }).join("") || `<li class="none">${t("v3_inv_none")}</li>`;
+        $(".sel").hidden = !picked.length;
+        $(".sel").innerHTML = `<span>${t("v3_inv_sel").replace("{n}", picked.length)}</span>` + picked.map((fid) => `<button type="button" data-id="${fid}">${twEsc(people.find((f) => f.id === fid).name)} ×</button>`).join("");
+        $(".yes").textContent = t("v3_inv_send").replace("{n}", picked.length);
+        $(".yes").disabled = !picked.length;
+      }
+      const flip = (e) => {
+        const b = e.target.closest("[data-id]");
+        if (!b) return;
+        const at = picked.indexOf(b.dataset.id);
+        if (at >= 0) picked.splice(at, 1); else picked.push(b.dataset.id);
+        draw();
+        const again = d.querySelector(`ul button[data-id="${b.dataset.id}"]`);
+        if (again) again.focus({ preventScroll: true });
+      };
+      $("ul").addEventListener("click", flip);
+      $(".sel").addEventListener("click", flip);
+      $(".find input").addEventListener("input", draw);
+      $(".lnk button").addEventListener("click", () => {
+        const ok = () => TW.v3.notify({ title: t("v3_copied") }), no = () => prompt(t("v3_inv_copy"), link);
+        if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, no); else no();
+      });
+      $(".yes").addEventListener("click", () => {
+        const all = allInvites(), note = $(".note").value.trim();
+        all[hike.id] = all[hike.id] || {};
+        picked.forEach((fid) => (all[hike.id][fid] = { at: Date.now(), note }));
+        try { localStorage.setItem(INV, JSON.stringify(all)); } catch (e) { return TW.v3.toast(t("v3_storage_full"), true); }
+        /* The host's list also decides who may open a private hike. */
+        if (TW.isGroupHikeHost(hike)) TW.updateGroupHikeInvites(hike, [...new Set((hike.invited || []).concat(picked))]);
+        d.close();
+        TW.v3.submitted(TW.v3.plural("v3_inv_ok", picked.length));
+      });
+      draw();
     }
 
-    function setupInvitePanel(isHost) {
-      const inviteBox = document.getElementById("inviteBox");
-      const canInvite = isHost && TW.isLoggedIn() && (hike.local || !!TW.getGroupHike(hike.id));
-      inviteBox.style.display = canInvite ? "block" : "none";
-      if (!canInvite) return;
-      renderInviteFriends();
-      document.getElementById("ghInviteAll").onchange = (e) => {
-        document.querySelectorAll('input[name="ghInvite"]').forEach((c) => {
-          c.checked = e.target.checked;
-        });
-      };
-      document.getElementById("friendInviteList").onchange = () => {
-        const boxes = Array.from(document.querySelectorAll('input[name="ghInvite"]'));
-        const all = document.getElementById("ghInviteAll");
-        if (all && boxes.length) all.checked = boxes.every((c) => c.checked);
-      };
-      document.getElementById("btnSaveInvites").onclick = () => {
-        const ids = [];
-        document.querySelectorAll('input[name="ghInvite"]:checked').forEach((c) => ids.push(c.value));
-        if (TW.updateGroupHikeInvites(hike, ids)) {
-          showToast(TW.t("groups_invite_saved"));
-        }
-      };
+    /* ---------- Hike records ---------- */
+    function hikeRecords() {
+      const sample = (TW.previewGroupHikes || []).find((h) => h.id === hike.id);
+      return hike.records || (sample && sample.records) || [];
+    }
+    function renderRecords() {
+      const list = hikeRecords(), t = TW.t, ic = TW.v3.icon, zh = TW.getLang() === "zh";
+      document.getElementById("recTab").textContent = t("v3_hr_tab") + " (" + list.length + ")";
+      const box = document.getElementById("recordsBox");
+      box.hidden = false;
+      if (!list.length) {
+        box.innerHTML = `<div class="v3-norec"><b>${t("v3_hr_empty")}</b><p>${t("v3_hr_empty_p")}</p></div>`;
+        return;
+      }
+      const thumb = `<svg viewBox="0 0 96 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="64" fill="#dcebc9"/><path d="M96 0v64H78c-6-9 6-16 2-27S84 9 80 0z" fill="#b9dfe6"/><path d="M0 40c18-9 27 6 44-3S66 12 82 17M0 18c14 5 22-6 38-4" fill="none" stroke="#c3d8ab" stroke-width="2"/><path d="M14 50c14-3 13-23 29-24s16 7 39-12" fill="none" stroke="#0f806e" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="50" r="4.500" fill="#0f806e" stroke="#fff" stroke-width="2"/><circle cx="82" cy="14" r="4.500" fill="#c0392b" stroke="#fff" stroke-width="2"/></svg>`;
+      box.innerHTML = `<h2>${TW.v3.both("v3_hr_h").replace(/\{n\}/g, list.length)}</h2>` + list.map((r, i) => {
+        const n = (r.photos || []).length, when = zh ? r.doneZh || r.done : r.done;
+        const time = Math.floor(r.min / 60) + "h " + String(r.min % 60).padStart(2, "0") + "m";
+        return `<a class="v3-hrec" href="user-route.html?gh=${encodeURIComponent(hike.id)}&n=${i}${token ? "&token=" + encodeURIComponent(token) : ""}">
+          <span class="pic">${n ? `<img src="${twEsc(r.photos[0])}" alt="" /><em class="cam">${ic.photo}<span class="full">${TW.v3.plural("v3_photos_n", n)}</span><span class="short">${n}</span></em>` : `${thumb}<em class="rt">${t("v3_hr_route")}</em>`}</span>
+          <span class="txt"><span class="who">${initial(r.name, i)}<b>${twEsc(r.name)}</b>${r.host ? `<em>${t("groups_host")}</em>` : ""}<small class="full">· ${twEsc(t("v3_hr_done").replace("{t}", when))}</small></span>
+          <strong>${r.km} km · ${time} · ${r.gain} m<span class="full"> ${t("v3_hr_gain")} · ${TW.v3.pace(r.km / (r.min / 60)).replace(" ", "")}</span></strong>
+          <small class="full">${n ? twEsc(TW.v3.plural("v3_hr_photos", n)) : t("v3_hr_none")}</small><small class="short">${twEsc(when)} · ${n ? TW.v3.plural("v3_photos_n", n) : t("v3_hr_only")}</small></span>${ic.right}</a>`;
+      }).join("");
     }
 
     function initMap() {
@@ -297,8 +343,6 @@
         hike.organizerEmail &&
         hike.organizerEmail === TW.memberEmail();
 
-      setupInvitePanel(TW.isGroupHikeHost(hike));
-
       if (vis === "private" && (isHost || canSee) && hike.inviteToken) {
         shareBox.style.display = "block";
         document.getElementById("btnShare").addEventListener("click", () => {
@@ -341,6 +385,9 @@
         renderSummary(hike);
         initMap();
         renderCommunity();
+        renderRecords();
+        document.getElementById("recTab").hidden = false;
+        if (params.get("tab") === "records") showPart("records");
       }
     }
 
@@ -388,9 +435,12 @@
       } else {
         actions.innerHTML = `<button type="button" class="btn btn-primary" id="btnJoin">${TW.t("groups_join_cta")}</button>`;
       }
-      if (TW.isGroupHikeHost(hike)) {
-        actions.insertAdjacentHTML("beforeend", `<button type="button" class="v3-ghost" id="ghInvite">${TW.t("v3_invite")}</button>`);
-        document.getElementById("ghInvite").addEventListener("click", () => showPart("people"));
+      /* Anyone can invite friends to a public hike; only the host can for a private one. */
+      if (!hike.past && hike.stage !== "completed" && (host || hike.visibility !== "private")) {
+        actions.insertAdjacentHTML("beforeend", `<button type="button" class="v3-ghost v3-invbtn" id="ghInvite">${TW.v3.icon.invite}${TW.t("v3_invite")}</button>`);
+        document.getElementById("ghInvite").addEventListener("click", () => {
+          if (TW.requireLogin()) openInvite();
+        });
       }
       const btnJoin = document.getElementById("btnJoin");
       if (btnJoin) {
