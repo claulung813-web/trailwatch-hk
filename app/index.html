@@ -1322,7 +1322,7 @@
     function planFormSnapshot() {
       return JSON.stringify({
         path: planSpine().map((ll) => [ll.lat, ll.lng]),
-        pois: planPois.map((p) => [p.latlng.lat, p.latlng.lng]),
+        pois: planPois.map((p) => ({ lat: p.latlng.lat, lng: p.latlng.lng, label: p.label || "" })),
         name: document.getElementById("planTitle").value.trim(),
         notes: document.getElementById("planDesc").value.trim(),
         privacy: (document.querySelector('input[name="planPrivacy"]:checked') || {}).value || "private",
@@ -1760,10 +1760,10 @@
       refreshPlanLine();
     }
 
-    function placePoi(ll, fromUndo) {
+    function placePoi(ll, fromUndo, label) {
       const idx = planPois.length;
       const marker = L.marker(ll, { icon: planIcon("poi", "P" + (idx + 1)), draggable: true }).addTo(map);
-      const item = { latlng: ll, marker: marker };
+      const item = { latlng: ll, marker: marker, label: label || "" };
       planPois.push(item);
       bindDrag(marker, (pos) => { item.latlng = pos; });
       if (!fromUndo) planHistory.push({ type: "poi" });
@@ -1827,7 +1827,7 @@
         start: planStart ? [planStart.lat, planStart.lng] : null,
         end: planEnd ? [planEnd.lat, planEnd.lng] : null,
         vias: planVias.map((v) => [v.latlng.lat, v.latlng.lng]),
-        pois: planPois.map((p) => [p.latlng.lat, p.latlng.lng]),
+        pois: planPois.map((p) => ({ lat: p.latlng.lat, lng: p.latlng.lng, label: p.label || "" })),
         privacy: privacy,
       };
     }
@@ -1872,8 +1872,12 @@
       });
       if (d.end) placeEnd(L.latLng(d.end[0], d.end[1]), true);
       else if (path.length > 1) placeEnd(L.latLng(path[path.length - 1][0], path[path.length - 1][1]), true);
-      (d.pois || []).forEach((p) => placePoi(L.latLng(p[0], p[1]), true));
+      /* Plans from the website or a GPX file name their points; older app plans are plain pairs. */
+      (d.pois || []).forEach((p) => placePoi(L.latLng(p.lat != null ? p.lat : p[0], p.lng != null ? p.lng : p[1]), true, p.label));
       planHistory = [];
+      if (path.length > 1) setTimeout(() => { map.invalidateSize(); const box = map.getContainer().getBoundingClientRect(), panel = document.getElementById("planTitle").closest('[id^="state"], [class*="sheet"], [class*="panel"]');
+        const under = panel ? Math.max(0, box.bottom - panel.getBoundingClientRect().top) : 0;
+        map.fitBounds(path, { animate: false, paddingTopLeft: [40, 110], paddingBottomRight: [70, Math.min(under, box.height * 0.6) + 25] }); }, 300);
       setPlanTool("via");
       document.getElementById("planHint").textContent = TW.t("app_plan_edit_hint");
       markPlanSaved();

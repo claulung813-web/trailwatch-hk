@@ -528,7 +528,7 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <script src="../js/i18n.js"></script>
+  <script src="../js/i18n.js?v=20261231b"></script>
   <script src="../js/data.js"></script>
   <script src="../js/live-routes.js"></script>
   <script src="../js/cms-store.js"></script>
@@ -536,6 +536,7 @@
   <script src="../js/hikes.js"></script>
   <script src="../js/dashboard.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/gpx.js?v=1"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     const lang = TW.getLang();
@@ -954,12 +955,20 @@
            <a class="btn btn-primary btn-block" href="explore.html">${t("plan_go_explore")}</a>`;
     }
     document.getElementById("btnImportGpx").addEventListener("click", () => document.getElementById("gpxFile").click());
-    document.getElementById("gpxFile").addEventListener("change", () => {
-      if (TW.newRouteDraft) {
-        const d = TW.newRouteDraft({ name: zh ? "匯入的 GPX" : "Imported GPX" });
-        showToast(t("app_gpx_imported"));
-        setTimeout(() => { location.href = "index.html?mode=plan&draft=" + encodeURIComponent(d.id); }, 600);
-      } else showToast(t("app_gpx_imported"));
+    document.getElementById("gpxFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const txt = await file.text();
+      e.target.value = "";
+      let plan = null;
+      try {
+        plan = TW.gpx.importPlan(txt, file.name.replace(/\.gpx$/i, ""));
+      } catch (err) {
+        return showToast(t("app_gpx_full"));
+      }
+      if (!plan) return showToast(t("app_gpx_bad"));
+      showToast(t("app_gpx_imported"));
+      setTimeout(() => { location.href = "plan-detail.html?id=" + encodeURIComponent(plan.id); }, 600);
     });
     ["planSearch", "planFrom", "planTo"].forEach((id) => {
       document.getElementById(id).addEventListener("input", renderPlans);

@@ -448,6 +448,7 @@
   <script src="js/plan-route.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/gpx.js?v=1"></script>
   <script src="js/v3.js?v=4"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
@@ -1613,47 +1614,18 @@
     L.DomEvent.disableClickPropagation(document.querySelector(".v3-toolbar"));
 
     /* ---------- GPX pop-up: a summary of the current route to download, and a drop area to import. ---------- */
-    /** Reduces a track to at most `max` points, always keeping the indexes in `must`. */
-    function thin(path, max, must) {
-      const seg = (a, b) => {
-        let far = -1, at = 0;
-        for (let i = a + 1; i < b; i++) {
-          const d = distPointToSeg(path[i], path[a], path[b]);
-          if (d > far) { far = d; at = i; }
-        }
-        return { a, b, at, far };
-      };
-      const keep = [...new Set([0, path.length - 1].concat(must || []))].sort((x, y) => x - y);
-      const parts = keep.slice(1).map((b, i) => seg(keep[i], b));
-      while (keep.length < max) {
-        parts.sort((x, y) => y.far - x.far);
-        const p = parts[0];
-        if (!p || p.far <= 0) break;
-        keep.push(p.at);
-        parts.splice(0, 1, seg(p.a, p.at), seg(p.at, p.b));
-      }
-      return keep.sort((x, y) => x - y).map((i) => path[i]);
-    }
     function importGpx(txt) {
-      const xml = new DOMParser().parseFromString(txt, "application/xml");
-      const tags = (el, tag) => [...el.getElementsByTagNameNS("*", tag)];
-      const read = (tag) => tags(xml, tag).map((n) => [Number(n.getAttribute("lat")), Number(n.getAttribute("lon"))]).filter((p) => isFinite(p[0]) && isFinite(p[1]) && (p[0] || p[1]));
-      let pts = read("trkpt");
-      if (pts.length < 2) pts = read("rtept");
-      if (pts.length < 2) return false;
-      const word = (n, tag) => { const x = tags(n, tag)[0]; return x ? x.textContent.trim() : ""; };
-      const marks = tags(xml, "wpt").map((n) => ({ lat: Number(n.getAttribute("lat")), lng: Number(n.getAttribute("lon")), label: word(n, "name"), type: word(n, "type").toLowerCase() })).filter((p) => isFinite(p.lat) && isFinite(p.lng));
-      const closest = (m) => pts.reduce((b, q, i) => { const d = (q[0] - m.lat) ** 2 + (q[1] - m.lng) ** 2; return d < b[1] ? [i, d] : b; }, [0, Infinity])[0];
+      const g = TW.gpx.parse(txt);
+      if (!g) return false;
       followTrails = false;
       document.getElementById("followTrails").checked = false;
-      syncFromPath(thin(pts, 40, marks.filter((m) => m.type === "via").slice(0, 38).map(closest)));
-      pois = marks.filter((m) => ["start", "end", "via"].indexOf(m.type) < 0).slice(0, 30).map((m, i) => ({ lat: m.lat, lng: m.lng, label: m.label || TW.t("plan_legend_poi") + " " + (i + 1) }));
-      const nm = xml.querySelector("trk > name, rte > name, metadata > name");
-      if (nm) document.getElementById("routeName").value = nm.textContent.trim();
+      syncFromPath(TW.gpx.points(g, 40));
+      pois = TW.gpx.pois(g).map((m, i) => ({ lat: m.lat, lng: m.lng, label: m.label || TW.t("plan_legend_poi") + " " + (i + 1) }));
+      if (g.name) document.getElementById("routeName").value = g.name;
       lastElev = { gain: 0, loss: 0 };
       routedPath = null;
       redraw();
-      map.fitBounds(L.latLngBounds(pts).pad(0.2));
+      map.fitBounds(L.latLngBounds(g.path).pad(0.2));
       return true;
     }
     function openGpx() {
