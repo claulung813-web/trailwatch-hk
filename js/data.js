@@ -156,14 +156,15 @@ TW.districts = [
 /** Explore trail category filters (aligned with trailwatch.hk/browse) */
 TW.trailFilters = [
   { id: "all", labelKey: "filter_all" },
+  { id: "coastal", labelKey: "filter_coastal" },
+  { id: "backyard", labelKey: "filter_backyard" },
   { id: "accessible", labelKey: "filter_accessible" },
   { id: "long", labelKey: "filter_long" },
-  { id: "backyard", labelKey: "filter_backyard" },
-  { id: "coastal", labelKey: "filter_coastal" },
-  { id: "heritage", labelKey: "filter_heritage" },
   { id: "nature", labelKey: "filter_nature" },
   { id: "country", labelKey: "filter_country" },
+  { id: "heritage", labelKey: "filter_heritage" },
   { id: "reservoir", labelKey: "filter_reservoir" },
+  { id: "waste", labelKey: "filter_waste" },
 ];
 
 TW.trails = [
@@ -850,9 +851,27 @@ TW.feed = [
     image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80",
     distance: "6.1 km",
     duration: "2:10",
+    elev: "215 m",
+    path: [[22.3602, 114.3735], [22.3621, 114.3708], [22.3655, 114.3701], [22.3684, 114.3672], [22.3712, 114.3668], [22.3741, 114.3629]],
     rating: 4.4,
     likes: 73,
     comments: 14,
+  },
+  {
+    type: "badge",
+    channel: "friends",
+    dateISO: "2026-08-07",
+    user: "Mei Ling",
+    time: "1 week ago",
+    timeZh: "一週前",
+    tag: "Badge",
+    tagZh: "徽章",
+    badgeSeries: "four_trails",
+    title: "Four Long Trails",
+    titleZh: "四大長途徑",
+    body: "Completed sections across MacLehose, Wilson, Lantau, and Hong Kong Trail.",
+    bodyZh: "已完成麥理浩徑、衛奕信徑、鳳凰徑及港島徑的路段。",
+    likes: 14,
   },
   {
     type: "group",
@@ -914,6 +933,7 @@ TW.records = [
   {
     id: "wilson-trail-section-4",
     title: "Wilson Trail Section 4",
+    district: "tai-po",
     titleZh: "衛奕信徑第四段",
     date: "May 11, 2024",
     dateZh: "2024年5月11日",

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
   <style>
     .vis-toggle {
       display: flex;
@@ -274,55 +274,25 @@
       </div>
 
       <div class="v3-newgh" id="createPanel" style="display:none">
-        <h2 class="v3-h2 sm" data-i18n="v3_gh_new"></h2><p class="lede" style="margin:8px 0 18px" data-i18n="v3_gh_newp"></p>
-        <p class="l" data-i18n="v3_cover"></p><img class="gh-cover" src="assets/v3/dragons-back.webp" alt="" />
-        <p class="meta" id="createPremiumNote" style="margin:0 0 1rem"></p>
-
-        <div class="form-group">
-          <label for="ghName" data-i18n="groups_name"></label>
-          <input class="form-input" id="ghName" type="text" required />
-        </div>
-
-        <h3 class="gh-form-section" data-i18n="groups_details"></h3>
+        <nav class="crumbs grey" aria-label="Breadcrumb"><a href="feed.html" data-i18n="v3_community"></a><span>/</span><a href="group-hikes.html" data-i18n="v3_group_hikes"></a></nav>
+        <h1 class="page-title" data-i18n="v3_gh_new"></h1><p class="lede" data-i18n="v3_gh_newp"></p>
+        <div class="v3-ghform">
+        <p class="l" data-i18n="v3_cover"></p><img class="gh-cover" id="ghCover" src="assets/v3/dragons-back.webp" alt="" />
         <div class="gh-form-grid">
-          <div class="form-group">
-            <label for="ghDate" data-i18n="groups_date"></label>
-            <input class="form-input" id="ghDate" type="date" />
-          </div>
-          <div class="form-group">
-            <label for="ghGatherTime" data-i18n="groups_gather_time"></label>
-            <input class="form-input" id="ghGatherTime" type="time" />
-          </div>
-          <div class="form-group">
-            <label for="ghPlace" data-i18n="groups_approx_location"></label>
-            <input class="form-input" id="ghPlace" type="text" data-i18n-placeholder="groups_place_ph" />
-          </div>
-          <div class="form-group">
-            <label for="ghGather" data-i18n="groups_gather_point"></label>
-            <input class="form-input" id="ghGather" type="text" />
+          <div class="form-group"><label for="ghName" data-i18n="v3_title"></label><input class="form-input" id="ghName" type="text" required /></div>
+          <div class="gh-form-grid tight">
+            <div class="form-group"><label for="ghDate" data-i18n="v3_gh_when"></label><input class="form-input" id="ghDate" type="date" /></div>
+            <div class="form-group"><label for="ghGatherTime" data-i18n="v3_gh_time"></label><input class="form-input" id="ghGatherTime" type="time" /></div>
           </div>
         </div>
-
-        <div class="form-group">
-          <label for="ghDesc" data-i18n="groups_description"></label>
-          <textarea class="form-input" id="ghDesc" rows="3" data-i18n-placeholder="groups_desc_ph"></textarea>
+        <div class="form-group v3-combo" id="ghTrailBox">
+          <div class="lab"><label for="ghTrail" data-i18n="v3_trail"></label><small data-i18n="v3_trail_pick"></small></div>
+          <input class="form-input v3-find" id="ghTrail" type="text" role="combobox" autocomplete="off" aria-expanded="false" aria-controls="ghTrailList" aria-autocomplete="list" data-i18n-placeholder="v3_trail_ph" />
+          <ul id="ghTrailList" role="listbox" data-i18n-aria="v3_trail" hidden></ul>
         </div>
-
-        <div class="form-group">
-          <label for="ghLimit" data-i18n="groups_participant_limit"></label>
-          <input class="form-input" id="ghLimit" type="number" min="2" max="200" value="12" />
-        </div>
-
-        <div class="form-group">
-          <label data-i18n="groups_visibility"></label>
-          <div class="vis-toggle">
-            <label><input type="radio" name="ghVis" value="private" checked /> <span data-i18n="groups_private"></span></label>
-            <label id="ghPublicLabel"><input type="radio" name="ghVis" value="public" id="ghVisPublic" /> <span data-i18n="groups_public"></span></label>
-          </div>
-          <p class="meta" id="ghPublicHint" style="margin:0.45rem 0 0"></p>
-        </div>
-
-        <div class="form-group" id="ghRouteBlock">
+        <div class="gh-form-grid">
+          <div class="form-group"><label for="ghGather" data-i18n="v3_meeting"></label><input class="form-input" id="ghGather" type="text" /></div>
+        <div class="form-group route" id="ghRouteBlock">
           <label data-i18n="groups_route"></label>
           <div class="gh-route-mode">
             <button type="button" class="chip active" id="ghModePick" data-route-mode="pick" data-i18n="groups_my_routes"></button>
@@ -360,6 +330,20 @@
             <div class="gh-stat"><span class="lbl" data-i18n="groups_elev_change"></span><strong id="ghStatElev">—</strong></div>
           </div>
         </div>
+          <div class="form-group"><label for="ghPace" data-i18n="v3_pace_l"></label><input class="form-input" id="ghPace" type="text" maxlength="60" data-i18n-placeholder="v3_pace_ph" /></div>
+          <div class="form-group"><label for="ghLimit" data-i18n="v3_spots"></label><input class="form-input" id="ghLimit" type="number" min="2" max="200" value="12" /></div>
+        </div>
+        <div class="form-group"><p class="l" id="ghDiffL" data-i18n="v3_difficulty"></p><div class="v3-chips" id="ghDiff" role="group" aria-labelledby="ghDiffL"></div></div>
+        <div class="form-group"><label for="ghDesc" data-i18n="v3_details"></label><textarea class="form-input" id="ghDesc" rows="2" data-i18n-placeholder="groups_desc_ph"></textarea></div>
+        <div class="form-group">
+          <label data-i18n="groups_visibility"></label>
+          <div class="vis-toggle">
+            <label><input type="radio" name="ghVis" value="private" checked /> <span data-i18n="groups_private"></span></label>
+            <label id="ghPublicLabel"><input type="radio" name="ghVis" value="public" id="ghVisPublic" /> <span data-i18n="groups_public"></span></label>
+          </div>
+          <p class="meta" id="createPremiumNote" style="margin:0.45rem 0 0"></p>
+          <p class="meta" id="ghPublicHint" style="margin:0.2rem 0 0"></p>
+        </div>
 
         <div id="inviteBlock">
           <label style="font-weight:700;color:var(--green-900);font-size:0.85rem" data-i18n="groups_invite_friends"></label>
@@ -372,8 +356,9 @@
         </div>
 
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
-          <button type="button" class="btn btn-primary" id="submitCreate" data-i18n="groups_create_submit"></button>
+          <button type="button" class="btn btn-primary" id="submitCreate" data-i18n="v3_create_gh"></button>
           <button type="button" class="btn btn-secondary" id="cancelCreate" data-i18n="groups_cancel"></button>
+        </div>
         </div>
       </div>
 
@@ -393,13 +378,13 @@
   </main>
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js?v=20261116b"></script>
-  <script src="js/data.js?v=20261230a"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/plan-route.js"></script>
   <script src="js/cms-store.js?v=20261116b"></script>
   <script src="js/app.js?v=20261230a"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script src="js/route-map.js"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
@@ -713,7 +698,9 @@
         renderInviteFriends();
         syncVisibilityUI();
         setRouteMode("pick");
-        ["ghPlace", "ghDesc"].forEach((id) => {
+        document.querySelector("main").classList.add("is-creating");
+        window.scrollTo(0, 0);
+        ["ghDesc"].forEach((id) => {
           const el = document.getElementById(id);
           if (el && el.dataset.i18nPlaceholder) el.placeholder = TW.t(el.dataset.i18nPlaceholder);
         });
@@ -822,8 +809,60 @@
     document.getElementById("btnCreate").addEventListener("click", openCreatePanel);
     document.getElementById("cancelCreate").addEventListener("click", () => {
       panel.style.display = "none";
+      document.querySelector("main").classList.remove("is-creating");
       document.getElementById("createGate").style.display = "none";
     });
+    /* Trail picker: type to search every trail, or use the arrow keys. */
+    let pickedTrail = null, level = 0, optAt = -1;
+    const trailIn = document.getElementById("ghTrail"), trailUl = document.getElementById("ghTrailList");
+    function drawLevels() {
+      document.getElementById("ghDiff").innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" class="chip${n === level ? " active" : ""}" data-lv="${n}" aria-pressed="${n === level}">${TW.t("v3_level")} ${n}</button>`).join("");
+    }
+    drawLevels();
+    document.getElementById("ghDiff").addEventListener("click", (e) => { const b = e.target.closest("[data-lv]"); if (b) { level = +b.dataset.lv; drawLevels(); document.querySelector(`#ghDiff [data-lv="${level}"]`).focus(); } });
+    function openTrails(all) {
+      const v = all ? "" : trailIn.value.trim().toLowerCase();
+      const hits = (TW.trails || []).filter((x) => !v || (x.title + " " + (x.titleZh || "") + " " + TW.districtName(x.district)).toLowerCase().includes(v)).slice(0, 8);
+      optAt = -1;
+      trailUl.innerHTML = hits.map((x, i) => `<li role="option" id="ghOpt${i}" data-id="${twEsc(x.id)}" aria-selected="${!!pickedTrail && pickedTrail.id === x.id}"><b>${twEsc(TW.tt(x, "title"))}</b><span>${[x.distance, x.duration, x.difficulty ? "L" + x.difficulty : "", TW.districtName(x.district)].filter((y) => y && y !== "—").map(twEsc).join(" · ")}</span>${TW.v3.icon.check}</li>`).join("") || `<li class="none">${TW.t("no_trails")}</li>`;
+      trailUl.hidden = false;
+      trailIn.setAttribute("aria-expanded", "true");
+    }
+    function closeTrails() {
+      trailUl.hidden = true;
+      trailIn.setAttribute("aria-expanded", "false");
+      trailIn.removeAttribute("aria-activedescendant");
+      trailIn.value = pickedTrail ? TW.tt(pickedTrail, "title") : "";
+    }
+    function takeTrail(id) {
+      pickedTrail = TW.trails.find((x) => x.id === id) || null;
+      level = Number(pickedTrail.difficulty) || level;
+      drawLevels();
+      document.getElementById("ghCover").src = TW.v3.art(pickedTrail).src;
+      setRouteMode("pick");
+      document.getElementById("ghRouteDraft").value = "";
+      applyRouteSelection("trail:" + id);
+      closeTrails();
+    }
+    trailIn.addEventListener("focus", () => openTrails(true));
+    trailIn.addEventListener("click", () => trailUl.hidden && openTrails(true));
+    trailIn.addEventListener("input", () => { if (!trailIn.value.trim()) pickedTrail = null; openTrails(); });
+    trailIn.addEventListener("blur", closeTrails);
+    trailUl.addEventListener("mousedown", (e) => { e.preventDefault(); const li = e.target.closest("[data-id]"); if (li) takeTrail(li.dataset.id); });
+    trailIn.addEventListener("keydown", (e) => {
+      const opts = trailUl.querySelectorAll("[data-id]");
+      if (e.key === "Escape") return closeTrails();
+      if (e.key === "Enter") { e.preventDefault(); if (opts[optAt]) takeTrail(opts[optAt].dataset.id); return; }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      if (trailUl.hidden) return openTrails(true);
+      if (!opts.length) return;
+      optAt = (optAt + (e.key === "ArrowDown" ? 1 : optAt < 0 ? 0 : -1) + opts.length) % opts.length;
+      opts.forEach((o, i) => o.classList.toggle("at", i === optAt));
+      trailIn.setAttribute("aria-activedescendant", opts[optAt].id);
+      opts[optAt].scrollIntoView({ block: "nearest" });
+    });
+
     document.querySelectorAll('input[name="ghVis"]').forEach((r) => {
       r.addEventListener("change", syncVisibilityUI);
     });
@@ -880,7 +919,7 @@
         document.querySelectorAll('input[name="invite"]:checked').forEach((c) => invited.push(c.value));
       }
       const editor = routeMode === "plan" ? ensureRouteEditor() : null;
-      let draftId = document.getElementById("ghRouteDraft").value;
+      let draftId = document.getElementById("ghRouteDraft").value || (pickedTrail && !(editor && editor.hasRoute()) ? "trail:" + pickedTrail.id : "");
       let path = [];
       let trailId = "";
       if (draftId.indexOf("trail:") === 0) {
@@ -908,7 +947,8 @@
       }
       const dateVal = document.getElementById("ghDate").value;
       const timeVal = document.getElementById("ghGatherTime").value;
-      const place = document.getElementById("ghPlace").value.trim() || "Hong Kong";
+      const chosenTrail = trailId && (TW.trails || []).find((x) => x.id === trailId);
+      const place = (chosenTrail && TW.districtName(chosenTrail.district)) || "Hong Kong";
       const gather = document.getElementById("ghGather").value.trim();
       const desc = document.getElementById("ghDesc").value.trim();
       const limit = Math.max(2, Number(document.getElementById("ghLimit").value) || 12);
@@ -946,7 +986,9 @@
         organizerEmail: (auth && auth.email) || "",
         organizerName: TW.memberDisplayName() || (TW.getLang() === "zh" ? "主辦人" : "Organizer"),
         local: true,
-        image: "https://images.unsplash.com/photo-1551632811-561732d1e5ec?w=600&q=60",
+        image: chosenTrail ? TW.v3.art(chosenTrail).src : "assets/v3/dragons-back.webp",
+        pace: document.getElementById("ghPace").value.trim(),
+        difficulty: level || undefined,
         spots: String(limit),
         participantLimit: limit,
         past: false,
@@ -964,11 +1006,15 @@
       };
       const stats = TW.resolveGroupHikeStats(hike);
       if (stats) Object.assign(hike, stats);
+      if (level) hike.difficulty = level;
       TW.saveGroupHike(hike);
       showToast(TW.t("groups_created"));
       panel.style.display = "none";
       document.getElementById("ghName").value = "";
-      document.getElementById("ghPlace").value = "";
+      document.getElementById("ghPace").value = "";
+      pickedTrail = null; level = 0; drawLevels(); closeTrails();
+      document.getElementById("ghCover").src = "assets/v3/dragons-back.webp";
+      document.querySelector("main").classList.remove("is-creating");
       document.getElementById("ghGather").value = "";
       document.getElementById("ghGatherTime").value = "";
       document.getElementById("ghDate").value = "";

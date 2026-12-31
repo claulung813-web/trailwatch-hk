@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20260829e" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -21,10 +21,10 @@
       <div id="profileHub">
         <section class="v3-prof"><div class="cover" id="cover"></div>
           <div class="who"><img class="profile-avatar" id="avatar" alt="" />
-            <div class="main"><h1 id="name"></h1><p>Hong Kong · TrailWatch</p><div class="pills"><span id="profilePremiumCta"></span><a class="v3-badgepill" href="#badges" id="changeBadgeLink"><span id="selectedBadge"></span></a></div></div>
+            <div class="main"><h1><span id="name"></span><a class="v3-namebadge" href="#badges" id="changeBadgeLink"><span id="selectedBadge"></span></a></h1><p>Hong Kong · TrailWatch</p><div class="pills"><span id="profilePremiumCta"></span></div></div>
             <a class="nums" href="insights.html" id="dashMoreLink" data-i18n-aria="v3_stats_h"><span><b id="lifeKm">—</b><span data-i18n="v3_climbed"></span></span><span><b id="lifeElevation">—</b><span data-i18n="v3_elevs"></span></span><span><b id="lifeRecords">—</b><span data-i18n="v3_hikes"></span></span></a>
             <button type="button" class="btn btn-grey" id="openSettings" data-i18n="v3_edit_profile"></button></div></section>
-        <div class="v3-chips" id="hubTabs"><button type="button" class="chip active" data-tab="hikes" data-i18n="v3_my_hikes"></button><button type="button" class="chip" data-tab="socials" data-i18n="v3_socials"></button><button type="button" class="chip" data-tab="saved" data-i18n="v3_saved"></button><a class="chip" href="insights.html" id="dashMoreBtn"></a></div>
+        <div class="v3-chips" id="hubTabs"><button type="button" class="chip active" data-tab="hikes" data-i18n="v3_my_hikes"></button><button type="button" class="chip" data-tab="socials" data-i18n="v3_socials"></button><button type="button" class="chip" data-tab="saved" data-i18n="v3_saved"></button></div>
         <div class="v3-list" data-panel="hikes"><section><div class="section-head"><h2 data-i18n="v3_p_plans"></h2><a class="link-more" href="#plans" data-i18n="view_all"></a></div><div id="plansPreview"></div></section><section><div class="section-head"><h2 data-i18n="v3_p_groups"></h2><a class="link-more" href="#groups" data-i18n="view_all"></a></div><div id="groupsPreview"></div></section><section><div class="section-head"><h2 data-i18n="v3_p_inc"></h2><a class="link-more" href="#reports" data-i18n="view_all"></a></div><div id="reportsPreview"></div></section><section><div class="section-head"><h2 data-i18n="v3_p_rec"></h2><a class="link-more" href="#records" data-i18n="view_all"></a></div><div id="recordsPreview"></div></section></div>
         <div class="v3-list" data-panel="socials" hidden><section><div class="section-head"><h2 data-i18n="v3_friends"></h2></div><div id="friendsPreview"></div></section><section><div class="section-head"><h2 data-i18n="v3_my_posts"></h2><a class="link-more" href="feed.html" data-i18n="view_all"></a></div><div id="postsPreview"></div></section></div>
         <div class="v3-list" data-panel="saved" hidden><section><div class="section-head"><h2 data-i18n="v3_saved_routes"></h2></div><div id="savedRoutes"></div></section><section><div class="section-head"><h2 data-i18n="v3_saved_posts"></h2></div><div id="savedPosts"></div></section></div>
@@ -107,15 +107,15 @@
   <div id="app-footer"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/data.js"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/env-badge.js"></script>
-  <script src="js/hikes.js"></script>
+  <script src="js/hikes.js?v=20270101a"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("profile");
@@ -138,7 +138,7 @@
       const onFamily = !!(TW.getMyFamilyPlan && TW.getMyFamilyPlan());
       if (prem) {
         el.innerHTML =
-          `<span class="v3-prem">${TW.escapeHtml(TW.t(onFamily ? "premium_plan_family" : "dash_premium_active"))}</span>` +
+          `<span class="v3-prem"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.500 2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6-4.400-4.200 6-.8z"/></svg>${TW.escapeHtml(TW.t(onFamily ? "premium_plan_family" : "dash_premium_active"))}</span>` +
           (onFamily
             ? ` <a href="family.html" class="link-more">${TW.escapeHtml(TW.t("family_manage"))}</a>`
             : "");
@@ -150,7 +150,6 @@
 
     TW.renderSelectedBadgeCard(null, document.getElementById("selectedBadge"));
     TW.renderSelectedBadgeCard(null, document.getElementById("settingsBadge"));
-    document.getElementById("dashMoreBtn").textContent = TW.t("v3_statistics");
     document.getElementById("hubTabs").addEventListener("click", (e) => {
       const b = e.target.closest("[data-tab]");
       if (!b) return;
@@ -292,7 +291,7 @@
                   ? (item.distanceKm != null ? item.distanceKm + " km" : "") +
                     (item.seconds ? " · " + TW.formatDuration(item.seconds) : "")
                   : [item.distance, item.duration].filter(Boolean).join(" · ");
-              return renderProfilePreviewTile(title, meta, href, item.image, "🗺");
+              return renderProfilePreviewTile(title, meta, href, item.image || (item.photos || [])[0] || "assets/v3/topo-map.webp", "🗺");
             })
             .join("")
         : `<p class="profile-preview-empty">${TW.t("hikes_empty")}</p>`;

@@ -21,11 +21,15 @@
       v3_don_h: "Donate to TrailWatch", v3_don_p: "Support trails, nature education, and conservation in Hong Kong country parks. Every gift keeps the work going.", v3_don_tax: "Donations of HK$100 or above are tax deductible. Receipts are sent by email.", v3_donate: "Donate",
       v3_news_h: "Subscribe to our newsletter", v3_news_p: "Culture, history, and ecology of Hong Kong trails, every so often.", v3_email_ph: "Email address", v3_subscribe: "Subscribe",
       v3_upvotes: "upvotes", v3_search: "Search", v3_advanced: "Advanced search", v3_close: "Close", v3_clear: "Clear filters", v3_show_trails: "Show trails", v3_show_results: "Show results",
+      v3_ec: "Editor's Choice", v3_search_res: "Results for “{q}”", v3_n_trails: "{n} trail(s)", v3_latest_user: "Latest User Trails", v3_unlocked: "unlocked a new badge", v3_badge_ach: "Badge achievement", v3_cheered: "{n} hikers cheered this achievement", v3_moving_t: "Moving", v3_best_split: "Best split", v3_descent: "Descent", v3_geo_photos: "Geo-tagged along your recorded route", v3_gain_word: "gain", v3_max_word: "max", v3_fullscreen: "Full screen", v3_zoom_in: "Zoom in", v3_zoom_out: "Zoom out", v3_photo_place: "Photo location",
+      v3_view_map: "Viewing {t} · {n} completed trails across {d} districts", v3_sel: "Selected", v3_overall_n: "All {n} completed trails across Hong Kong · Select a completed trail below to focus", v3_hl_climb: "Highest climb", v3_hl_max: "Max elevation", v3_hl_region: "Most visited region", v3_hl_single: "Single hike", v3_hl_peak: "Peak altitude", v3_hl_reg_sub: "{n} completed hikes · {p}% of all activities", v3_hl_dist: "Best month & best year by distance", v3_hl_rec: "Best month & best year by no. of records", v3_best_month: "Best month", v3_best_year: "Best year", v3_year: "Year {y}", v3_n_records: "{n} records", v3_activities: "activities", v3_avg_word: "Average", v3_by_month: "By month", v3_by_year: "By year",
+      v3_gh_when: "When", v3_gh_time: "Start time", v3_trail: "Trail", v3_trail_pick: "Search and pick a trail route", v3_trail_ph: "Search trails", v3_pace_l: "Pace", v3_pace_ph: "e.g. Easy · ~3h", v3_details: "Details", v3_create_gh: "Create group hike", v3_title: "Title", v3_n_left: "{n} left", v3_statistics_link: "View statistics",
+      v3_photo_story: "Photo story", v3_ridges: "Hong Kong ridges in photographs", v3_ridges_p: "A gallery post: six trail photographs, each with a place caption. The story is the pictures.", v3_art_more: "Read the full article on the TrailWatch blog", v3_related: "Related routes",
       v3_u15: "Under 15 km", v3_u4: "Under 4 hrs", v3_reg_hk: "Hong Kong Island", v3_reg_kln: "Kowloon", v3_reg_nt: "New Territories", v3_reg_isl: "Outlying Islands", filter_region: "Region",
       v3_adv_sub: "Switch to Advanced Edit to tap and drag route points, move milestones & POIs, draw from existing points, or import/export .gpx packages.", v3_adv_p: "Tap and drag any point, start/end, via milestone, or POI.", v3_t_pan: "Pan", v3_t_pan_p: "Move & zoom map without shifting route points", v3_t_sel: "Select", v3_t_sel_p: "Tap & drag route points, Start/End, Vias & POIs", v3_t_draw: "Draw route", v3_t_draw_p: "Draw new segments starting & ending on existing points", v3_t_erase: "Eraser", v3_t_erase_p: "Remove existing points; route stays a single line", v3_active: "(Active)", v3_points: "Points", v3_vias: "Vias", v3_pois: "POIs", v3_redo: "Redo", v3_save_edit: "Save edited route", v3_opts: "Route options", v3_draw: "Draw", v3_erase: "Erase", v3_draw_hint: "Draw tool starts & ends on existing points · Erase removes points while keeping a single line",
-      v3_feature: "Latest Feature", v3_official_tag: "Official", v3_use_loc: "Use my location", v3_loc_cur: "Current location", v3_loc_fail: "Location is not available. Type the place instead.", v3_max1: "Max 1 photo per comment", v3_add_photo: "Add photo", v3_replace_photo: "Replace photo (1/1)", v3_remove_photo: "Remove photo", v3_report: "Report", v3_rep_all: "See all incident reports", v3_nobody: "No hikers have confirmed this yet.", v3_confirmed: "Confirmed by {n} hiker(s)", v3_photos_n: "{n} photo(s)", v3_start_dot: "Start · ", v3_end_dot: "End · ", v3_gps_track: "Recorded GPS track", v3_gps_rec: "GPS recorded", v3_max: "Max", v3_export_gpx: "Export GPX", v3_when: "When", v3_meeting: "Meeting point", v3_spots: "Joined", v3_overview: "Overview", v3_people: "People", v3_discussion: "Discussion", v3_invite: "Invite friends", v3_dup: "Duplicate", v3_storage_full: "Browser storage is full. Try a smaller photo.",
+      v3_feature: "Latest Feature", v3_official_tag: "Official", v3_use_loc: "Use my location", v3_loc_cur: "Current location", v3_loc_fail: "Location is not available. Type the place instead.", v3_max1: "Max 1 photo per comment", v3_add_photo: "Add photo", v3_replace_photo: "Replace photo (1/1)", v3_remove_photo: "Remove photo", v3_report: "Report", v3_rep_all: "See all incident reports", v3_nobody: "No hikers have confirmed this yet.", v3_confirmed: "Confirmed by {n} hiker(s)", v3_photos_n: "{n} photo(s)", v3_start_dot: "Start · ", v3_end_dot: "End · ", v3_gps_track: "Recorded GPS track", v3_gps_rec: "GPS recorded", v3_max: "Max", v3_export_gpx: "Export GPX", v3_when: "When", v3_meeting: "Meeting point", v3_spots: "Spots", v3_overview: "Overview", v3_people: "People", v3_discussion: "Discussion", v3_invite: "Invite friends", v3_dup: "Duplicate", v3_storage_full: "Browser storage is full. Try a smaller photo.",
       v3_reg_sub: "Save routes, votes, and plans on the web.", v3_name: "Name", v3_password: "Password", v3_pw_short: "Use at least 8 characters.", v3_create: "Create account", v3_new_tw: "New to TrailWatch?", v3_vlead: "Trail clean-ups, outreach, and citizen science with Parks and Trails.", v3_v1p: "Trail clean-up — weekend waste audits on coastal and backyard trails.", v3_v2p: "Outreach — nature education at events and school walks.", v3_v3p: "Citizen science — tree and wildlife records that feed TrailWatch maps.", v3_avail_ph: "Availability, e.g. weekend mornings", v3_v_sub2: "Join a countryside programme with Parks and Trails.", v3_g1q: "Send a Premium year by email. They redeem it with the code we send.", v3_g2q: "Pay now. We email the recipient a redemption code after checkout.", v3_gnote2: "A short note (optional)", v3_more_about: "More about TrailWatch", v3_up_cta: "Upgrade to Premium", v3_try_demo: "Try the app in your browser", v3_amt_ph: "Other amount (HKD)",
-      v3_change_cover: "Change cover", v3_change_photo: "Change photo", v3_profile_photo: "Profile photo", v3_disp_name: "Display name", v3_disp_badge: "Displayed badge", v3_badge_note: "Shown beside your name on profile & community posts", v3_change: "Change", v3_save_changes: "Save changes", v3_photo_bad: "That photo could not be read. Try a JPG or PNG.", v3_all_time: "All time", v3_this_year: "This year", v3_this_month: "This month", v3_elev_gain: "Elevation gain", v3_pace_perf: "Pace performance", v3_fastest: "Fastest", v3_act_trend: "Activity trend", v3_dist_trend: "Distance trend", v3_elev_trend: "Elevation trend", v3_region_h: "Region distribution", v3_gh_new: "New group hike", v3_gh_newp: "Set a time, a meeting point, and how many people can join.", v3_cover: "Cover", v3_longest: "Longest hike", v3_upcoming: "Upcoming", v3_past: "Past", v3_no_posts: "You have not posted yet.",
+      v3_change_cover: "Change cover", v3_change_photo: "Change photo", v3_profile_photo: "Profile photo", v3_disp_name: "Display name", v3_disp_badge: "Displayed badge", v3_badge_note: "Shown beside your name on profile & community posts", v3_change: "Change", v3_save_changes: "Save changes", v3_photo_bad: "That photo could not be read. Try a JPG or PNG.", v3_all_time: "All time", v3_this_year: "This year", v3_this_month: "This month", v3_elev_gain: "Elevation gain", v3_pace_perf: "Pace performance (by year)", v3_fastest: "Fastest", v3_act_trend: "Activity trend", v3_dist_trend: "Distance trend (km)", v3_elev_trend: "Elevation trend (m gain)", v3_region_h: "Region distribution (by Hong Kong district)", v3_gh_new: "New group hike", v3_gh_newp: "Set a time, a meeting point, and how many people can join.", v3_cover: "Cover", v3_longest: "Longest hike", v3_upcoming: "Upcoming", v3_past: "Past", v3_no_posts: "You have not posted yet.",
       v3_showing: "Showing", v3_of: "of", v3_per_page: "per page", v3_prev: "Previous page", v3_next: "Next page",
       v3_ex_sub: "Routes, records, and incident reports. Browse Editor’s Choice, themes — or open your plans.", v3_ex_inc_sub: "Reports from the field. Add a new incident from this list.",
       v3_ex_ph: "Search trails, districts, or themes", v3_trails: "Trails", v3_records: "Latest User Records", v3_incidents: "Incident reports", v3_grid: "Grid view", v3_map: "Map", v3_editor: "Editor Choice", v3_report_inc: "Report an incident",
@@ -92,11 +96,15 @@
       v3_don_h: "捐款支持 TrailWatch", v3_don_p: "支持香港郊野公園的山徑、自然教育及保育工作。每份捐款都讓工作得以延續。", v3_don_tax: "捐款 HK$100 或以上可獲扣稅，收據以電郵發出。", v3_donate: "捐款",
       v3_news_h: "訂閱電子通訊", v3_news_p: "不定期分享香港山徑的文化、歷史與生態。", v3_email_ph: "電郵地址", v3_subscribe: "訂閱",
       v3_upvotes: "個讚好", v3_search: "搜尋", v3_advanced: "進階搜尋", v3_close: "關閉", v3_clear: "清除篩選", v3_show_trails: "顯示路線", v3_show_results: "顯示結果",
+      v3_ec: "編輯推介", v3_search_res: "「{q}」的搜尋結果", v3_n_trails: "{n} 條山徑", v3_latest_user: "最新用戶路線", v3_unlocked: "獲得新徽章", v3_badge_ach: "徽章成就", v3_cheered: "{n} 位山友為此成就打氣", v3_moving_t: "移動時間", v3_best_split: "最快分段", v3_descent: "下降", v3_geo_photos: "相片已按記錄路線標示位置", v3_gain_word: "攀升", v3_max_word: "最高", v3_fullscreen: "全螢幕", v3_zoom_in: "放大", v3_zoom_out: "縮小", v3_photo_place: "相片位置",
+      v3_view_map: "正在查看{t} · 已完成 {n} 次，遍及 {d} 區", v3_sel: "已選", v3_overall_n: "全港共完成 {n} 次行山 · 選擇下方路線以查看", v3_hl_climb: "最大爬升", v3_hl_max: "最高海拔", v3_hl_region: "最常到訪地區", v3_hl_single: "單次行山", v3_hl_peak: "最高點", v3_hl_reg_sub: "完成 {n} 次 · 佔全部活動 {p}%", v3_hl_dist: "距離最佳月份及年份", v3_hl_rec: "記錄數目最佳月份及年份", v3_best_month: "最佳月份", v3_best_year: "最佳年份", v3_year: "{y} 年", v3_n_records: "{n} 次記錄", v3_activities: "次活動", v3_avg_word: "平均", v3_by_month: "按月", v3_by_year: "按年",
+      v3_gh_when: "日期", v3_gh_time: "出發時間", v3_trail: "山徑", v3_trail_pick: "搜尋並選擇山徑", v3_trail_ph: "搜尋山徑", v3_pace_l: "步速", v3_pace_ph: "例如：輕鬆 · 約 3 小時", v3_details: "詳情", v3_create_gh: "建立聯誼行山", v3_title: "標題", v3_n_left: "尚餘 {n} 個", v3_statistics_link: "查看統計",
+      v3_photo_story: "相片故事", v3_ridges: "鏡頭下的香港山脊", v3_ridges_p: "六張山徑相片，每張附上地點，以照片說故事。", v3_art_more: "於 TrailWatch 網誌閱讀全文", v3_related: "相關路線",
       v3_u15: "15 公里以下", v3_u4: "4 小時以下", v3_reg_hk: "香港島", v3_reg_kln: "九龍", v3_reg_nt: "新界", v3_reg_isl: "離島", filter_region: "區域",
       v3_adv_sub: "切換至進階編輯，可點按及拖曳路線點、移動里程碑及景點、由現有點延伸，或匯入／匯出 .gpx 檔案。", v3_adv_p: "點按並拖曳任何點、起點／終點、途經點或景點。", v3_t_pan: "平移", v3_t_pan_p: "移動及縮放地圖，不影響路線點", v3_t_sel: "選取", v3_t_sel_p: "點按及拖曳路線點、起終點、途經點及景點", v3_t_draw: "繪畫路線", v3_t_draw_p: "由現有的點開始及結束，繪畫新路段", v3_t_erase: "橡皮擦", v3_t_erase_p: "移除現有點，路線保持單一線條", v3_active: "（使用中）", v3_points: "點", v3_vias: "途經點", v3_pois: "景點", v3_redo: "重做", v3_save_edit: "儲存已編輯路線", v3_opts: "路線選項", v3_draw: "繪畫", v3_erase: "擦除", v3_draw_hint: "繪畫由現有的點開始及結束 · 擦除會移除點並保持單一線條",
-      v3_feature: "最新專題", v3_official_tag: "官方", v3_use_loc: "使用我的位置", v3_loc_cur: "目前位置", v3_loc_fail: "未能取得位置，請輸入地點。", v3_max1: "每則留言最多 1 張相片", v3_add_photo: "加入相片", v3_replace_photo: "更換相片 (1/1)", v3_remove_photo: "移除相片", v3_report: "舉報", v3_rep_all: "查看所有事故報告", v3_nobody: "暫未有行山人士確認。", v3_confirmed: "{n} 位行山人士已確認", v3_photos_n: "{n} 張相片", v3_start_dot: "起點 · ", v3_end_dot: "終點 · ", v3_gps_track: "GPS 行程記錄", v3_gps_rec: "GPS 記錄", v3_max: "最高", v3_export_gpx: "匯出 GPX", v3_when: "日期時間", v3_meeting: "集合地點", v3_spots: "已參加", v3_overview: "概覽", v3_people: "參加者", v3_discussion: "討論", v3_invite: "邀請朋友", v3_dup: "複製路線", v3_storage_full: "瀏覽器儲存空間已滿，請選用較小的相片。",
+      v3_feature: "最新專題", v3_official_tag: "官方", v3_use_loc: "使用我的位置", v3_loc_cur: "目前位置", v3_loc_fail: "未能取得位置，請輸入地點。", v3_max1: "每則留言最多 1 張相片", v3_add_photo: "加入相片", v3_replace_photo: "更換相片 (1/1)", v3_remove_photo: "移除相片", v3_report: "舉報", v3_rep_all: "查看所有事故報告", v3_nobody: "暫未有行山人士確認。", v3_confirmed: "{n} 位行山人士已確認", v3_photos_n: "{n} 張相片", v3_start_dot: "起點 · ", v3_end_dot: "終點 · ", v3_gps_track: "GPS 行程記錄", v3_gps_rec: "GPS 記錄", v3_max: "最高", v3_export_gpx: "匯出 GPX", v3_when: "日期時間", v3_meeting: "集合地點", v3_spots: "名額", v3_overview: "概覽", v3_people: "參加者", v3_discussion: "討論", v3_invite: "邀請朋友", v3_dup: "複製路線", v3_storage_full: "瀏覽器儲存空間已滿，請選用較小的相片。",
       v3_reg_sub: "在網上儲存路線、投票及行程。", v3_name: "姓名", v3_password: "密碼", v3_pw_short: "請輸入至少 8 個字元。", v3_create: "建立帳戶", v3_new_tw: "未有 TrailWatch 帳戶？", v3_vlead: "與 Parks and Trails 一起參與山徑清潔、外展及公民科學。", v3_v1p: "山徑清潔 — 週末於海岸及後花園山徑進行垃圾調查。", v3_v2p: "外展 — 於活動及學校導賞推廣自然教育。", v3_v3p: "公民科學 — 記錄樹木及野生動物，豐富 TrailWatch 地圖。", v3_avail_ph: "可參與時間，例如週末早上", v3_v_sub2: "參與 Parks and Trails 的郊野計劃。", v3_g1q: "以電郵送出一年 Premium，對方以我們發出的代碼兌換。", v3_g2q: "立即付款。付款後，我們會把兌換碼電郵給收禮人。", v3_gnote2: "短訊（選填）", v3_more_about: "更多關於 TrailWatch", v3_up_cta: "升級至 Premium", v3_try_demo: "在瀏覽器試用 App", v3_amt_ph: "其他金額（港幣）",
-      v3_change_cover: "更換封面", v3_change_photo: "更換相片", v3_profile_photo: "個人相片", v3_disp_name: "顯示名稱", v3_disp_badge: "展示徽章", v3_badge_note: "顯示於個人檔案及社群帖文的名稱旁", v3_change: "更換", v3_save_changes: "儲存變更", v3_photo_bad: "未能讀取相片，請嘗試 JPG 或 PNG。", v3_all_time: "全部時間", v3_this_year: "今年", v3_this_month: "本月", v3_elev_gain: "累積爬升", v3_pace_perf: "步速表現", v3_fastest: "最快", v3_act_trend: "活動趨勢", v3_dist_trend: "距離趨勢", v3_elev_trend: "爬升趨勢", v3_region_h: "地區分佈", v3_gh_new: "新增聯誼行山", v3_gh_newp: "設定時間、集合地點及人數上限。", v3_cover: "封面", v3_longest: "最長行程", v3_upcoming: "即將舉行", v3_past: "已結束", v3_no_posts: "你尚未發佈帖文。",
+      v3_change_cover: "更換封面", v3_change_photo: "更換相片", v3_profile_photo: "個人相片", v3_disp_name: "顯示名稱", v3_disp_badge: "展示徽章", v3_badge_note: "顯示於個人檔案及社群帖文的名稱旁", v3_change: "更換", v3_save_changes: "儲存變更", v3_photo_bad: "未能讀取相片，請嘗試 JPG 或 PNG。", v3_all_time: "全部時間", v3_this_year: "今年", v3_this_month: "本月", v3_elev_gain: "累積爬升", v3_pace_perf: "步速表現（按年）", v3_fastest: "最快", v3_act_trend: "活動趨勢", v3_dist_trend: "距離趨勢（公里）", v3_elev_trend: "爬升趨勢（米）", v3_region_h: "地區分佈（按香港分區）", v3_gh_new: "新增聯誼行山", v3_gh_newp: "設定時間、集合地點及人數上限。", v3_cover: "封面", v3_longest: "最長行程", v3_upcoming: "即將舉行", v3_past: "已結束", v3_no_posts: "你尚未發佈帖文。",
       v3_showing: "顯示", v3_of: "／共", v3_per_page: "項／頁", v3_prev: "上一頁", v3_next: "下一頁",
       v3_ex_sub: "路線、記錄及事故報告。瀏覽編輯推介、主題，或開啟你的計劃。", v3_ex_inc_sub: "來自山徑的報告。可在此新增事故。",
       v3_ex_ph: "搜尋山徑、地區或主題", v3_trails: "山徑", v3_records: "最新用戶記錄", v3_incidents: "事故報告", v3_grid: "網格", v3_map: "地圖", v3_editor: "編輯推介", v3_report_inc: "舉報事故",
@@ -171,6 +179,9 @@
       up: svg('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v5h16v-5"/>', 16),
       down: svg('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 15v5h16v-5"/>', 16),
       link: svg('<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>', 18),
+      expand: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', 18),
+      minus: svg('<path d="M6 12h12"/>', 18),
+      plus: svg('<path d="M6 12h12M12 6v12"/>', 18),
       search: svg('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/>', 17),
       check: svg('<path d="m6 12.500 4 4 8-9"/>', 14),
       trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', 17),
@@ -199,10 +210,12 @@
   try { const ava = localStorage.getItem("tw_v3_avatar"); if (ava && TW.user && TW.isLoggedIn()) TW.user.avatar = ava; } catch (e) {}
 
   /* ---------- Statistics charts ---------- */
+  const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
   TW.renderInsightBars = function (el, data) {
     if (!el) return;
     const top = Math.max(...(data || []).map((b) => b.h));
-    el.innerHTML = (data || []).map((b) => `<div class="bar-wrap"><div class="bar${b.h === top ? " top" : ""}" style="height:${b.h}%"></div><div class="bar-label">${esc(b.l)}</div></div>`).join("");
+    const zhMonth = (l) => (TW.getLang() === "zh" && MONTHS.indexOf(l) >= 0 ? MONTHS.indexOf(l) + 1 + "月" : l);
+    el.innerHTML = (data || []).map((b) => `<div class="bar-wrap${b.h === top ? " is-top" : ""}">${b.v ? `<div class="bar-val">${esc(b.v)}</div>` : ""}<div class="bar${b.h === top ? " top" : ""}" style="height:${b.v ? Math.round(b.h * 0.8) : b.h}%"></div><div class="bar-label">${esc(zhMonth(b.l))}</div></div>`).join("");
   };
   if (TW.renderRegionPie) {
     const pie = TW.renderRegionPie, tint = ["#0f806e", "#f5a623", "#2f5fa5", "#6fa545", "#d9692f", "#7a5ba6"];
@@ -467,16 +480,25 @@
     const title = esc(TW.tt(r, "title"));
     const saved = TW.isBookmarked && TW.isBookmarked(r.id);
     const planned = TW.isPlanned(r.id);
-    const meta = [r.distance, r.duration, TW.districtName(r.district)].filter((x) => x && x !== "—").map(esc).join(" · ");
-    const votes = a.votes != null ? V3.votesHtml(r.id, a.votes, true) : r.rating && r.rating !== "—" ? `<p class="v3-rating"><span aria-hidden="true">★</span> <b>${esc(r.rating)}</b></p>` : "";
+    const ec = opts.editor || (r.editorChoice && opts.showEditor);
+    const meta = [ec ? t("v3_ec") : "", r.distance, r.duration, ec ? "" : TW.districtName(r.district)].filter((x) => x && x !== "—").map(esc).join(" · ");
+    const votes = V3.votesHtml(r.id, a.votes || 0, true);
     return `<article class="v3-card trail-card" id="${esc(r.id)}">
       <a class="v3-card-img" href="${href}" tabindex="-1" aria-hidden="true"><img src="${esc(a.src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMG}green-hills.webp'" /></a>
       ${opts.hideBookmark ? "" : `<button type="button" class="trail-bookmark bookmark-btn${saved ? " active" : ""}" data-trail="${esc(r.id)}" aria-pressed="${!!saved}" aria-label="${t("rec_bookmark")}">${twIcon("bookmarks")}</button>`}
       <div class="v3-card-body"><h3><a href="${href}">${title}</a></h3>
-        <p class="v3-meta">${opts.editor || (r.editorChoice && opts.showEditor) ? `<img src="${IMG}logo-bird.webp" alt="" class="v3-ec" />` : ""}${meta}</p>${votes}
+        <p class="v3-meta">${ec ? `<img src="${IMG}logo-bird.webp" alt="" class="v3-ec" />` : ""}${meta}</p>${votes}
         <p class="v3-desc">${esc(TW.tt(r, "desc"))}</p>
         ${opts.actions ? `<div class="trail-card-actions"><button type="button" class="btn ${planned ? "btn-secondary" : "btn-primary"} plan-btn" data-trail="${esc(r.id)}">${planned ? "✓ " + t("planned") : "+ " + t("mark_plan")}</button><button type="button" class="btn btn-secondary dup-btn" data-trail="${esc(r.id)}">${t("route_duplicate")}</button></div>` : ""}
       </div></article>`;
+  };
+
+  /** One-line trail row: search results and related routes. */
+  V3.trailRow = function (r, opts) {
+    const a = V3.art(r), href = TW.routeDetailHref ? TW.routeDetailHref(r) : "rec-trail.html?id=" + encodeURIComponent(r.id);
+    const ec = opts && opts.isEditor && opts.isEditor(r);
+    const meta = [ec ? t("v3_ec") : "", r.distance, r.duration, ec ? "" : TW.districtName(r.district)].filter((x) => x && x !== "—").map(esc).join(" · ");
+    return `<article class="v3-res"><img src="${esc(a.src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMG}green-hills.webp'" /><div><h3><a href="${href}">${esc(TW.tt(r, "title"))}</a></h3><p class="v3-meta">${meta}</p>${opts && opts.votes ? V3.votesHtml(r.id, a.votes || 0, true) : ""}</div></article>`;
   };
 
   renderRecordItem = function (r, detailHref) {
@@ -517,15 +539,15 @@
       <p class="v3-meta">${[who, String(r.date || "").split(" ")[0], statusLabel(r.status)].filter(Boolean).map(esc).join(" · ")}</p><p class="v3-desc">${esc(TW.tt(r, "desc"))}</p></div></article>`;
   };
 
-  /* Badges: "Style B - Flat Material" artwork, laid out as the Web UI v3 Badges frame. */
-  const BADGE_ART = { peaks: "geographical", waterfalls: "geographical", reservoir: "geographical", ancient: "geographical", distance: "distance", four_trails: "long-trails", overseas: "overseas", group_org: "hike-host", env_care: "env-care" };
-  const BADGE_DISC = { incidents: "#2f6f8f", volunteer: "#b07a2a", photos: "#108070", donation: "#24687a" };
+  /* Badges: "Flat Material Google Style" artwork, laid out as the Web UI v3 Badges frame.
+     Figma draws six groups; incident, volunteer, photos and donation are ours, in the same style. */
+  const BADGE_ART = { peaks: "geographical", waterfalls: "geographical", reservoir: "geographical", ancient: "geographical", distance: "distance", four_trails: "long-trails", overseas: "overseas", group_org: "hike-host", env_care: "env-care", incidents: "incident", volunteer: "volunteer", photos: "photos", donation: "donation" };
   const BADGE_GROUPS = [["geo", ["peaks", "waterfalls", "reservoir", "ancient"]], ["dist", ["distance"]], ["four", ["four_trails"]], ["over", ["overseas"]], ["host", ["group_org"]], ["inc", ["incidents"]], ["vol", ["volunteer"]], ["photo", ["photos"]], ["don", ["donation"]], ["env", ["env_care"]]];
   const MOUNTAIN = '<svg viewBox="346 358 48 48" fill="currentColor" aria-hidden="true"><path d="M359.5 389 366 378.5 370.2 384 373.4 379.6 380.5 389H359.5Z"/><circle cx="375.2" cy="376.2" r="2"/></svg>';
   const STAR = '<svg class="star" viewBox="428 347 18 17" aria-hidden="true"><path d="M437 349 438.975 353.282 443.657 353.837 440.196 357.038 441.114 361.663 437 359.36 432.886 361.663 433.804 357.038 430.343 353.837 435.025 353.282 437 349Z"/></svg>';
   V3.badgeArt = function (b) {
     const src = b.image || (BADGE_ART[b.seriesId] ? IMG + "badge-" + BADGE_ART[b.seriesId] + ".webp" : "");
-    return src ? `<span class="v3-bart"><img src="${esc(src)}" alt="" /></span>` : `<span class="v3-bart disc" style="background:${BADGE_DISC[b.seriesId] || "#108070"}">${MOUNTAIN}</span>`;
+    return src ? `<span class="v3-bart"><img src="${esc(src)}" alt="" /></span>` : `<span class="v3-bart disc" style="background:#108070">${MOUNTAIN}</span>`;
   };
   TW.badgeIconHtml = V3.badgeArt;
   TW.renderSelectedBadgeCard = function (wrap, nameEl) {
@@ -582,6 +604,15 @@
     if (solid) return `<span class="v3-ava solid">${esc(solid)}</span>`;
     return `<span class="v3-ava" style="background:${HUES[n.charCodeAt(0) % HUES.length]}">${esc(n.charAt(0).toUpperCase())}</span>`;
   }
+  /** Route line drawn on the Figma map artwork, for posts. */
+  V3.routeArt = function (path) {
+    const lat = path.map((p) => +p[0]), lng = path.map((p) => +p[1]), k = Math.cos((lat[0] * Math.PI) / 180);
+    const w = (Math.max(...lng) - Math.min(...lng)) * k || 1e-6, h = Math.max(...lat) - Math.min(...lat) || 1e-6;
+    const s = Math.min(320 / w, 110 / h), ox = 200 - (w * s) / 2, oy = 80 + (h * s) / 2;
+    const P = path.map((p, i) => [ox + (lng[i] - Math.min(...lng)) * k * s, oy - (lat[i] - Math.min(...lat)) * s]);
+    const dot = (p, c) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" fill="${c}" stroke="#fff" stroke-width="2.5"/>`;
+    return `<img src="${IMG}topo-map.webp" alt="" /><svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polyline points="${P.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#0f806e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${dot(P[0], "#0f806e")}${dot(P[P.length >> 1], "#3f63a0")}${dot(P[P.length - 1], "#c0392b")}</svg>`;
+  };
   renderFeedCard = function (p) {
     const key = TW.feedPostKey(p);
     const title = TW.tt(p, "title"), body = TW.tt(p, "body"), time = TW.tt(p, "time") || p.time || "";
@@ -596,11 +627,19 @@
     const ext = /^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
     const link = (inner, cls) => (href ? `<a class="${cls}" href="${esc(href)}"${ext}>${inner}</a>` : `<div class="${cls}">${inner}</div>`);
     const actions = `<div class="v3-post-act"><button type="button" class="v3-votes${liked ? " on" : ""}" data-v3-like="${esc(key)}" data-likes="${p.likes || 0}" aria-pressed="${liked}" aria-label="${t("v3_votes")}">${V3.icon.heart}<b>${(p.likes || 0) + (liked ? 1 : 0)}</b></button><button type="button" class="v3-savep${saved ? " on" : ""}" data-v3-savepost="${esc(key)}" aria-pressed="${saved}" aria-label="${t("v3_save")}">${V3.icon.save}</button></div>`;
-    const head = (ava, name, pill, cls) => `<header>${ava}<div><strong>${name}</strong><span>${esc(time)}</span></div>${pill ? `<em class="${cls || ""}">${esc(pill)}</em>` : ""}</header>`;
+    const head = (ava, name, pill, cls, extra) => `<header>${ava}<div><strong>${name}</strong><span>${[time, extra].filter(Boolean).map(esc).join(" · ")}</span></div>${pill ? `<em class="${cls || ""}">${esc(pill)}</em>` : ""}</header>`;
     if (p.type === "record") {
-      const cells = [[p.distance, "v3_distance"], [p.duration, "v3_duration"], [p.elev || p.elevation, "v3_gain"], [p.pace, "v3_pace"]].filter((c) => c[0]);
-      return `<article class="v3-post is-inset" data-feed-key="${esc(key)}">${head(letter(p, String(p.user || "T").charAt(0)), esc(p.user) + " " + t("v3_completed"), t("v3_track"))}
-        ${link(img || `<img src="${IMG}topo-map.webp" alt="" />`, "v3-post-img")}${title ? `<h3>${esc(title)}</h3>` : ""}${cells.length ? `<div class="v3-cells">${cells.map((c) => `<div><b>${esc(c[0])}</b><span>${t(c[1])}</span></div>`).join("")}</div>` : ""}${actions}</article>`;
+      const rec = (TW.records || []).find((x) => x.id === p.recordId) || {};
+      const path = p.path || rec.path;
+      const hm = /^(\d+):(\d+)/.exec(p.duration || ""), km = parseFloat(p.distance);
+      const dur = hm ? (TW.getLang() === "zh" ? `${+hm[1]} 小時 ${+hm[2]} 分` : `${+hm[1]}h ${hm[2]}m`) : p.duration;
+      const cells = [[p.distance, "v3_distance"], [dur, "v3_duration"], [p.elev || p.elevation || rec.elev, "v3_gain"], [hm && km ? V3.pace(km / (+hm[1] + +hm[2] / 60)).replace(" /km", "") : p.pace, "v3_pace"]].filter((c) => c[0]);
+      return `<article class="v3-post is-inset" data-feed-key="${esc(key)}">${head(letter(p, String(p.user || "T").charAt(0)), esc(p.user) + " " + t("v3_completed"), t("v3_track"), "", title)}
+        ${link(path ? V3.routeArt(path) : img || `<img src="${IMG}topo-map.webp" alt="" />`, "v3-post-img is-map")}${cells.length ? `<div class="v3-cells">${cells.map((c) => `<div><b>${esc(c[0])}</b><span>${t(c[1])}</span></div>`).join("")}</div>` : ""}${actions}</article>`;
+    }
+    if (p.type === "badge") {
+      return `<article class="v3-post is-inset" data-feed-key="${esc(key)}">${head(letter(p, String(p.user || "T").charAt(0)), esc(p.user) + " " + t("v3_unlocked"), t("v3_badge_ach"), "y")}
+        <a class="v3-post-badge" href="profile.html#badges">${V3.badgeArt({ seriesId: p.badgeSeries })}<span><b>${esc(title)}</b><small>${esc(body)}</small></span></a><p class="v3-small">${esc(t("v3_cheered").replace("{n}", (p.likes || 0) + (liked ? 1 : 0)))}</p>${actions}</article>`;
     }
     if (p.type === "group") {
       return `<article class="v3-post is-inset" data-feed-key="${esc(key)}">${head(letter(p, String(p.user || "T").charAt(0)), esc(p.user) + " " + t("v3_joined_gh"), t("v3_group_hikes"), "g")}
@@ -616,10 +655,10 @@
   TW.renderArticleCard = function (a, opts) {
     const zh = TW.getLang() === "zh";
     const title = zh ? a.titleZh || a.title : a.title;
-    const url = zh ? a.urlZh || a.url : a.url;
+    const url = "article.html?id=" + encodeURIComponent(a.id);
     const cat = (TW.articleCategories || []).find((c) => c.id === a.category);
-    const head = `<a class="v3-art-img" href="${esc(url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="${esc(a.image || IMG + "lake.webp")}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMG}lake.webp'" /></a>`;
-    const h = `<h3><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></h3>`;
+    const head = `<a class="v3-art-img" href="${esc(url)}" tabindex="-1" aria-hidden="true"><img src="${esc(a.image || IMG + "lake.webp")}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMG}lake.webp'" /></a>`;
+    const h = `<h3><a href="${esc(url)}">${esc(title)}</a></h3>`;
     const c = `<p class="v3-meta">${esc(cat ? t(cat.labelKey) : "")}</p>`;
     return opts && opts.compact ? `<article class="v3-art">${head}${c}${h}</article>` : `<article class="v3-art-row">${head}<div>${h}<p class="v3-small">${[a.date, cat && t(cat.labelKey)].filter(Boolean).map(esc).join(" · ")}</p></div></article>`;
   };
@@ -659,20 +698,59 @@
       .catch(() => cb(null));
   };
 
-  /** Photo buttons + full-screen viewer. Extra photos past `max` collapse into "+n". */
-  V3.photos = function (el, photos, max) {
-    const more = photos.length - max;
-    el.innerHTML = photos.slice(0, max).map((p, i) => `<button type="button" data-i="${i}" aria-label="${t("v3_photos")} ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMG}green-hills.webp'" />${more > 0 && i === max - 1 ? `<em>${more}+</em>` : ""}</button>`).join("");
-    const d = document.createElement("dialog");
-    d.className = "v3-light";
-    d.innerHTML = `<img alt="" /><button type="button" class="x" aria-label="${t("v3_close")}">${V3.icon.close}</button><button type="button" class="p" aria-label="${t("v3_prev")}">${V3.icon.left}</button><button type="button" class="n" aria-label="${t("v3_next")}">${V3.icon.right}</button><p></p>`;
-    document.body.appendChild(d);
-    let at = 0;
-    const show = (i) => { at = (i + photos.length) % photos.length; d.querySelector("img").src = photos[at]; d.querySelector("p").textContent = at + 1 + " / " + photos.length; };
-    d.querySelectorAll(".p,.n").forEach((b) => (b.hidden = photos.length < 2));
-    d.addEventListener("click", (e) => { if (e.target.closest(".x")) d.close(); else if (e.target.closest(".p")) show(at - 1); else if (e.target.closest(".n")) show(at + 1); });
-    d.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
-    el.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) { show(Number(b.dataset.i)); d.showModal(); } });
+  /** Photo buttons + viewer. A photo is an address, or { src, caption, by, date, at, sub }. Extra photos past `max` collapse into "8+". */
+  V3.photos = function (el, photos, max, info) {
+    info = info || {};
+    const list = photos.map((p) => Object.assign({ by: info.by, date: info.date, at: info.at }, typeof p === "string" ? { src: p } : p));
+    const more = list.length - max;
+    const fall = `onerror="this.onerror=null;this.src='${IMG}green-hills.webp'"`;
+    const who = (p) => (p.by ? `<span class="who"><i>${esc(String(p.by).charAt(0).toUpperCase())}</i><b>${esc(p.by)}</b>${p.date ? `<small>${esc(p.date)}</small>` : ""}</span>` : "");
+    el.innerHTML = list.slice(0, max).map((p, i) => {
+      const btn = `<button type="button" data-i="${i}" aria-label="${esc(p.caption || t("v3_photos") + " " + (i + 1))}"><img src="${esc(p.src)}" alt="" loading="lazy" ${fall} />${!info.below && (p.caption || p.by) ? `<span class="cap">${p.caption ? `<span>${esc(p.caption)}</span>` : ""}${who(p)}</span>` : ""}${more > 0 && i === max - 1 ? `<em>${more}+</em>` : ""}</button>`;
+      return info.below ? `<figure>${btn}${p.caption ? `<figcaption>${esc(p.caption)}<small>${esc(p.sub || "")}</small></figcaption>` : ""}</figure>` : btn;
+    }).join("");
+    let d, at = 0, zoom = 100, map, pin;
+    function build() {
+      d = document.createElement("dialog");
+      d.className = "v3-light";
+      d.setAttribute("aria-label", info.title || t("v3_photos"));
+      d.innerHTML = `<div class="stage"><header><b>${esc(info.title || "")}</b><span class="n"></span><button type="button" class="fs" aria-label="${t("v3_fullscreen")}" aria-pressed="false">${V3.icon.expand}</button><button type="button" class="x" aria-label="${t("v3_close")}">${V3.icon.close}</button></header>
+        <div class="pic"><img alt="" ${fall} /></div><button type="button" class="p" aria-label="${t("v3_prev")}">${V3.icon.left}</button><button type="button" class="nx" aria-label="${t("v3_next")}">${V3.icon.right}</button>
+        <div class="thumbs">${list.length > 1 ? list.map((p, i) => `<button type="button" data-t="${i}" aria-label="${t("v3_photos")} ${i + 1}"><img src="${esc(p.src)}" alt="" loading="lazy" ${fall} /></button>`).join("") : ""}</div>
+        <div class="zoom"><button type="button" data-z="-25" aria-label="${t("v3_zoom_out")}">${V3.icon.minus}</button><span aria-live="polite">100%</span><button type="button" data-z="25" aria-label="${t("v3_zoom_in")}">${V3.icon.plus}</button></div></div>
+        <aside><h2></h2><div class="by"></div><div class="map" role="img" aria-label="${t("v3_photo_place")}"></div></aside>`;
+      document.body.appendChild(d);
+      d.querySelectorAll(".p,.nx").forEach((b) => (b.hidden = list.length < 2));
+      d.addEventListener("click", (e) => {
+        const th = e.target.closest("[data-t]"), z = e.target.closest("[data-z]");
+        if (e.target.closest(".x")) { if (d.classList.contains("full")) full(false); else d.close(); }
+        else if (e.target.closest(".p")) show(at - 1);
+        else if (e.target.closest(".nx")) show(at + 1);
+        else if (e.target.closest(".fs")) full(true);
+        else if (th) show(+th.dataset.t);
+        else if (z) setZoom(zoom + +z.dataset.z);
+      });
+      d.addEventListener("cancel", (e) => { if (d.classList.contains("full")) { e.preventDefault(); full(false); } });
+      d.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+    }
+    const setZoom = (n) => { zoom = Math.max(100, Math.min(300, n)); d.querySelector(".pic img").style.cssText = zoom > 100 ? `width:${zoom}%;height:${zoom}%;max-width:none` : ""; d.querySelector(".zoom span").textContent = zoom + "%"; };
+    const full = (on) => { d.classList.toggle("full", on); d.querySelector(".fs").setAttribute("aria-pressed", on); setZoom(100); };
+    function show(i) {
+      at = (i + list.length) % list.length;
+      const p = list[at];
+      d.querySelector(".pic img").src = p.src;
+      d.querySelector("header .n").textContent = at + 1 + " / " + list.length;
+      d.querySelector("aside h2").textContent = p.caption || info.title || "";
+      d.querySelector("aside .by").innerHTML = who(p);
+      d.querySelectorAll("[data-t]").forEach((b, k) => { b.classList.toggle("on", k === at); if (k === at) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+      setZoom(100);
+      const box = d.querySelector(".map"), ll = p.at && isFinite(p.at[0]) && isFinite(p.at[1]) ? p.at : null;
+      box.hidden = !ll || typeof L === "undefined";
+      if (box.hidden) return;
+      if (!map) { map = L.map(box, { zoomControl: false, scrollWheelZoom: false }).setView(ll, 14); TW.addMapTiles(map); pin = L.circleMarker(ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#0f806e", fillOpacity: 1 }).addTo(map); }
+      map.invalidateSize(); map.setView(ll, 14); pin.setLatLng(ll);
+    }
+    el.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (!b) return; if (!d) build(); full(false); d.showModal(); show(Number(b.dataset.i)); });
   };
 
   /** Shrinks a chosen photo to a data URL small enough for browser storage. */
@@ -727,13 +805,13 @@ ${path.map((p) => `<trkpt ${at(p[0], p[1])}></trkpt>`).join("\n")}
     root.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb">${r.crumbs.map((c) => (c[0] ? `<a href="${c[0]}">${esc(c[1])}</a><span>/</span>` : `<span>${esc(c[1])}</span>`)).join("")}</nav>
       <div class="v3-dhead"><div><h1 class="page-title" style="margin:0 0 4px">${esc(r.title)}</h1><p class="v3-small" style="margin:0">${r.meta.filter(Boolean).map(esc).join("&ensp;·&ensp;")}</p></div>
         <div class="acts">${r.id ? `<button type="button" class="v3-ghost bookmark-btn${TW.isBookmarked(r.id) ? " active" : ""}" data-trail="${esc(r.id)}" aria-pressed="${TW.isBookmarked(r.id)}">${t("v3_save")}</button><button type="button" class="v3-ghost dup-btn" data-trail="${esc(r.id)}">${t("v3_dup")}</button>` : ""}<button type="button" class="v3-ghost" id="trShare">${V3.icon.up}${t("v3_share")}</button><button type="button" class="v3-ghost on" id="trGpx">${V3.icon.down}${t("v3_export_gpx")}</button></div></div>
-      <div class="v3-mapbox v3-trackmap"><p class="v3-mapnote"><i></i>${t("v3_gps_track")}</p><div id="recMap"></div></div>
+      <div class="v3-mapbox v3-trackmap"><p class="v3-mapnote"><i></i>${t("v3_gps_track")}${r.from && r.to ? ` · ${esc(r.from)} → ${esc(r.to)}` : ""}</p><div id="recMap"></div></div>
       <div class="v3-tiles big v3-tr">${tile("v3_distance", r.dist, t("v3_gps_rec"))}${tile("v3_total_time", r.time, r.timeSub)}${tile("v3_gain", r.gain, r.gainSub)}${tile("v3_avg_pace", r.pace, r.paceSub)}</div>
-      <section class="v3-panel v3-block"><div class="v3-headrow"><h2>${t("v3_elev_pace")}</h2><p class="v3-legend"><span><i style="background:#0f806e"></i>${t("v3_elev")}</span>${r.elev.paceKmh ? `<span><i style="background:#f5a623"></i>${t("v3_avg_pace")} ${esc(r.pace)}</span>` : ""}</p></div>${TW.elevChartHtml(r.elev)}<p class="v3-elev-x"><span>0 km</span><span>${km ? (km / 2).toFixed(1) + " km" : ""}</span><span>${km ? km.toFixed(1) + " km" : ""}</span></p></section>
-      ${r.photos.length ? `<section class="v3-panel v3-block"><div class="v3-headrow"><h2>${t("v3_hike_photos")} (${r.photos.length})</h2></div><div class="v3-strip" id="photoGrid"></div></section>` : ""}
+      <section class="v3-panel v3-block"><div class="v3-headrow"><h2>${t("v3_elev_pace")}</h2><p class="v3-legend"><span><i style="background:#0f806e"></i>${t("v3_elev")}${r.gain ? ` (${esc(r.gain)} ${t("v3_gain_word")}${r.elev.elevMax ? ` · ${t("v3_max_word")} ${esc(r.elev.elevMax)} m` : ""})` : ""}</span>${r.elev.paceKmh ? `<span><i style="background:#f5a623"></i>${t("v3_avg_pace")} ${esc(r.pace)}</span>` : ""}</p></div>${TW.elevChartHtml(r.elev)}<p class="v3-elev-x"><span>0 km${r.from ? " · " + esc(r.from) : ""}</span><span>${km ? (km / 2).toFixed(1) + " km" : ""}</span><span>${km ? km.toFixed(1) + " km" : ""}${r.to ? " · " + esc(r.to) : ""}</span></p></section>
+      ${r.photos.length ? `<section class="v3-panel v3-block"><div class="v3-headrow"><h2>${t("v3_hike_photos")} (${r.photos.length})</h2>${r.photos.some((p) => p && p.caption) ? `<p class="v3-small" style="margin:0">${t("v3_geo_photos")}</p>` : ""}</div><div class="v3-strip" id="photoGrid"></div></section>` : ""}
       ${r.notes || r.tags ? `<section class="v3-panel v3-block"><h2>${t("v3_notes_tags")}</h2>${r.notes ? `<p class="v3-desc" style="margin:0 0 10px">${esc(r.notes)}</p>` : ""}${r.tags || ""}</section>` : ""}
       <section class="v3-panel v3-block record-footprint"><h2 style="margin-bottom:4px">${t("footprint_on_record")}</h2><p class="v3-small" style="margin:0 0 14px">${t("footprint_on_record_sub")}</p><div class="footprint-wrap"><div class="footprint-map" id="recordFootprintMap"></div><div class="footprint-gate" id="recordFootprintGate"></div></div></section>`;
-    if (r.photos.length) V3.photos(document.getElementById("photoGrid"), r.photos, 4);
+    if (r.photos.length) V3.photos(document.getElementById("photoGrid"), r.photos, 4, { title: r.title, by: r.by, date: r.date, at: r.path[r.path.length >> 1], below: true });
     const map = L.map("recMap", { scrollWheelZoom: false }).setView(r.path[0], 13);
     TW.addMapTiles(map);
     V3.drawRoute(map, r.path);

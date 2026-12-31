@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
   <style>
     .rec-detail-wrap { max-width: 720px; margin: 0 auto; }
     .rec-detail-head {
@@ -68,13 +68,13 @@
   <div id="app-footer"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/data.js"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js"></script>
-  <script src="js/hikes.js"></script>
+  <script src="js/hikes.js?v=20270101a"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("hikes");
@@ -90,19 +90,29 @@
       document.title = title + " — TrailWatch HK";
       const kmh = hike.seconds ? hike.distanceKm / (hike.seconds / 3600) : 0;
       const cal = hike.calories != null ? hike.calories : TW.estimateCalories(hike.seconds, hike.distanceKm, hike.elevGain);
+      const x = hike.id === "demo_wilson_s4" ? Object.assign({}, TW.demoHikeExtras, hike, { notes: hike.notes || TW.demoHikeExtras.notes, notesZh: hike.notesZh || TW.demoHikeExtras.notesZh }) : hike;
+      const zh = TW.getLang() === "zh";
+      const hm = (s) => (zh ? (s >= 3600 ? Math.floor(s / 3600) + " 小時 " : "") + Math.round((s % 3600) / 60) + " 分鐘" : (s >= 3600 ? Math.floor(s / 3600) + "h " : "") + String(Math.round((s % 3600) / 60)).padStart(2, "0") + "m");
+      const day = new Date(hike.endedAt || hike.startedAt).toLocaleDateString(zh ? "zh-HK" : "en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+      const split = x.bestSplit ? TW.v3.pace(3600 / x.bestSplit) : "";
       TW.v3.trackRecord(document.getElementById("trackRoot"), {
         title: title,
         crumbs: [["profile.html", t("nav_profile")], ["profile.html#activity&type=records", t("v3_my_hikes")], ["", t("v3_track_rec")]],
-        meta: [TW.formatHikeDate(hike.endedAt || hike.startedAt), TW.formatClock(hike.startedAt) + " – " + TW.formatClock(hike.endedAt), t("v3_recorded_by") + " " + user],
+        meta: [day, TW.formatClock(hike.startedAt) + " – " + TW.formatClock(hike.endedAt), t("v3_recorded_by") + " " + user],
         dist: hike.distanceKm + " km",
-        time: TW.formatDurationShort(hike.seconds),
+        time: hm(hike.seconds),
+        timeSub: x.movingSeconds ? t("v3_moving_t") + " " + hm(x.movingSeconds) : "",
+        from: zh ? x.fromZh || x.from : x.from,
+        to: zh ? x.toZh || x.to : x.to,
+        by: user,
+        date: TW.formatHikeDate(hike.endedAt || hike.startedAt),
         gain: hike.elevGain + " m",
-        gainSub: hike.elevLoss != null ? "↓ " + hike.elevLoss + " m" : "",
+        gainSub: [hike.elevLoss != null ? t("v3_descent") + " " + hike.elevLoss + " m" : "", x.elevMax ? t("v3_max") + " " + x.elevMax + " m" : ""].filter(Boolean).join(" · "),
         pace: TW.v3.pace(kmh) || hike.pace || TW.formatPace(hike.seconds, hike.distanceKm),
-        paceSub: cal + " kcal",
-        elev: { elevMax: hike.elevMax != null ? hike.elevMax : hike.elevGain, elevMin: hike.elevMin, elevProfile: hike.elevProfile, paceKmh: kmh },
-        photos: (hike.photos || []).map((p) => TW.recordPhotoSrc(p)),
-        notes: hike.notes || hike.desc || "",
+        paceSub: split ? t("v3_best_split") + " " + split : cal + " kcal",
+        elev: { elevMax: x.elevMax != null ? x.elevMax : hike.elevGain, elevMin: hike.elevMin, elevProfile: hike.elevProfile, paceKmh: kmh },
+        photos: (hike.photos || []).map((p, i) => { const n = (x.photoNotes || [])[i]; return n ? { src: TW.recordPhotoSrc(p), caption: zh ? n.textZh : n.text, sub: n.time + " · " + n.km + " km" } : TW.recordPhotoSrc(p); }),
+        notes: (zh ? x.notesZh || x.notes : x.notes) || hike.desc || "",
         tags: TW.activityTagsHtml(hike.activityTags),
         path: hike.path && hike.path.length ? hike.path : [[22.35, 114.25]],
       });

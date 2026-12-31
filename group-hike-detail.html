@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
   <style>
     #ghMap { height: 380px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1.25rem; }
     .gh-badge {
@@ -117,7 +117,9 @@
         <div class="org"><span data-i18n="v3_organised"></span><strong id="ghOrg">—</strong></div>
         <div><span data-i18n="v3_when"></span><strong id="ghDateEl">—</strong></div>
         <div><span data-i18n="v3_meeting"></span><strong id="ghGatherPoint">—</strong></div>
-        <div><span data-i18n="groups_approx_location"></span><strong id="ghPlaceEl">—</strong></div>
+        <div><span data-i18n="v3_route"></span><strong id="ghRouteEl">—</strong></div>
+        <div><span data-i18n="v3_pace_l"></span><strong id="ghPaceEl">—</strong></div>
+        <div><span data-i18n="v3_difficulty"></span><strong id="ghDiffEl">—</strong></div>
         <div><span data-i18n="v3_spots"></span><strong id="ghHikersJoined">—</strong></div>
         <div id="ghDescField" class="wide" hidden><span data-i18n="groups_description"></span><p id="ghDesc" class="v3-desc" style="margin:0"></p></div>
       </div>
@@ -154,12 +156,12 @@
   </main>
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js?v=20260829c"></script>
-  <script src="js/data.js?v=20261230a"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/plan-route.js"></script>
   <script src="js/app.js?v=20261230a"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("join");
@@ -182,15 +184,22 @@
 
     function renderSummary(h) {
       TW.ensureGroupHikeRoster(h);
-      document.getElementById("ghDateEl").textContent = TW.formatGroupHikeDate(h) || "—";
-      document.getElementById("ghPlaceEl").textContent = TW.tt(h, "place") || h.place || "—";
+      document.getElementById("ghDateEl").textContent = [TW.formatGroupHikeDate(h), h.gatherTime].filter(Boolean).join(" · ") || "—";
+      const trail = h.trailId && (TW.trails || []).find((x) => x.id === h.trailId);
+      const draft = h.routeDraftId && TW.getRouteDraft ? TW.getRouteDraft(h.routeDraftId) : null;
+      document.getElementById("ghRouteEl").textContent = (trail && TW.tt(trail, "title")) || (draft && draft.name) || TW.tt(h, "place") || h.place || "—";
+      const hrs = Number(h.durationHours);
+      document.getElementById("ghPaceEl").textContent = h.pace || (hrs ? "~" + (TW.getLang() === "zh" ? hrs + " 小時" : hrs + "h") : "—");
+      const diff = h.difficulty || (trail && trail.difficulty);
+      document.getElementById("ghDiffEl").textContent = diff ? "L" + diff : "—";
+      const spots = TW.groupHikeSpotsInfo(h);
       document.getElementById("ghGatherPoint").textContent =
         (typeof TW.formatGroupHikeGatherPoint === "function"
           ? TW.formatGroupHikeGatherPoint(h)
           : h.gatherPoint) || "—";
       document.getElementById("ghHikersJoined").textContent =
-        (typeof TW.formatGroupHikeJoined === "function" ? TW.formatGroupHikeJoined(h) : "") || "—";
-      document.getElementById("ghOrg").textContent = h.organizerName || "—";
+        !spots ? "—" : [spots.limit ? spots.joined + " / " + spots.limit : "", TW.t("v3_n_left").replace("{n}", spots.left)].filter(Boolean).join(" · ");
+      document.getElementById("ghOrg").innerHTML = h.organizerName ? `<i class="v3-org">${twEsc(h.organizerName.charAt(0).toUpperCase())}</i>${twEsc(h.organizerName)}` : "—";
       const desc = TW.tt(h, "description") || h.description || "";
       const descField = document.getElementById("ghDescField");
       const descEl = document.getElementById("ghDesc");

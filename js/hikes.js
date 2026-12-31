@@ -112,6 +112,23 @@ TW.formatHikeDate = function (iso) {
   }
 };
 
+/** Extra facts for the demo hike: captions, moving time and splits. */
+TW.demoHikeExtras = {
+  movingSeconds: 8280,
+  bestSplit: 1035,
+  elevMax: 639,
+  from: "Ngong Ping Campsite", fromZh: "昂坪營地",
+  to: "Fui Yiu Ha", toZh: "灰窰下",
+  notes: "Clear ridge morning with a light breeze. Two water stops along the way. Trail surface dry throughout.",
+  notesZh: "清晨山脊天朗氣清，微風。途中補水兩次，路面全程乾爽。",
+  photoNotes: [
+    { text: "Setting off along the ridge.", textZh: "沿山脊出發。", time: "07:52", km: 1.1 },
+    { text: "First view over the valley.", textZh: "首個山谷景觀。", time: "08:31", km: 2.9 },
+    { text: "Looking back at the climb.", textZh: "回望剛走過的上坡。", time: "09:08", km: 4.6 },
+    { text: "The route on the map board.", textZh: "地圖板上的路線。", time: "09:47", km: 6.4 },
+  ],
+};
+
 /** Seed one demo hike if empty so users can preview the feature */
 TW.ensureDemoHike = function () {
   let list = TW.getHikes();

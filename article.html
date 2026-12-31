@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Article — TrailWatch HK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20260828k" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
+</head>
+<body>
+  <div id="app-header"></div>
+<main class="page" id="artMain"></main>
+  <div id="app-footer"></div>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
+  <script src="js/live-routes.js"></script>
+  <script src="js/cms-store.js"></script>
+  <script src="js/app.js?v=20261017a"></script>
+  <script src="js/v3.js?v=5"></script>
+  <script>
+    document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
+    initShell("articles");
+    (function () {
+      const t = TW.t, esc = TW.escapeHtml, zh = TW.getLang() === "zh";
+      const id = new URLSearchParams(location.search).get("id");
+      const main = document.getElementById("artMain");
+      const crumbs = (cat) => `<nav class="crumbs grey" aria-label="Breadcrumb"><a href="index.html">${t("v3_home")}</a><span>/</span><a href="articles.html">${t("v3_articles")}</a><span>/</span><span>${esc(cat)}</span></nav>`;
+      const catName = (c) => { const x = (TW.articleCategories || []).find((k) => k.id === c); return x ? t(x.labelKey) : ""; };
+      if (id === "hong-kong-ridges") {
+        const cat = catName("features");
+        const shots = [["dragons-back", "Dragon's Back", "龍脊"], ["lion-rock", "Lion Rock", "獅子山"], ["tai-mo-shan", "Tai Mo Shan", "大帽山"], ["beach", "High Island", "糧船灣"], ["lake", "Tai Tam", "大潭"], ["notice-board", "Waymark", "路標"]];
+        document.title = t("v3_ridges") + " — TrailWatch HK";
+        main.innerHTML = `<div class="container">${crumbs(cat)}<h1 class="page-title">${t("v3_ridges")}</h1><p class="v3-small">${t("v3_photo_story")} · ${esc(cat)}</p><p class="lede">${t("v3_ridges_p")}</p>
+          <div class="v3-story">${shots.map((s) => `<figure><img src="assets/v3/${s[0]}.webp" alt="" loading="lazy" /><figcaption>${esc(zh ? s[2] : s[1])}</figcaption></figure>`).join("")}</div></div>`;
+        return;
+      }
+      const a = (TW.articles || []).find((x) => x.id === id);
+      if (!a) return location.replace("articles.html");
+      const title = (zh && a.titleZh) || a.title, cat = catName(a.category), url = (zh && a.urlZh) || a.url;
+      const text = String((zh && a.excerptZh) || a.excerpt || "").trim();
+      const date = new Date(a.date + "T12:00:00").toLocaleDateString(zh ? "zh-HK" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+      const route = TW.getRecommendedTrails().find((r) => /Dragon/.test(r.title)) || (TW.trails || [])[0];
+      document.title = title + " — TrailWatch HK";
+      main.classList.add("has-hero");
+      main.innerHTML = `<div class="v3-arthero"><img src="${esc(String(a.image || "").replace("-768x512", ""))}" alt="" onerror="this.onerror=null;this.src='${esc(a.image || "assets/v3/dragons-back.webp")}'" /></div>
+        <div class="container"><article class="v3-artbody">${crumbs(cat)}<h1 class="page-title">${esc(title)}</h1><p class="v3-small">${[date, a.author, cat].filter(Boolean).map(esc).join(" · ")}</p>
+        <p class="txt">${esc(text)}${/[.!?。！？”」]$/.test(text) ? "" : "…"}</p>
+        <p><a class="link-more" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t("v3_art_more")}</a></p>
+        ${route ? `<h2 class="v3-h2 sm">${t("v3_related")}</h2>${TW.v3.trailRow(route)}` : ""}</article></div>`;
+    })();
+  </script>
+</body>
+</html>

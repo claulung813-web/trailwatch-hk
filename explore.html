@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20261116a" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
 </head>
 <body class="page-explore">
   <div id="app-header"></div>
 
   <main class="page has-hero">
-    <section class="v3-hero tall" style="background-image:url('assets/v3/sunset-peak.webp')"><div class="container"><h1 data-i18n="explore_title"></h1><p id="exSub" data-i18n="v3_ex_sub"></p></div></section>
+    <section class="v3-hero tall" style="background-image:url('assets/v3/sunset-peak.webp')"><div class="container"><h1 id="exTitle" data-i18n="explore_title"></h1><p id="exSub" data-i18n="v3_ex_sub"></p></div></section>
     <div class="container">
-      <div class="v3-search"><form role="search" onsubmit="event.preventDefault();this.querySelector('input').blur()"><input type="search" id="trailSearch" data-i18n-placeholder="v3_ex_ph" data-i18n-aria="v3_ex_ph" /><button type="submit" class="btn btn-primary" data-i18n="v3_search"></button></form><button type="button" class="btn btn-primary" data-open-adv data-i18n-aria="v3_advanced"><span data-i18n="v3_advanced"></span><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg></span></button></div>
+      <div class="v3-search"><form role="search" id="exSearch"><input type="search" id="trailSearch" data-i18n-placeholder="v3_ex_ph" data-i18n-aria="v3_ex_ph" /><button type="submit" class="btn btn-primary" data-i18n="v3_search"></button></form><button type="button" class="btn btn-primary" data-open-adv data-i18n-aria="v3_advanced"><span data-i18n="v3_advanced"></span><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg></span></button></div>
       <div class="v3-tools">
         <div class="v3-chips" id="exploreTabs">
           <button type="button" class="tab active" data-tab="routes" data-i18n="v3_trails"></button>
@@ -32,7 +32,8 @@
       <div id="view-routes">
         <div class="v3-circles" id="themeCircles"></div>
         <h2 class="v3-h2" id="mapHead" style="margin-bottom:20px" data-i18n="v3_map" hidden></h2>
-        <div id="exploreMapWrap" class="explore-map-wrap v3-mapbox" hidden><div id="exploreMap"></div></div>
+        <div id="exploreMapWrap" class="explore-map-wrap v3-mapbox" hidden><div id="exploreMap"></div><a class="v3-mapcard" id="mapCard" hidden></a></div>
+        <h2 class="v3-h2" id="resHead" style="margin-bottom:20px" hidden></h2>
         <div id="gridWrap"><div class="trail-grid" id="trailGrid"></div><div class="v3-pager" id="trailPager" hidden></div></div>
         <div id="exploreEmpty"></div>
       </div>
@@ -134,13 +135,13 @@
   <div id="app-footer"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js?v=20261116a"></script>
-  <script src="js/data.js?v=20260828d"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js?v=20260828d"></script>
   <script src="js/cms-store.js?v=20261116a"></script>
-  <script src="js/hikes.js?v=20260828d"></script>
+  <script src="js/hikes.js?v=20270101a"></script>
   <script src="js/app.js?v=20261116a"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("explore");
@@ -330,7 +331,7 @@
       document.getElementById("themeCircles").innerHTML =
         `<button type="button" class="${view === "editors" ? "active" : ""}" data-editors aria-pressed="${view === "editors"}"><span>${TW.v3.icon.signpost}</span>${TW.t("v3_editor")}</button>` +
         Object.keys(ART).map((id) => `<button type="button" class="${theme === id ? "active" : ""}" data-theme="${id}" aria-pressed="${theme === id}"><span><img src="assets/v3/${ART[id]}.webp" alt="" /></span>${TW.t("filter_" + id)}</button>`).join("");
-      document.getElementById("themeFilter").innerHTML = chip("all", theme === "all", "data-theme") + themeIds.map((id) => chip(id, theme === id, "data-theme")).join("");
+      document.getElementById("themeFilter").innerHTML = chip("all", theme === "all" && view !== "editors", "data-theme") + `<button type="button" class="chip${view === "editors" ? " active" : ""}" aria-pressed="${view === "editors"}" data-editors>${TW.t("v3_feature")}</button><button type="button" class="chip" data-records>${TW.t("v3_latest_user")}</button>` + themeIds.map((id) => chip(id, theme === id, "data-theme")).join("");
       const tq = document.getElementById("tagSearch").value.trim().toLowerCase();
       document.getElementById("tagFilter").innerHTML = themeIds.filter((id) => !tq || TW.t("filter_" + id).toLowerCase().indexOf(tq) >= 0).map((id) => chip(id, tagSel.indexOf(id) >= 0, "data-tag")).join("");
     }
@@ -348,16 +349,25 @@
       if (exploreLayer) exploreLayer.remove();
       exploreLayer = L.layerGroup().addTo(exploreMap);
       const bounds = [];
+      const card = document.getElementById("mapCard");
+      let picked = null;
+      card.hidden = true;
       list.forEach((t) => {
         if (t.lat == null || t.lng == null) return;
         bounds.push([t.lat, t.lng]);
         const name = TW.tt(t, "title");
         const href = routeDetailHref(t);
-        const marker = L.marker([t.lat, t.lng]).addTo(exploreLayer);
+        const marker = L.circleMarker([t.lat, t.lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#0f806e", fillOpacity: 1 }).addTo(exploreLayer);
         marker.bindTooltip(name, { direction: "top", opacity: 0.95 });
-        marker.on("click", () => {
-          location.href = href;
-        });
+        const pick = () => {
+          if (picked) picked.setStyle({ radius: 9, fillColor: "#0f806e" });
+          picked = marker.setStyle({ radius: 12, fillColor: "#f5a623" }).bringToFront();
+          card.hidden = false;
+          card.href = href;
+          card.innerHTML = `<b>${TW.escapeHtml(name)}</b><span>${[t.distance, t.duration].filter((x) => x && x !== "—").map(TW.escapeHtml).join(" · ")}</span>`;
+        };
+        marker.on("click", pick);
+        if (!picked) pick();
       });
       setTimeout(() => {
         exploreMap.invalidateSize();
@@ -365,10 +375,33 @@
       }, 80);
     }
 
-    const pager = TW.v3.pager(document.getElementById("trailGrid"), document.getElementById("trailPager"), (t) => renderTrailCard(t, { editor: view === "editors" }));
+    const pager = TW.v3.pager(document.getElementById("trailGrid"), document.getElementById("trailPager"), (t) => (searched ? TW.v3.trailRow(t, { votes: true, isEditor: isPick }) : renderTrailCard(t, { editor: view === "editors" || isPick(t) })));
+    /* "Search" shows a results page of its own; clearing the box brings Explore back. */
+    let searched = false;
+    const pickIds = {};
+    const isPick = (t) => !!pickIds[t.id];
+    editorsRoutes().forEach((t) => (pickIds[t.id] = 1));
+    function setSearched(on) {
+      searched = on && activeTab === "routes" && !!query.trim();
+      document.querySelector("main").classList.toggle("is-results", searched);
+      document.getElementById("exTitle").textContent = TW.t(searched ? "v3_search" : "explore_title");
+      document.getElementById("exSub").textContent = searched ? TW.t("v3_search_res").replace("{q}", query.trim()) : TW.t(activeTab === "incidents" ? "v3_ex_inc_sub" : "v3_ex_sub");
+      document.getElementById("resHead").hidden = !searched;
+    }
+    document.getElementById("exSearch").addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.target.querySelector("input").blur();
+      if (activeTab !== "routes" || !query.trim()) return;
+      view = "all";
+      mapMode = false;
+      document.querySelectorAll("#viewToggle .chip").forEach((c) => c.classList.toggle("active", c.dataset.map === "0"));
+      setSearched(true);
+      renderAll();
+    });
 
     function clearRouteFilters() {
       query = "";
+      setSearched(false);
       view = "all";
       region = district = difficulty = duration = distanceBand = theme = "all";
       tagSel = [];
@@ -382,6 +415,8 @@
     function renderAll() {
       const list = applySearch(baseForView());
       renderThemePicks();
+      if (searched) document.getElementById("resHead").textContent = TW.v3.plural("v3_n_trails", list.length);
+      document.getElementById("themeCircles").hidden = mapMode;
       pager.set(list);
       document.getElementById("exploreEmpty").innerHTML = list.length ? "" : TW.emptyStateHtml(TW.t("no_trails"), TW.t("explore_clear_filters"), 'id="exploreClear"');
       const clearEx = document.getElementById("exploreClear");
@@ -412,8 +447,13 @@
       renderAll();
     });
     document.getElementById("themeFilter").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-theme]");
-      if (b) pickTheme(b.dataset.theme);
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.theme) return pickTheme(b.dataset.theme);
+      if ("records" in b.dataset) { document.getElementById("advDlg").close(); return showExploreTab("records"); }
+      view = view === "editors" ? "all" : "editors";
+      theme = "all";
+      renderAll();
     });
     document.getElementById("tagFilter").addEventListener("click", (e) => {
       const b = e.target.closest("[data-tag]");
@@ -445,6 +485,7 @@
     chipPick("durationFilter", (v) => (duration = v));
     document.getElementById("trailSearch").addEventListener("input", (e) => {
       query = e.target.value;
+      setSearched(searched);
       if (activeTab === "records") renderRecords();
       else if (activeTab === "incidents") renderIncidents();
       else renderAll();
@@ -719,6 +760,7 @@
 
     function showExploreTab(tab) {
       activeTab = tab;
+      setSearched(false);
       ["routes", "records", "incidents"].forEach((id) => {
         document.getElementById("view-" + id).classList.toggle("hidden", id !== tab);
       });
@@ -810,7 +852,12 @@
     }
     if (view === "themes") view = "all";
     document.querySelectorAll("#exploreTabs .tab").forEach((x) => x.classList.toggle("active", x.dataset.tab === startTab));
+    if (params.get("q") && startTab === "routes") {
+      query = document.getElementById("trailSearch").value = params.get("q");
+      view = "all";
+    }
     showExploreTab(startTab);
+    if (query) { setSearched(true); renderAll(); }
   </script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20260828d" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -37,12 +37,12 @@
   </main>
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js?v=20260828d"></script>
-  <script src="js/data.js?v=20260828d"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js?v=20260828d"></script>
   <script src="js/cms-store.js?v=20260828d"></script>
   <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("feed");
@@ -86,7 +86,7 @@
       document.getElementById("incPhotos").textContent = TW.t("v3_photos_n").replace("{n}", photos.length).replace("(s)", photos.length === 1 ? "" : "s");
       if (photos.length) {
         document.getElementById("photoSection").hidden = false;
-        TW.v3.photos(document.getElementById("photoGrid"), photos, photos.length > 3 ? 3 : photos.length);
+        TW.v3.photos(document.getElementById("photoGrid"), photos, photos.length > 3 ? 3 : photos.length, { title: TW.tt(r, "title") || r.title, by: "", at: r.lat != null ? [Number(r.lat), Number(r.lng)] : null });
       }
       const place = r.location || r.place || (r.district && TW.districtName ? TW.districtName(r.district) : "");
       document.getElementById("incLoc").innerHTML = TW.v3.icon.pin + twEsc([place, r.lat != null ? Number(r.lat).toFixed(4) + "° N, " + Number(r.lng).toFixed(4) + "° E" : ""].filter(Boolean).join(" · "));

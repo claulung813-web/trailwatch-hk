@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css?v=20261116a" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -18,12 +18,12 @@
   </main>
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js?v=20261116a"></script>
-  <script src="js/data.js?v=20261230a"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js?v=20260828c"></script>
   <script src="js/cms-store.js?v=20261116a"></script>
   <script src="js/app.js?v=20261230a"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("explore");
@@ -76,6 +76,8 @@
         crumbs: [feed ? ["feed.html", t("v3_community")] : ["explore.html?tab=records", t("v3_records")], ["", t("v3_track_rec")]],
         meta: [lang === "zh" && r.dateZh ? r.dateZh : r.date, from && to ? from + " – " + to : "", t("v3_recorded_by") + " " + (r.author || r.user || "TrailWatch"), region, String(r.privacy || "").toLowerCase() === "friends" ? t("rec_filter_friends") : t("rec_public")],
         dist: km,
+        by: r.author || r.user || "TrailWatch",
+        date: lang === "zh" && r.dateZh ? r.dateZh : r.date,
         time: r.durationClock || r.duration,
         gain: gain != null ? gain + " m" : r.elev,
         gainSub: r.elevMax != null ? t("v3_max") + " " + r.elevMax + " m" : "",

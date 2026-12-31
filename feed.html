@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=20261116b" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
 </head>
 <body class="page-feed">
   <div id="app-header"></div>
@@ -19,6 +19,7 @@
       <div class="v3-tools"><div class="v3-chips">
         <a class="chip active" href="feed.html" data-i18n="v3_posts"></a><a class="chip" href="group-hikes.html" data-i18n="v3_group_hikes"></a><a class="chip" href="gallery.html" data-i18n="v3_gallery"></a></div></div>
       <div class="v3-posts" id="feedList"></div>
+      <div class="v3-pager" id="feedPager" hidden></div>
       <div id="feedEmpty" hidden></div>
     </div>
     <dialog class="v3-dlg" id="advDlg" aria-labelledby="advDlgH"><header><h2 id="advDlgH" data-i18n="v3_advanced"></h2><button type="button" class="link" data-close data-i18n="v3_close"></button></header>
@@ -34,13 +35,13 @@
 <footer><button type="button" class="btn btn-grey" id="advDlgClear" data-i18n="v3_clear"></button><button type="button" class="btn btn-primary" data-close data-i18n="v3_show_results"></button></footer></dialog>
   </main>
   <div id="app-footer"></div>
-  <script src="js/i18n.js"></script>
-  <script src="js/data.js?v=20260828i"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js"></script>
-  <script src="js/hikes.js"></script>
+  <script src="js/hikes.js?v=20270101a"></script>
   <script src="js/cms-store.js?v=20261116c"></script>
   <script src="js/app.js?v=20261116c"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("feed");
@@ -97,11 +98,10 @@
       });
     }
 
+    const feedPager = TW.v3.pager(document.getElementById("feedList"), document.getElementById("feedPager"), (p) => renderFeedCard(p));
     function render() {
       const items = sortFeed((TW.allFeedPosts ? TW.allFeedPosts() : TW.feed || []).filter(matches));
-      document.getElementById("feedList").innerHTML = items
-        .map((p) => renderFeedCard(p, { layout: "ig", hideComments: true, photoFirst: true, minimalCaption: true }))
-        .join("");
+      feedPager.set(items);
       const empty = document.getElementById("feedEmpty");
       if (!items.length) {
         empty.hidden = false;

@@ -9,39 +9,71 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
 </head>
 <body>
   <div id="app-header"></div>
   <main class="page insights-page" id="insightsPage"><div class="container">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="profile.html" data-i18n="v3_my_profile"></a><span>/</span><span data-i18n="v3_statistics"></span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="profile.html" data-i18n="nav_profile"></a><span>/</span><span data-i18n="v3_statistics"></span></nav>
       <div class="v3-headrow"><h1 class="page-title" data-i18n="v3_stats_h"></h1><div class="v3-chips" id="statPeriod"><button type="button" class="chip active" data-p="all" data-i18n="v3_all_time"></button><button type="button" class="chip" data-p="year" data-i18n="v3_this_year"></button><button type="button" class="chip" data-p="month" data-i18n="v3_this_month"></button></div></div>
       <div class="v3-stat6"><div><b id="st0">—</b><span data-i18n="v3_total_dist"></span></div><div><b id="st1">—</b><span data-i18n="v3_elev_gain"></span></div><div><b id="st2">—</b><span data-i18n="v3_total_hikes"></span></div><div><b id="st3">—</b><span data-i18n="v3_moving"></span></div><div><b id="st4">—</b><span data-i18n="v3_longest"></span></div><div><b id="st5">—</b><span data-i18n="v3_best_pace"></span></div></div>
-      <section class="v3-st"><h2 data-i18n="v3_overall_map"></h2><p data-i18n="v3_overall_p"></p><div class="v3-statmap"><div id="statMap"></div><div class="picks" id="statPicks"></div></div></section>
-      <section class="v3-st"><h2 data-i18n="v3_hl"></h2><p data-i18n="v3_hl_p"></p><div id="dashTopRecords"></div><ul class="highlight-list" id="milHighlights"></ul></section>
+      <section class="v3-st"><h2 data-i18n="v3_overall_map"></h2><p id="statMapP"></p><div class="v3-statmap"><div id="statMap"></div><p class="v3-mapnote dark"><i></i><span id="statPill"></span></p><div class="picks" id="statPicks"></div></div></section>
+      <section class="v3-st"><h2 data-i18n="v3_hl"></h2><p data-i18n="v3_hl_p"></p><div class="v3-hl3" id="hl3"></div><div class="v3-hl2" id="hl2"></div></section>
       <section class="v3-st"><h2 data-i18n="v3_ins"></h2><p data-i18n="v3_ins_p"></p>
         <div class="v3-ins">
-          <div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_pace_perf"></h3><p class="v3-legend"><span><i style="background:#0f806e"></i><span data-i18n="insights_avg"></span> <b class="insight-val" id="avgPace"></b></span><span><i style="background:#f5a623"></i><span data-i18n="v3_fastest"></span> <b class="insight-val" id="bestPace"></b></span></p></div><svg class="pace-chart" viewBox="0 0 500 170" aria-hidden="true"><g stroke="#e3e1d8"><path d="M20 30H480"/><path d="M20 75H480"/><path d="M20 120H480"/></g><polyline fill="none" stroke="#f5a623" stroke-width="2.5" stroke-dasharray="6 5" points="40,84 124,76 208,66 292,60 376,52 460,42"/><circle cx="40" cy="84" r="4" fill="#f5a623"/><circle cx="124" cy="76" r="4" fill="#f5a623"/><circle cx="208" cy="66" r="4" fill="#f5a623"/><circle cx="292" cy="60" r="4" fill="#f5a623"/><circle cx="376" cy="52" r="4" fill="#f5a623"/><circle cx="460" cy="42" r="4" fill="#f5a623"/><polyline fill="none" stroke="#0f806e" stroke-width="2.5" points="40,118 124,106 208,100 292,92 376,86 460,78"/><circle cx="40" cy="118" r="4" fill="#0f806e"/><circle cx="124" cy="106" r="4" fill="#0f806e"/><circle cx="208" cy="100" r="4" fill="#0f806e"/><circle cx="292" cy="92" r="4" fill="#0f806e"/><circle cx="376" cy="86" r="4" fill="#0f806e"/><circle cx="460" cy="78" r="4" fill="#0f806e"/><g font-size="12" fill="#6d6c67" text-anchor="middle"><text x="40" y="160">2020</text><text x="124" y="160">2021</text><text x="208" y="160">2022</text><text x="292" y="160">2023</text><text x="376" y="160">2024</text><text x="460" y="160">2025</text></g></svg></div>
-          <div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_act_trend"></h3><div class="toggle-pills" id="activityToggle"><button type="button" class="active" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="activityBars"></div></div><div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_dist_trend"></h3><div class="toggle-pills" id="distToggle"><button type="button" class="active" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="distBars"></div></div><div class="chart-card amber"><div class="v3-headrow"><h3 data-i18n="v3_elev_trend"></h3><div class="toggle-pills" id="elevToggle"><button type="button" data-mode="monthly" data-i18n="insights_monthly"></button><button type="button" class="active" data-mode="yearly" data-i18n="insights_yearly"></button></div></div><div class="chart-bars" id="elevBars"></div></div>
+          <div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_pace_perf"></h3><p class="v3-legend"><span><i style="background:#0f806e"></i><span data-i18n="v3_avg_word"></span></span><span><i style="background:#f5a623"></i><span data-i18n="v3_fastest"></span></span></p></div><div id="paceChart"></div></div>
+          <div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_act_trend"></h3><div class="toggle-pills" id="activityToggle"><button type="button" class="active" data-mode="monthly" data-i18n="v3_by_month"></button><button type="button" data-mode="yearly" data-i18n="v3_by_year"></button></div></div><div class="chart-bars" id="activityBars"></div></div><div class="chart-card"><div class="v3-headrow"><h3 data-i18n="v3_dist_trend"></h3><div class="toggle-pills" id="distToggle"><button type="button" class="active" data-mode="monthly" data-i18n="v3_by_month"></button><button type="button" data-mode="yearly" data-i18n="v3_by_year"></button></div></div><div class="chart-bars" id="distBars"></div></div><div class="chart-card amber"><div class="v3-headrow"><h3 data-i18n="v3_elev_trend"></h3><div class="toggle-pills" id="elevToggle"><button type="button" data-mode="monthly" data-i18n="v3_by_month"></button><button type="button" class="active" data-mode="yearly" data-i18n="v3_by_year"></button></div></div><div class="chart-bars" id="elevBars"></div></div>
           <div class="chart-card wide"><h3 data-i18n="v3_region_h"></h3><div id="regionPie"></div></div>
         </div></section>
       <aside class="v3-lock" id="insightsUpgrade" hidden><h2 data-i18n="v3_sub_h"></h2><p data-i18n="v3_sub_p"></p><a class="btn btn-primary" href="premium.html" data-premium-link data-i18n="v3_upgrade"></a></aside>
     </div></main>
   <div id="app-footer"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/data.js"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/env-badge.js"></script>
-  <script src="js/hikes.js"></script>
+  <script src="js/hikes.js?v=20270101a"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("profile");
+    /* Sample figures that add up to the totals at the top of the page. */
+    const ST = TW.stats, YEARS = [2020, 2021, 2022, 2023, 2024, 2025], LAST6 = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const REG = [["sai-kung", 123, 32], ["hk-island", 84, 22], ["lantau", 69, 18], ["tai-po", 46, 12], ["tsuen-wan", 38, 10], ["kowloon", 24, 6]];
+    const zhL = TW.getLang() === "zh";
+    const num = (x) => x.toLocaleString("en-HK");
+    const bars = (ls, vs, unit) => ls.map((l, i) => ({ l: String(l), h: Math.round((vs[i] / Math.max(...vs)) * 100), v: num(vs[i]) + unit }));
+    TW.insightsDemoData = () => ({
+      activityMonthly: bars(LAST6, [4, 4, 6, 9, 7, 6], ""), activityYearly: bars(YEARS, [37, 50, 57, 75, 94, 71], ""),
+      distanceMonthly: bars(LAST6, [13, 11, 20, 27, 23, 16], " km"), distanceYearly: bars(YEARS, [124, 171, 202, 248, 273, 216], " km"),
+      elevationMonthly: bars(LAST6, [320, 280, 495, 703, 559, 440], " m"), elevationYearly: bars(YEARS, [3078, 4050, 4860, 6318, 6885, 5265], " m"),
+      regions: REG.map((r) => ({ id: r[0], pct: r[2], color: "" })),
+    });
     TW.initInsightsPage();
+    const PIE = ["#0f806e", "#f5a623", "#2f5fa5", "#6fa545", "#d9692f", "#7a5ba6"];
+    let turn = 0;
+    const stops = REG.map((r, i) => { const from = turn; turn += r[2]; return `${PIE[i]} ${from}% ${turn}%`; }).join(", ");
+    document.getElementById("regionPie").innerHTML = `<div class="region-pie-wrap"><div class="v3-donut"><div class="donut" style="background:conic-gradient(${stops})"></div><p><b>${num(ST.records)}</b><span>${TW.t("v3_activities")}</span></p></div><ul class="region-legend">${REG.map((r, i) => `<li><span class="pie-dot" style="background:${PIE[i]}"></span>${TW.escapeHtml(TW.districtName(r[0]))} <strong>${r[1]} ${TW.t("v3_activities")} · ${r[2]}%</strong></li>`).join("")}</ul></div>`;
+    const pc = (y) => TW.t("v3_year").replace("{y}", y);
+    document.getElementById("hl3").innerHTML = [
+      ["v3_hl_climb", "1,800 m", TW.t("v3_hl_single") + " · " + (zhL ? "大雪山縱走" : "Snow Mountain Traverse")],
+      ["v3_hl_max", "3,952 m", TW.t("v3_hl_peak") + " · " + (zhL ? "玉山主峰" : "Yushan Main Peak")],
+      ["v3_hl_region", TW.districtName("sai-kung"), TW.t("v3_hl_reg_sub").replace("{n}", 123).replace("{p}", 32)],
+    ].map((x, i) => `<div><span>${TW.t(x[0])}</span><b${i === 2 ? ' class="ink"' : ""}>${TW.escapeHtml(x[1])}</b><small>${TW.escapeHtml(x[2])}</small></div>`).join("");
+    const best = (h, m, mSub, y, ySub) => `<div><h3>${TW.t(h)}</h3><div><p><span>${TW.t("v3_best_month")}</span><b>${m}</b><small>${mSub}</small></p><p class="mint"><span>${TW.t("v3_best_year")}</span><b>${y}</b><small>${ySub}</small></p></div></div>`;
+    const recs = (k) => TW.t("v3_n_records").replace("{n}", k);
+    document.getElementById("hl2").innerHTML =
+      best("v3_hl_dist", "96 km", zhL ? "2021 年 11 月" : "November 2021", "273 km", pc(2024)) + best("v3_hl_rec", recs(12), zhL ? "2024 年 10 月" : "October 2024", recs(94), pc(2024));
+    (function paceChart() {
+      const avg = [18.2, 17.1, 16.5, 16.1, 15.7, 15.3], fast = [13.2, 12.4, 11.6, 11.1, 10.6, 10.1];
+      const x = (i) => 80 + i * 78, y = (v) => 24 + ((v - 9) / 10) * 108;
+      const line = (d, c, dash) => `<polyline fill="none" stroke="${c}" stroke-width="2.5"${dash ? ' stroke-dasharray="6 5"' : ""} points="${d.map((v, i) => x(i) + "," + y(v).toFixed(1)).join(" ")}"/>` + d.map((v, i) => `<circle cx="${x(i)}" cy="${y(v).toFixed(1)}" r="4" fill="${c}"/>`).join("");
+      document.getElementById("paceChart").innerHTML = `<svg class="pace-chart" viewBox="0 0 500 170" role="img" aria-label="${TW.t("v3_pace_perf")}">${[10, 14, 18].map((v) => `<path d="M56 ${y(v)}H486" stroke="#e3e1d8"/><text x="48" y="${y(v) + 4}" text-anchor="end">${v}'/km</text>`).join("")}${line(fast, "#f5a623", true)}${line(avg, "#0f806e")}${YEARS.map((v, i) => `<text x="${x(i)}" y="160" text-anchor="middle"${i === 5 ? ' class="now"' : ""}>${v}</text>`).join("")}</svg>`;
+    })();
     /* Without Premium the figures are blurred, and kept away from the keyboard and screen readers too. */
     if (!TW.isMemberPremium()) document.querySelectorAll(".v3-stat6, .v3-st > :not(h2)").forEach((el) => (el.inert = true));
 
@@ -50,16 +82,17 @@
       .concat((TW.records || []).map((r) => { const d = String(r.duration || "0:0").split(":"); return Object.assign({ km: parseFloat(r.distance) || 0, hrs: +d[0] + (+d[1] || 0) / 60, up: +r.elevGain || 0, when: r.isoDate }, r); }));
     const put = (vals) => vals.forEach((v, i) => (document.getElementById("st" + i).textContent = v));
     const n = (x, d) => x.toLocaleString("en-HK", { maximumFractionDigits: d || 0 });
+    const mmss = (m) => { const s = Math.round(Number(m) * 60); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " /km"; };
     function showPeriod(p) {
       if (p === "all") {
         const st = TW.stats;
-        return put([n(st.distanceKm) + " km", n(st.elevGain) + " m", n(st.records), n(st.movingHrs, 1) + " h", TW.getMilestonesDemo().topRecords[0].val, st.bestPace + " min/km"]);
+        return put([n(st.distanceKm) + " km", n(st.elevGain) + " m", n(st.records), n(st.movingHrs, 1) + " h", TW.getMilestonesDemo().topRecords[0].val, mmss(st.bestPace)]);
       }
       const now = new Date();
       const list = mine.filter((r) => { const d = new Date(r.when); return d.getFullYear() === now.getFullYear() && (p === "year" || d.getMonth() === now.getMonth()); });
       const sum = (k) => list.reduce((a, r) => a + r[k], 0);
       const paces = list.filter((r) => r.km > 0 && r.hrs > 0).map((r) => (r.hrs * 60) / r.km);
-      put([n(sum("km"), 1) + " km", n(sum("up")) + " m", n(list.length), n(sum("hrs"), 1) + " h", list.length ? n(Math.max(...list.map((r) => r.km)), 1) + " km" : "—", paces.length ? Math.min(...paces).toFixed(1) + " min/km" : "—"]);
+      put([n(sum("km"), 1) + " km", n(sum("up")) + " m", n(list.length), n(sum("hrs"), 1) + " h", list.length ? n(Math.max(...list.map((r) => r.km)), 1) + " km" : "—", paces.length ? mmss(Math.min(...paces)) : "—"]);
     }
     showPeriod("all");
     document.getElementById("statPeriod").addEventListener("click", (e) => {
@@ -73,10 +106,21 @@
     const map = L.map("statMap", { scrollWheelZoom: false, attributionControl: true }).setView([22.35, 114.15], 10);
     TW.addMapTiles(map, { maxZoom: 18 });
     const lines = walked.map((r) => L.polyline(r.path, { color: "#0f806e", weight: 4, opacity: 0.8 }).addTo(map));
+    const cover = (r) => r.image || (r.photos || [])[0] || "assets/v3/green-hills.webp";
+    const near = (r) => { const p = r.path[0]; let best = "", d = 1e9; (TW.trails || []).forEach((x) => { const k = x.lat == null ? 1e9 : Math.hypot(x.lat - p[0], x.lng - p[1]); if (k < d) { d = k; best = x.district; } }); return best; };
+    const area = (r) => TW.districtName(r.district || near(r)) || "";
+    const day = (r) => { const d = new Date(r.when); return isNaN(d) ? "" : d.toLocaleDateString(zhL ? "zh-HK" : "en-GB", { day: "numeric", month: "short" }); };
+    document.getElementById("statMapP").textContent = TW.t("v3_overall_n").replace("{n}", num(ST.records));
     const picks = document.getElementById("statPicks");
-    picks.innerHTML = walked.slice(0, 4).map((r, i) => `<button type="button" data-i="${i}">${r.image ? `<img src="${TW.escapeHtml(r.image)}" alt="" onerror="this.onerror=null;this.src='assets/v3/green-hills.webp'" />` : ""}<span><b>${TW.escapeHtml(TW.tt(r, "title") || r.title || "")}</b><small>${n(r.km, 1)} km · ${n(r.up)} m</small></span></button>`).join("");
+    picks.innerHTML = walked.slice(0, 4).map((r, i) => `<button type="button" data-i="${i}">${`<img src="${TW.escapeHtml(cover(r))}" alt="" onerror="this.onerror=null;this.src='assets/v3/green-hills.webp'" />`}<span><i data-area="${TW.escapeHtml(area(r))}"></i><b>${TW.escapeHtml(TW.tt(r, "title") || r.title || "")}</b><small>${[n(r.km, 1) + " km", n(r.up) + " m", day(r)].filter(Boolean).join(" · ")}</small></span></button>`).join("");
     function focusTrail(i) {
-      picks.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.i === i));
+      picks.querySelectorAll("button").forEach((b) => {
+        const on = +b.dataset.i === i, a = b.querySelector("i");
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
+        a.textContent = a.dataset.area + (on ? " · " + TW.t("v3_sel") : "");
+      });
+      document.getElementById("statPill").textContent = TW.t("v3_view_map").replace("{t}", TW.tt(walked[i], "title") || walked[i].title).replace("{n}", num(ST.records)).replace("{d}", REG.length);
       lines.forEach((l, k) => l.setStyle({ opacity: k === i ? 1 : 0.35 }));
       map.fitBounds(lines[i].getBounds(), { paddingTopLeft: [40, 40], paddingBottomRight: [40, 130] });
     }

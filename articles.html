@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=20260828k" />
-  <link rel="stylesheet" href="css/v3.css?v=4" />
+  <link rel="stylesheet" href="css/v3.css?v=5" />
 </head>
 <body>
   <div id="app-header"></div>
@@ -19,12 +19,12 @@
       <div class="v3-art-list" id="articleList"></div>
     </div></main>
   <div id="app-footer"></div>
-  <script src="js/i18n.js"></script>
-  <script src="js/data.js"></script>
+  <script src="js/i18n.js?v=20270101a"></script>
+  <script src="js/data.js?v=20270101a"></script>
   <script src="js/live-routes.js"></script>
   <script src="js/cms-store.js"></script>
   <script src="js/app.js?v=20261017a"></script>
-  <script src="js/v3.js?v=4"></script>
+  <script src="js/v3.js?v=5"></script>
   <script>
     document.documentElement.lang = TW.getLang() === "zh" ? "zh-Hant" : "en";
     initShell("articles");
@@ -58,7 +58,11 @@
         el.innerHTML = `<p class="article-empty">${TW.escapeHtml(TW.t("article_empty"))}</p>`;
         return;
       }
-      el.innerHTML = list.map((a) => TW.renderArticleCard(a)).join("");
+      const story = { id: "hong-kong-ridges", category: "features", title: TW.t("v3_ridges"), titleZh: TW.t("v3_ridges"), image: "assets/v3/dragons-back.webp", date: TW.t("v3_photo_story") };
+      const withStory = (activeCategory === "all" || activeCategory === "features") && (!q || story.title.toLowerCase().includes(q.toLowerCase()));
+      const rows = list.map((a) => TW.renderArticleCard(a));
+      if (withStory) rows.splice(5, 0, TW.renderArticleCard(story));
+      el.innerHTML = rows.join("");
     }
 
     renderCategoryChips();
